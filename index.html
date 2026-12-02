@@ -483,6 +483,36 @@
       font-weight: 700;
     }
 
+    /* Guide Cards */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .guide-box {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .guide-box h4 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--emerald-bright);
+    }
+
+    .guide-list {
+      list-style: decimal;
+      padding-left: 18px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+
     /* Sections & Cards */
     .section-card {
       background: var(--card);
@@ -679,12 +709,6 @@
       gap: 12px;
     }
 
-    .form-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
     .field {
       display: flex;
       flex-direction: column;
@@ -825,6 +849,15 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
+    .empty-state {
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1px dashed rgba(148, 163, 184, 0.28);
+      background: rgba(7, 11, 20, 0.45);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
     /* Modal & Toast */
     .modal-backdrop {
       position: fixed;
@@ -902,6 +935,7 @@
     @media (max-width: 960px) {
       .hero-grid,
       .pricing-grid,
+      .guide-grid,
       .campaigns-grid,
       .studio-grid,
       .queue-item {
@@ -915,7 +949,6 @@
 
     @media (max-width: 600px) {
       .form-grid,
-      .form-grid-3,
       .buckets-grid,
       .color-grid {
         grid-template-columns: 1fr;
@@ -962,7 +995,7 @@
     <!-- Role Workspace Switcher -->
     <div class="workspace-bar anim-in">
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview & Plans</button>
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview &amp; Plans</button>
         <button class="tab-btn" data-tab="clipper" onclick="switchTab('clipper')">Clipper ($0/mo)</button>
         <button class="tab-btn" data-tab="host" onclick="switchTab('host')">Clip Host ($6/mo)</button>
         <button class="tab-btn" data-tab="miniweb" onclick="switchTab('miniweb')">Mini-Web ($10/mo)</button>
@@ -970,7 +1003,7 @@
 
       <div id="activeUserChip" class="active-user-chip">
         <span class="muted">Active role:</span>
-        <strong id="chipUserName">Guest Demo</strong>
+        <strong id="chipUserName">Workspace</strong>
         <span id="chipTierBadge" class="tier-badge tier-clipper">Clipper $0</span>
       </div>
     </div>
@@ -980,23 +1013,23 @@
       <div class="hero">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">Whop-Style Clipping • Transparent Ledger • Creator Mini-Web</div>
-            <h1>Turn viral clips, campaigns &amp; links into <span class="grad-text">clear recurring revenue</span>.</h1>
+            <div class="eyebrow">Clean Start • Transparent Ledger • Creator Mini-Web</div>
+            <h1>Launch clip campaigns, track payouts &amp; <span class="grad-text">build your mini-web</span>.</h1>
             <p class="hero-desc">
-              Built for clippers earning on campaign budgets, hosts launching CPM or flat-bounty clip drops, and creators selling digital products, courses, and custom mini-webs—backed by real-time Supabase persistence with instant local fallback.
+              MR MONEY starts with zero seeded clutter so your real campaigns, clip submissions, and creator mini-web stay clean from day one. Connect Supabase for multi-user cloud storage or test directly in your browser.
             </p>
             <div class="hero-cta-row">
-              <button class="btn btn-primary" onclick="switchTab('clipper')">Start Clipping ($0/mo)</button>
-              <button class="btn btn-sky" onclick="switchTab('host')">Launch Clip Campaign ($6/mo)</button>
+              <button class="btn btn-primary" onclick="switchTab('clipper')">Open Clipper ($0/mo)</button>
+              <button class="btn btn-sky" onclick="switchTab('host')">Create Campaign ($6/mo)</button>
               <button class="btn btn-violet" onclick="switchTab('miniweb')">Build Mini-Web ($10/mo)</button>
             </div>
           </div>
 
           <div class="snapshot-box">
-            <div class="snapshot-title">Live Platform Snapshot</div>
+            <div class="snapshot-title">Live Workspace Totals</div>
             <div class="kpi-grid">
               <div class="kpi-mini">
-                <div class="kpi-label">Active Campaign Pool</div>
+                <div class="kpi-label">Campaign Pool</div>
                 <div class="kpi-val" id="snapTotalPool">$0.00</div>
               </div>
               <div class="kpi-mini">
@@ -1004,7 +1037,7 @@
                 <div class="kpi-val" id="snapPaidOut">$0.00</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Open Campaigns</div>
+                <div class="kpi-label">Active Campaigns</div>
                 <div class="kpi-val" id="snapCampaignCount">0</div>
               </div>
               <div class="kpi-mini">
@@ -1024,52 +1057,90 @@
             <div class="tier-price">$0 <span>/ month</span></div>
             <p class="muted small">Browse live clip campaigns, submit post links, and track every dollar across 4 transparent buckets.</p>
             <ul class="feature-list">
-              <li>Join active CPM &amp; flat-bounty clip campaigns</li>
+              <li>Join open CPM &amp; flat-bounty clip campaigns</li>
               <li>Real-time payout calculator before submitting</li>
               <li>4-bucket earnings breakdown + itemized ledger</li>
             </ul>
           </div>
-          <button class="btn" onclick="selectTierAndOpen('clipper')">Continue as Clipper ($0)</button>
+          <button class="btn" onclick="selectTierAndOpen('clipper')">Use Clipper ($0)</button>
         </div>
 
         <div class="tier-card featured">
           <div>
             <span class="tier-badge tier-clip_host">Campaign Host</span>
             <div class="tier-price">$6 <span>/ month</span></div>
-            <p class="muted small">Publish clip campaigns with budget caps, source assets, and fast status review controls.</p>
+            <p class="muted small">Publish clip campaigns with budget caps, source assets, and streamlined review controls.</p>
             <ul class="feature-list">
               <li>Create CPM ($/1K views) or Flat Bounty campaigns</li>
               <li>Live budget spent vs. remaining progress bars</li>
-              <li>Quick status filtering &amp; review notes</li>
+              <li>Filter submissions by status &amp; add review notes</li>
             </ul>
           </div>
-          <button class="btn btn-primary" onclick="selectTierAndOpen('clip_host')">Get Clip Host ($6/mo)</button>
+          <button class="btn btn-primary" onclick="selectTierAndOpen('clip_host')">Use Clip Host ($6/mo)</button>
         </div>
 
         <div class="tier-card">
           <div>
             <span class="tier-badge tier-creator_suite">Creator Suite</span>
             <div class="tier-price">$10 <span>/ month</span></div>
-            <p class="muted small">Customize a Beacons-style mini-web with brand colors, showcase videos, courses, digital products &amp; widgets.</p>
+            <p class="muted small">Customize a Beacons-style mini-web with brand colors, showcase clips, courses, digital products &amp; widgets.</p>
             <ul class="feature-list">
               <li>Full color palette &amp; slug customizer with live preview</li>
-              <li>Digital products, courses &amp; tip/booking widgets</li>
-              <li>Dedicated Mini-Web revenue tracker</li>
+              <li>Digital products, courses &amp; tip widget</li>
+              <li>Mini-Web revenue tracked separately from Clipping</li>
             </ul>
           </div>
-          <button class="btn btn-violet" onclick="selectTierAndOpen('creator_suite')">Get Creator Suite ($10/mo)</button>
+          <button class="btn btn-violet" onclick="selectTierAndOpen('creator_suite')">Use Creator Suite ($10/mo)</button>
+        </div>
+      </div>
+
+      <!-- How It Works & Feature Guide -->
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">How MR MONEY Works &amp; Feature Guide</div>
+            <div class="section-sub">How each workflow connects so you know what to set up first and how statuses/revenue behave.</div>
+          </div>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-box">
+            <h4>1. How the System Runs</h4>
+            <ol class="guide-list">
+              <li><strong>Storage mode:</strong> Click <strong>DB</strong> in the top bar to link Supabase (URL + Anon Key) for shared cloud persistence, or work locally in browser storage.</li>
+              <li><strong>Host sets rules &amp; budget:</strong> A <strong>Clip Host ($6/mo)</strong> creates a campaign with a CPM rate (per 1,000 views) or Flat Bounty (per clip) and total budget.</li>
+              <li><strong>Clipper submits &amp; tracks:</strong> A <strong>Clipper ($0/mo)</strong> picks a campaign, enters views and clip URL, and sees payout math before submitting.</li>
+            </ol>
+          </div>
+
+          <div class="guide-box">
+            <h4>2. How to Use Each Feature</h4>
+            <ol class="guide-list">
+              <li><strong>Create Campaigns (Host):</strong> Fill title, source footage link, payout rate, budget, view cap, and rules, then click <strong>Publish Campaign</strong>.</li>
+              <li><strong>Review Clips (Host):</strong> Filter submissions by status, choose the next status in the dropdown, and write a short note—campaign budget progress updates automatically.</li>
+              <li><strong>Build Mini-Web (Creator):</strong> Edit handle, headline, bio, digital product, course, and colors on the left; inspect the live mobile preview on the right.</li>
+            </ol>
+          </div>
+
+          <div class="guide-box">
+            <h4>3. Understanding Buckets &amp; Revenue</h4>
+            <ol class="guide-list">
+              <li><strong>Pending Review:</strong> Newly submitted clips waiting for the host to check views and rules.</li>
+              <li><strong>Approved / Unpaid vs. Paid Out:</strong> Cleared clips committed against campaign budget; switching to <strong>Paid Out</strong> marks settlement complete.</li>
+              <li><strong>Separated Mini-Web Sales:</strong> Product, course, and tip sales belong strictly to the <strong>$10/mo Mini-Web</strong> and never mix into clip campaign budgets.</li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: CLIPPER ($0/mo) -->
     <section id="tab-clipper" class="tab-panel hidden anim-in">
-      <!-- 4 Transparent Buckets -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Transparent Clipper Earnings</div>
-            <div class="section-sub">Every submission stays clearly categorized so clippers always see what is pending, approved, paid, or needs revision.</div>
+            <div class="section-sub">Four clear buckets + itemized ledger so clippers always see pending, approved/unpaid, paid out, and revision/rejected amounts.</div>
           </div>
         </div>
 
@@ -1096,7 +1167,6 @@
           </div>
         </div>
 
-        <!-- Itemized Ledger -->
         <div class="table-wrap">
           <table>
             <thead>
@@ -1114,12 +1184,11 @@
         </div>
       </div>
 
-      <!-- Submit Clip Form -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Submit a Clip to an Active Campaign</div>
-            <div class="section-sub">Select a campaign below to see exact payout math, budget remaining, and rules.</div>
+            <div class="section-sub">Create a campaign in Clip Host ($6/mo) first if the campaign dropdown is empty.</div>
           </div>
         </div>
 
@@ -1129,36 +1198,35 @@
             <select id="subCampaignSelect" required onchange="updateEstimatedPayout()"></select>
           </div>
           <div class="field">
-            <label for="subClipperHandle">Your Creator / Clipper Handle</label>
-            <input id="subClipperHandle" type="text" placeholder="@clipper_handle" required />
+            <label for="subClipperHandle">Clipper Handle</label>
+            <input id="subClipperHandle" type="text" placeholder="@your_handle" required />
           </div>
           <div class="field">
             <label for="subClipUrl">Published Clip URL (TikTok / Shorts / Reels)</label>
-            <input id="subClipUrl" type="url" placeholder="https://www.tiktok.com/@user/video/123" required />
+            <input id="subClipUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." required />
           </div>
           <div class="field">
-            <label for="subViews">Verified Views</label>
-            <input id="subViews" type="number" min="0" step="1" value="15000" required oninput="updateEstimatedPayout()" />
+            <label for="subViews">Reported Views</label>
+            <input id="subViews" type="number" min="0" step="1" value="0" required oninput="updateEstimatedPayout()" />
           </div>
           <div class="field full">
-            <label for="subPayoutInfo">Payout Destination (PayPal / Wise / Wallet)</label>
-            <input id="subPayoutInfo" type="text" placeholder="payouts@example.com or @handle" required />
+            <label for="subPayoutInfo">Payout Destination (Email / Handle / Payment Tag)</label>
+            <input id="subPayoutInfo" type="text" placeholder="Where the host sends your payout" required />
           </div>
           <div class="field full" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
             <div class="small">
               Estimated payout: <strong id="subEstimatePreview" style="color:var(--emerald-bright); font-size:1rem;">$0.00</strong>
             </div>
-            <button type="submit" class="btn btn-primary">Submit Clip for Review</button>
+            <button type="submit" class="btn btn-primary" id="submitClipBtn">Submit Clip</button>
           </div>
         </form>
       </div>
 
-      <!-- Active Clipping Campaigns (Whop-style cards) -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Live Clipping Campaigns</div>
-            <div class="section-sub">Track remaining campaign budget before cutting and posting your clip.</div>
+            <div class="section-sub">Check remaining budget and payout rate before cutting clips.</div>
           </div>
         </div>
         <div id="clipperCampaignGrid" class="campaigns-grid"></div>
@@ -1167,23 +1235,22 @@
 
     <!-- TAB 3: CLIP HOST ($6/mo) -->
     <section id="tab-host" class="tab-panel hidden anim-in">
-      <!-- Create Campaign -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Create Clipping Campaign ($6/mo Host)</div>
-            <div class="section-sub">Define payout rate (CPM per 1K views or flat bounty), total budget cap, and clip guidelines.</div>
+            <div class="section-sub">Set payout model (CPM per 1K views or flat bounty), total budget cap, and clip rules.</div>
           </div>
         </div>
 
         <form id="createCampaignForm" class="form-grid" onsubmit="handleCreateCampaign(event)">
           <div class="field">
             <label for="campTitle">Campaign Title</label>
-            <input id="campTitle" type="text" placeholder="MR MONEY High-Retention Hooks" required />
+            <input id="campTitle" type="text" placeholder="Enter campaign title" required />
           </div>
           <div class="field">
-            <label for="campSourceUrl">Source Footage / Drive / YouTube Link</label>
-            <input id="campSourceUrl" type="url" placeholder="https://drive.google.com/..." required />
+            <label for="campSourceUrl">Source Footage / Drive / Video Link</label>
+            <input id="campSourceUrl" type="url" placeholder="https://..." required />
           </div>
           <div class="field">
             <label for="campModel">Payout Model</label>
@@ -1205,8 +1272,8 @@
             <input id="campCap" type="number" min="1000" step="1000" value="100000" required />
           </div>
           <div class="field full">
-            <label for="campRules">Clip Rules &amp; Hook Requirements</label>
-            <textarea id="campRules" placeholder="Keep clips 15–45s, include bold captions, no watermarks, post on TikTok/Reels/Shorts."></textarea>
+            <label for="campRules">Clip Rules &amp; Requirements</label>
+            <textarea id="campRules" placeholder="Format, length, captions, and posting rules..."></textarea>
           </div>
           <div class="field full" style="align-items:flex-end;">
             <button type="submit" class="btn btn-primary">Publish Campaign</button>
@@ -1214,23 +1281,21 @@
         </form>
       </div>
 
-      <!-- Campaign Budget Overview -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Campaign Budgets &amp; Utilization</div>
-            <div class="section-sub">Monitor allocated budget vs. approved/paid clip payouts.</div>
+            <div class="section-sub">Progress bars show approved/paid payouts against each campaign budget.</div>
           </div>
         </div>
         <div id="hostCampaignGrid" class="campaigns-grid"></div>
       </div>
 
-      <!-- Streamlined Whop-style Submission Review Queue -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Submission Review Queue</div>
-            <div class="section-sub">Filter submissions, set status in one click, and leave concise feedback notes.</div>
+            <div class="section-sub">Filter submissions, select a status, and add a concise review note.</div>
           </div>
         </div>
 
@@ -1249,17 +1314,16 @@
 
     <!-- TAB 4: MINI-WEB STUDIO ($10/mo) -->
     <section id="tab-miniweb" class="tab-panel hidden anim-in">
-      <!-- Separated Mini-Web Revenue KPIs -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Creator Mini-Web Studio ($10/mo)</div>
-            <div class="section-sub">Beacons-style link-in-bio, showcase clips, digital products, courses &amp; widgets—with revenue tracked separately from Clipping.</div>
+            <div class="section-sub">Customize your mini-web and track digital product, course, and tip sales separately from Clipping.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" onclick="simulateMiniWebSale('digital')">+ Test Digital Sale ($29)</button>
-            <button class="btn btn-sm btn-violet" onclick="simulateMiniWebSale('course')">+ Test Course Sale ($79)</button>
-            <button class="btn btn-sm btn-sky" onclick="simulateMiniWebSale('tip')">+ Test Tip ($10)</button>
+            <button class="btn btn-sm btn-primary" onclick="recordMiniWebSale('digital')">+ Record Product Sale</button>
+            <button class="btn btn-sm btn-violet" onclick="recordMiniWebSale('course')">+ Record Course Sale</button>
+            <button class="btn btn-sm btn-sky" onclick="recordMiniWebSale('tip')">+ Record Tip ($10)</button>
           </div>
         </div>
 
@@ -1272,67 +1336,66 @@
           <div class="bucket-card b-approved">
             <div class="kpi-label">Digital Products</div>
             <div class="bucket-amount" id="mwDigitalSales">$0.00</div>
-            <div class="bucket-meta" id="mwDigitalCount">0 items active</div>
+            <div class="bucket-meta" id="mwDigitalCount">0 products configured</div>
           </div>
           <div class="bucket-card b-pending">
             <div class="kpi-label">Courses &amp; Coaching</div>
             <div class="bucket-amount" id="mwCourseSales">$0.00</div>
-            <div class="bucket-meta" id="mwCourseCount">0 courses active</div>
+            <div class="bucket-meta" id="mwCourseCount">0 courses configured</div>
           </div>
           <div class="bucket-card b-rejected">
             <div class="kpi-label">Tips &amp; Widgets</div>
             <div class="bucket-amount" id="mwTipSales">$0.00</div>
-            <div class="bucket-meta">Direct supporter widgets</div>
+            <div class="bucket-meta">Direct supporter widget</div>
           </div>
         </div>
       </div>
 
-      <!-- Editor + Live Phone Preview -->
       <div class="studio-grid">
         <div class="section-card">
           <div class="section-head">
             <div>
               <div class="section-title">Customize Mini-Web</div>
-              <div class="section-sub">Changes update the live preview immediately and persist to Supabase / local storage.</div>
+              <div class="section-sub">Edit your page details, offers, and color palette with live preview.</div>
             </div>
           </div>
 
           <form id="miniWebForm" class="form-grid" onsubmit="handleSaveMiniWeb(event)">
             <div class="field">
               <label for="mwSlug">Handle / Slug</label>
-              <input id="mwSlug" type="text" placeholder="mrmoney" oninput="syncMiniWebFromForm()" />
+              <input id="mwSlug" type="text" placeholder="yourhandle" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
               <label for="mwHeadline">Headline</label>
-              <input id="mwHeadline" type="text" placeholder="Scale Short-Form &amp; Digital Offers" oninput="syncMiniWebFromForm()" />
+              <input id="mwHeadline" type="text" placeholder="Your main headline" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field full">
               <label for="mwBio">Bio</label>
-              <textarea id="mwBio" placeholder="Viral clipping systems, templates, and creator playbooks." oninput="syncMiniWebFromForm()"></textarea>
+              <textarea id="mwBio" placeholder="Short bio for visitors..." oninput="syncMiniWebFromForm()"></textarea>
             </div>
             <div class="field">
               <label for="mwShowcaseTitle">Showcase Clip Title</label>
-              <input id="mwShowcaseTitle" type="text" placeholder="How One Hook Hit 1.4M Views" oninput="syncMiniWebFromForm()" />
+              <input id="mwShowcaseTitle" type="text" placeholder="Featured clip title" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
               <label for="mwShowcaseUrl">Showcase Video Link</label>
-              <input id="mwShowcaseUrl" type="url" placeholder="https://youtube.com/..." oninput="syncMiniWebFromForm()" />
+              <input id="mwShowcaseUrl" type="url" placeholder="https://..." oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
-              <label for="mwProductName">Featured Digital Product</label>
-              <input id="mwProductName" type="text" placeholder="Viral Hook Vault (Notion + CapCut)" oninput="syncMiniWebFromForm()" />
+              <label for="mwProductName">Digital Product Name</label>
+              <input id="mwProductName" type="text" placeholder="Template / pack name" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
               <label for="mwProductPrice">Digital Product Price ($)</label>
-              <input id="mwProductPrice" type="number" min="1" step="1" value="29" oninput="syncMiniWebFromForm()" />
+              <input id="mwProductPrice" type="number" min="0" step="1" value="0" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
-              <label for="mwCourseName">Featured Course</label>
-              <input id="mwCourseName" type="text" placeholder="0-to-100K Clipping &amp; Offer System" oninput="syncMiniWebFromForm()" />
+              <label for="mwCourseName">Course Name</label>
+              <input id="mwCourseName" type="text" placeholder="Course title" oninput="syncMiniWebFromForm()" />
             </div>
             <div class="field">
               <label for="mwCoursePrice">Course Price ($)</label>
-              <input id="mwCoursePrice" type="number" min="1" step="1" value="79" oninput="syncMiniWebFromForm()" />
+              <input id="mwCoursePrice" type="number" min="0" step="1" value="0" oninput="syncMiniWebFromForm()" />
             </div>
 
             <div class="field full">
@@ -1368,45 +1431,44 @@
             <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
                 <input id="mwTipWidget" type="checkbox" checked style="width:auto;" onchange="syncMiniWebFromForm()" />
-                <span>Enable Supporter Tip Widget</span>
+                <span>Enable Tip Widget</span>
               </label>
               <button type="submit" class="btn btn-primary">Save Mini-Web</button>
             </div>
           </form>
         </div>
 
-        <!-- Live Mobile Preview -->
         <div class="phone-frame">
           <div id="miniWebPreview" class="miniweb-preview">
-            <div class="small mono" style="opacity:0.75;" id="prevHandle">mrmoney.mrmoney.app</div>
-            <h3 style="margin-top:6px; font-size:1.3rem; font-weight:800;" id="prevHeadline">Scale Short-Form &amp; Digital Offers</h3>
-            <p class="small" style="opacity:0.85; margin-top:4px;" id="prevBio">Viral clipping systems, templates, and creator playbooks.</p>
+            <div class="small mono" style="opacity:0.75;" id="prevHandle">creator.mrmoney.app</div>
+            <h3 style="margin-top:6px; font-size:1.3rem; font-weight:800;" id="prevHeadline">Creator Mini-Web</h3>
+            <p class="small" style="opacity:0.85; margin-top:4px;" id="prevBio"></p>
 
             <div id="prevShowcaseBox" class="miniweb-block">
               <div class="small" style="opacity:0.7;">▶ Featured Clip</div>
-              <div style="font-weight:700; margin-top:2px;" id="prevShowcaseTitle">How One Hook Hit 1.4M Views</div>
+              <div style="font-weight:700; margin-top:2px;" id="prevShowcaseTitle">—</div>
             </div>
 
             <div id="prevProductBox" class="miniweb-block">
               <div class="small" style="opacity:0.7;">Digital Product</div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px;">
-                <span style="font-weight:700;" id="prevProductName">Viral Hook Vault</span>
-                <button type="button" class="btn-sm" id="prevProductBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="simulateMiniWebSale('digital')">Buy $29</button>
+                <span style="font-weight:700;" id="prevProductName">—</span>
+                <button type="button" class="btn-sm" id="prevProductBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('digital')">Buy $0</button>
               </div>
             </div>
 
             <div id="prevCourseBox" class="miniweb-block">
               <div class="small" style="opacity:0.7;">Course</div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px;">
-                <span style="font-weight:700;" id="prevCourseName">0-to-100K Clipping System</span>
-                <button type="button" class="btn-sm" id="prevCourseBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="simulateMiniWebSale('course')">Enroll $79</button>
+                <span style="font-weight:700;" id="prevCourseName">—</span>
+                <button type="button" class="btn-sm" id="prevCourseBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('course')">Enroll $0</button>
               </div>
             </div>
 
             <div id="prevTipBox" class="miniweb-block">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span class="small" style="font-weight:600;">⚡ Quick Tip Jar</span>
-                <button type="button" class="btn-sm" id="prevTipBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="simulateMiniWebSale('tip')">Tip $10</button>
+                <span class="small" style="font-weight:600;">⚡ Tip Jar</span>
+                <button type="button" class="btn-sm" id="prevTipBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('tip')">Tip $10</button>
               </div>
             </div>
           </div>
@@ -1426,7 +1488,7 @@
       <form id="authForm" class="form-grid" onsubmit="handleAuthSubmit(event)">
         <div class="field full">
           <label for="authEmail">Email</label>
-          <input id="authEmail" type="email" placeholder="creator@mrmoney.app" required />
+          <input id="authEmail" type="email" placeholder="you@domain.com" required />
         </div>
         <div class="field full" id="authPasswordField">
           <label for="authPassword">Password</label>
@@ -1441,8 +1503,8 @@
           </select>
         </div>
         <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; margin-top:6px;">
-          <span class="small muted" id="authModeHint">Uses Supabase Auth when connected, or instant local session.</span>
-          <button type="submit" class="btn btn-primary" id="authSubmitBtn">Continue</button>
+          <span class="small muted">Uses Supabase Auth when connected, or local workspace session.</span>
+          <button type="submit" class="btn btn-primary">Continue</button>
         </div>
       </form>
     </div>
@@ -1469,7 +1531,7 @@
           <button type="submit" class="btn btn-primary">Connect &amp; Sync</button>
           <button type="button" class="btn" onclick="copySchemaSql()">Copy SQL Schema</button>
           <button type="button" class="btn" onclick="testSupabaseTables()">Check Tables</button>
-          <button type="button" class="btn" onclick="resetLocalDemoData()">Reset Demo Data</button>
+          <button type="button" class="btn" onclick="clearAllWorkspaceData()">Clear All Data</button>
         </div>
       </form>
     </div>
@@ -1478,7 +1540,7 @@
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
-    const STORAGE_KEY = "MR_MONEY_STATE_V1";
+    const STORAGE_KEY = "MR_MONEY_STATE_V2";
     const SB_CONFIG_KEY = "MR_MONEY_SB_CONFIG_V1";
 
     const SCHEMA_SQL = `create table if not exists public.profiles (
@@ -1525,9 +1587,9 @@ create table if not exists public.mini_web_pages (
   showcase_title text,
   showcase_url text,
   product_name text,
-  product_price numeric(10,2) not null default 29,
+  product_price numeric(10,2) not null default 0,
   course_name text,
-  course_price numeric(10,2) not null default 79,
+  course_price numeric(10,2) not null default 0,
   tip_enabled boolean not null default true,
   theme_colors jsonb not null default '{}'::jsonb,
   revenue_digital numeric(10,2) not null default 0,
@@ -1536,94 +1598,25 @@ create table if not exists public.mini_web_pages (
   updated_at timestamptz not null default now()
 );`;
 
-    const DEFAULT_STATE = {
+    const EMPTY_STATE = {
       user: {
-        email: "demo@mrmoney.app",
-        name: "Demo Creator",
-        tier: "clipper"
+        email: "",
+        name: "Workspace",
+        tier: "clipper",
+        signedIn: false
       },
-      campaigns: [
-        {
-          id: "camp-1",
-          title: "MR MONEY Viral Retention Clips",
-          source_url: "https://drive.google.com/drive/folders/mrmoney-clips",
-          payout_model: "cpm",
-          rate_amount: 1.5,
-          view_cap: 150000,
-          total_budget: 1000,
-          spent_budget: 240,
-          rules: "15-45s vertical cuts, strong first 2s hook, clean subtitles.",
-          status: "active"
-        },
-        {
-          id: "camp-2",
-          title: "Creator Offer Breakdown Flat Bounty",
-          source_url: "https://youtube.com/@mrmoney",
-          payout_model: "flat",
-          rate_amount: 15,
-          view_cap: 100000,
-          total_budget: 450,
-          spent_budget: 90,
-          rules: "Clip best monetization breakdowns and tag campaign in caption.",
-          status: "active"
-        }
-      ],
-      submissions: [
-        {
-          id: "sub-1",
-          campaign_id: "camp-1",
-          clipper_handle: "@viral_cutter_pro",
-          clip_url: "https://www.tiktok.com/@viral_cutter_pro/video/740001",
-          reported_views: 60000,
-          calculated_payout: 90,
-          payout_destination: "payouts@cutter.io",
-          status: "paid_out",
-          host_note: "Paid via batch settlement."
-        },
-        {
-          id: "sub-2",
-          campaign_id: "camp-1",
-          clipper_handle: "@hook_smith",
-          clip_url: "https://www.tiktok.com/@hook_smith/video/740002",
-          reported_views: 42000,
-          calculated_payout: 63,
-          payout_destination: "@hooksmith",
-          status: "approved_unpaid",
-          host_note: "Approved; queued for next payout window."
-        },
-        {
-          id: "sub-3",
-          campaign_id: "camp-2",
-          clipper_handle: "@clip_forge_studio",
-          clip_url: "https://www.instagram.com/reel/C9x123/",
-          reported_views: 19500,
-          calculated_payout: 15,
-          payout_destination: "@clipforge",
-          status: "pending_review",
-          host_note: "Awaiting campaign host check."
-        },
-        {
-          id: "sub-4",
-          campaign_id: "camp-1",
-          clipper_handle: "@raw_cut_lab",
-          clip_url: "https://youtube.com/shorts/abc123",
-          reported_views: 8200,
-          calculated_payout: 12.3,
-          payout_destination: "@rawcutlab",
-          status: "needs_revision",
-          host_note: "Increase caption contrast and trim dead air."
-        }
-      ],
+      campaigns: [],
+      submissions: [],
       miniWeb: {
-        slug: "mrmoney",
-        headline: "Scale Short-Form & Digital Offers",
-        bio: "Viral clipping systems, high-converting templates, and creator playbooks.",
-        showcase_title: "How One Hook Hit 1.4M Views",
-        showcase_url: "https://youtube.com",
-        product_name: "Viral Hook Vault (Notion + CapCut)",
-        product_price: 29,
-        course_name: "0-to-100K Clipping & Offer System",
-        course_price: 79,
+        slug: "creator",
+        headline: "Creator Mini-Web",
+        bio: "",
+        showcase_title: "",
+        showcase_url: "",
+        product_name: "",
+        product_price: 0,
+        course_name: "",
+        course_price: 0,
         tip_enabled: true,
         theme_colors: {
           pageBg: "#090d16",
@@ -1633,9 +1626,9 @@ create table if not exists public.mini_web_pages (
           buttonText: "#04130d",
           accent: "#38bdf8"
         },
-        revenue_digital: 116,
-        revenue_course: 158,
-        revenue_tip: 30
+        revenue_digital: 0,
+        revenue_course: 0,
+        revenue_tip: 0
       }
     };
 
@@ -1647,23 +1640,25 @@ create table if not exists public.mini_web_pages (
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        if (!raw) return structuredClone(EMPTY_STATE);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(DEFAULT_STATE),
+          ...structuredClone(EMPTY_STATE),
           ...parsed,
-          user: { ...DEFAULT_STATE.user, ...(parsed.user || {}) },
+          user: { ...EMPTY_STATE.user, ...(parsed.user || {}) },
+          campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
           miniWeb: {
-            ...DEFAULT_STATE.miniWeb,
+            ...EMPTY_STATE.miniWeb,
             ...(parsed.miniWeb || {}),
             theme_colors: {
-              ...DEFAULT_STATE.miniWeb.theme_colors,
+              ...EMPTY_STATE.miniWeb.theme_colors,
               ...((parsed.miniWeb && parsed.miniWeb.theme_colors) || {})
             }
           }
         };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return structuredClone(EMPTY_STATE);
       }
     }
 
@@ -1743,26 +1738,26 @@ create table if not exists public.mini_web_pages (
         sbClient.from("mini_web_pages").select("*").limit(1)
       ]);
 
-      if (camps && camps.length) state.campaigns = camps;
-      if (subs && subs.length) state.submissions = subs;
+      state.campaigns = camps || [];
+      state.submissions = subs || [];
       if (pages && pages.length) {
         const p = pages[0];
         state.miniWeb = {
           ...state.miniWeb,
           slug: p.slug || state.miniWeb.slug,
           headline: p.headline || state.miniWeb.headline,
-          bio: p.bio || state.miniWeb.bio,
-          showcase_title: p.showcase_title || state.miniWeb.showcase_title,
-          showcase_url: p.showcase_url || state.miniWeb.showcase_url,
-          product_name: p.product_name || state.miniWeb.product_name,
-          product_price: Number(p.product_price ?? state.miniWeb.product_price),
-          course_name: p.course_name || state.miniWeb.course_name,
-          course_price: Number(p.course_price ?? state.miniWeb.course_price),
-          tip_enabled: p.tip_enabled ?? state.miniWeb.tip_enabled,
+          bio: p.bio || "",
+          showcase_title: p.showcase_title || "",
+          showcase_url: p.showcase_url || "",
+          product_name: p.product_name || "",
+          product_price: Number(p.product_price ?? 0),
+          course_name: p.course_name || "",
+          course_price: Number(p.course_price ?? 0),
+          tip_enabled: p.tip_enabled ?? true,
           theme_colors: { ...state.miniWeb.theme_colors, ...(p.theme_colors || {}) },
-          revenue_digital: Number(p.revenue_digital ?? state.miniWeb.revenue_digital),
-          revenue_course: Number(p.revenue_course ?? state.miniWeb.revenue_course),
-          revenue_tip: Number(p.revenue_tip ?? state.miniWeb.revenue_tip)
+          revenue_digital: Number(p.revenue_digital ?? 0),
+          revenue_course: Number(p.revenue_course ?? 0),
+          revenue_tip: Number(p.revenue_tip ?? 0)
         };
       }
       saveState();
@@ -1808,7 +1803,7 @@ create table if not exists public.mini_web_pages (
 
     function copySchemaSql() {
       navigator.clipboard?.writeText(SCHEMA_SQL);
-      showToast("Copied MR MONEY SQL schema to clipboard.");
+      showToast("Copied MR MONEY SQL schema.");
     }
 
     async function testSupabaseTables() {
@@ -1823,11 +1818,11 @@ create table if not exists public.mini_web_pages (
       }
     }
 
-    function resetLocalDemoData() {
-      state = structuredClone(DEFAULT_STATE);
+    function clearAllWorkspaceData() {
+      state = structuredClone(EMPTY_STATE);
       saveState();
       renderAll();
-      showToast("Reset local demo data.");
+      showToast("Cleared all local workspace data.");
     }
 
     /* Navigation & Auth */
@@ -1851,7 +1846,7 @@ create table if not exists public.mini_web_pages (
         creator_suite: "miniweb"
       };
       switchTab(tabMap[tier] || "overview");
-      showToast("Switched workspace to " + tierLabel(tier));
+      showToast("Switched to " + tierLabel(tier));
     }
 
     function openAuthModal(mode) {
@@ -1885,14 +1880,14 @@ create table if not exists public.mini_web_pages (
 
       state.user = {
         email,
-        name: email.split("@")[0] || "Creator",
+        name: email.split("@")[0] || "Workspace",
         tier,
         signedIn: true
       };
       saveState();
       renderUserChip();
       closeModal("authModal");
-      showToast(`Signed in as ${state.user.name} (${tierLabel(tier)})`);
+      showToast(`Active as ${state.user.name} (${tierLabel(tier)})`);
     }
 
     async function signOutUser() {
@@ -1900,6 +1895,7 @@ create table if not exists public.mini_web_pages (
         try { await sbClient.auth.signOut(); } catch {}
       }
       state.user.signedIn = false;
+      state.user.name = "Workspace";
       saveState();
       renderUserChip();
       showToast("Signed out.");
@@ -1941,7 +1937,10 @@ create table if not exists public.mini_web_pages (
     async function handleClipSubmit(e) {
       e.preventDefault();
       const campaign_id = document.getElementById("subCampaignSelect").value;
-      const clipper_handle = document.getElementById("subClipperHandle").value.trim() || ("@" + state.user.name);
+      if (!campaign_id) {
+        return showToast("Create a campaign in Clip Host ($6/mo) first.");
+      }
+      const clipper_handle = document.getElementById("subClipperHandle").value.trim();
       const clip_url = document.getElementById("subClipUrl").value.trim();
       const reported_views = Number(document.getElementById("subViews").value || 0);
       const payout_destination = document.getElementById("subPayoutInfo").value.trim();
@@ -1957,7 +1956,7 @@ create table if not exists public.mini_web_pages (
         calculated_payout,
         payout_destination,
         status: "pending_review",
-        host_note: "Queued for host review."
+        host_note: ""
       };
 
       state.submissions.unshift(newSub);
@@ -1985,7 +1984,7 @@ create table if not exists public.mini_web_pages (
         total_budget: Number(document.getElementById("campBudget").value || 500),
         spent_budget: 0,
         view_cap: Number(document.getElementById("campCap").value || 100000),
-        rules: document.getElementById("campRules").value.trim() || "Follow campaign guidelines.",
+        rules: document.getElementById("campRules").value.trim(),
         status: "active"
       };
 
@@ -2001,7 +2000,7 @@ create table if not exists public.mini_web_pages (
       document.getElementById("createCampaignForm").reset();
       updateRateLabel();
       renderAll();
-      showToast("Published new clipping campaign.");
+      showToast("Published new campaign.");
     }
 
     function setHostFilter(filter) {
@@ -2031,7 +2030,7 @@ create table if not exists public.mini_web_pages (
       }
 
       renderAll();
-      showToast("Updated submission to " + statusLabel(newStatus));
+      showToast("Updated status: " + statusLabel(newStatus));
     }
 
     function recalculateCampaignSpends() {
@@ -2069,15 +2068,15 @@ create table if not exists public.mini_web_pages (
     function syncMiniWebFromForm() {
       state.miniWeb = {
         ...state.miniWeb,
-        slug: document.getElementById("mwSlug").value.trim() || "mrmoney",
+        slug: document.getElementById("mwSlug").value.trim() || "creator",
         headline: document.getElementById("mwHeadline").value,
         bio: document.getElementById("mwBio").value,
         showcase_title: document.getElementById("mwShowcaseTitle").value,
         showcase_url: document.getElementById("mwShowcaseUrl").value,
         product_name: document.getElementById("mwProductName").value,
-        product_price: Number(document.getElementById("mwProductPrice").value || 29),
+        product_price: Number(document.getElementById("mwProductPrice").value || 0),
         course_name: document.getElementById("mwCourseName").value,
-        course_price: Number(document.getElementById("mwCoursePrice").value || 79),
+        course_price: Number(document.getElementById("mwCoursePrice").value || 0),
         tip_enabled: document.getElementById("mwTipWidget").checked,
         theme_colors: {
           pageBg: document.getElementById("colPageBg").value,
@@ -2089,6 +2088,7 @@ create table if not exists public.mini_web_pages (
         }
       };
       renderMiniWebPreview();
+      renderMiniWebStats();
     }
 
     async function handleSaveMiniWeb(e) {
@@ -2115,20 +2115,22 @@ create table if not exists public.mini_web_pages (
           }], { onConflict: "slug" });
         } catch {}
       }
-      showToast("Saved Mini-Web configuration.");
+      showToast("Saved Mini-Web settings.");
     }
 
-    function simulateMiniWebSale(kind) {
+    function recordMiniWebSale(kind) {
       const mw = state.miniWeb;
       if (kind === "digital") {
-        mw.revenue_digital = Number((mw.revenue_digital + Number(mw.product_price || 29)).toFixed(2));
-        showToast(`Recorded Mini-Web digital sale: ${fmtMoney(mw.product_price || 29)}`);
+        const amt = Number(mw.product_price || 0);
+        mw.revenue_digital = Number((mw.revenue_digital + amt).toFixed(2));
+        showToast(`Recorded product sale: ${fmtMoney(amt)}`);
       } else if (kind === "course") {
-        mw.revenue_course = Number((mw.revenue_course + Number(mw.course_price || 79)).toFixed(2));
-        showToast(`Recorded Mini-Web course sale: ${fmtMoney(mw.course_price || 79)}`);
+        const amt = Number(mw.course_price || 0);
+        mw.revenue_course = Number((mw.revenue_course + amt).toFixed(2));
+        showToast(`Recorded course sale: ${fmtMoney(amt)}`);
       } else {
         mw.revenue_tip = Number((mw.revenue_tip + 10).toFixed(2));
-        showToast("Recorded Mini-Web tip: $10.00");
+        showToast("Recorded tip: $10.00");
       }
       saveState();
       renderMiniWebStats();
@@ -2148,13 +2150,12 @@ create table if not exists public.mini_web_pages (
       document.getElementById("prevBio").textContent = mw.bio || "";
 
       ["prevShowcaseBox", "prevProductBox", "prevCourseBox", "prevTipBox"].forEach((id) => {
-        const el = document.getElementById(id);
-        el.style.background = tc.cardBg;
+        document.getElementById(id).style.background = tc.cardBg;
       });
 
-      document.getElementById("prevShowcaseTitle").textContent = mw.showcase_title || "Featured Clip";
-      document.getElementById("prevProductName").textContent = mw.product_name || "Digital Product";
-      document.getElementById("prevCourseName").textContent = mw.course_name || "Course";
+      document.getElementById("prevShowcaseTitle").textContent = mw.showcase_title || "—";
+      document.getElementById("prevProductName").textContent = mw.product_name || "—";
+      document.getElementById("prevCourseName").textContent = mw.course_name || "—";
 
       ["prevProductBtn", "prevCourseBtn", "prevTipBtn"].forEach((id) => {
         const btn = document.getElementById(id);
@@ -2162,8 +2163,8 @@ create table if not exists public.mini_web_pages (
         btn.style.color = tc.buttonText;
       });
 
-      document.getElementById("prevProductBtn").textContent = `Buy $${mw.product_price || 29}`;
-      document.getElementById("prevCourseBtn").textContent = `Enroll $${mw.course_price || 79}`;
+      document.getElementById("prevProductBtn").textContent = `Buy $${Number(mw.product_price || 0)}`;
+      document.getElementById("prevCourseBtn").textContent = `Enroll $${Number(mw.course_price || 0)}`;
       document.getElementById("prevTipBox").classList.toggle("hidden", !mw.tip_enabled);
     }
 
@@ -2174,14 +2175,14 @@ create table if not exists public.mini_web_pages (
       document.getElementById("mwDigitalSales").textContent = fmtMoney(mw.revenue_digital);
       document.getElementById("mwCourseSales").textContent = fmtMoney(mw.revenue_course);
       document.getElementById("mwTipSales").textContent = fmtMoney(mw.revenue_tip);
-      document.getElementById("mwDigitalCount").textContent = mw.product_name ? "1 featured product" : "0 products";
-      document.getElementById("mwCourseCount").textContent = mw.course_name ? "1 featured course" : "0 courses";
+      document.getElementById("mwDigitalCount").textContent = mw.product_name ? "1 product configured" : "0 products configured";
+      document.getElementById("mwCourseCount").textContent = mw.course_name ? "1 course configured" : "0 courses configured";
     }
 
     /* Rendering */
     function renderUserChip() {
       const u = state.user;
-      document.getElementById("chipUserName").textContent = u.signedIn ? u.name : "Guest Demo";
+      document.getElementById("chipUserName").textContent = u.signedIn ? u.name : "Workspace";
       const badge = document.getElementById("chipTierBadge");
       badge.textContent = tierLabel(u.tier);
       badge.className = "tier-badge tier-" + (u.tier || "clipper");
@@ -2233,37 +2234,48 @@ create table if not exists public.mini_web_pages (
       });
 
       document.getElementById("bucketPending").textContent = fmtMoney(buckets.pending_review.sum);
-      document.getElementById("bucketPendingCount").textContent = `${buckets.pending_review.count} clips awaiting host review`;
+      document.getElementById("bucketPendingCount").textContent = `${buckets.pending_review.count} clips awaiting review`;
       document.getElementById("bucketApproved").textContent = fmtMoney(buckets.approved_unpaid.sum);
-      document.getElementById("bucketApprovedCount").textContent = `${buckets.approved_unpaid.count} clips cleared for payout`;
+      document.getElementById("bucketApprovedCount").textContent = `${buckets.approved_unpaid.count} clips approved / unpaid`;
       document.getElementById("bucketPaid").textContent = fmtMoney(buckets.paid_out.sum);
-      document.getElementById("bucketPaidCount").textContent = `${buckets.paid_out.count} clips settled`;
+      document.getElementById("bucketPaidCount").textContent = `${buckets.paid_out.count} clips paid out`;
       document.getElementById("bucketRejected").textContent = fmtMoney(buckets.rejected_rev.sum);
-      document.getElementById("bucketRejectedCount").textContent = `${buckets.rejected_rev.count} clips flagged`;
+      document.getElementById("bucketRejectedCount").textContent = `${buckets.rejected_rev.count} clips rejected / revision`;
 
       const tbody = document.getElementById("clipperLedgerBody");
-      tbody.innerHTML = state.submissions.map((s) => {
-        const camp = state.campaigns.find((c) => c.id === s.campaign_id);
-        return `
-          <tr>
-            <td><strong>${escapeHtml(camp ? camp.title : "Campaign")}</strong><div class="small muted">${escapeHtml(s.clipper_handle)}</div></td>
-            <td><a href="${escapeAttr(s.clip_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">Open Clip ↗</a></td>
-            <td>${Number(s.reported_views || 0).toLocaleString("en-US")}</td>
-            <td><strong>${fmtMoney(s.calculated_payout)}</strong></td>
-            <td><span class="status-pill st-${escapeAttr(s.status)}">${escapeHtml(statusLabel(s.status))}</span></td>
-            <td class="small muted">${escapeHtml(s.host_note || "—")}</td>
-          </tr>
-        `;
-      }).join("");
+      if (!state.submissions.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">No clip submissions yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.submissions.map((s) => {
+          const camp = state.campaigns.find((c) => c.id === s.campaign_id);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(camp ? camp.title : "Campaign")}</strong><div class="small muted">${escapeHtml(s.clipper_handle)}</div></td>
+              <td><a href="${escapeAttr(s.clip_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">Open Clip ↗</a></td>
+              <td>${Number(s.reported_views || 0).toLocaleString("en-US")}</td>
+              <td><strong>${fmtMoney(s.calculated_payout)}</strong></td>
+              <td><span class="status-pill st-${escapeAttr(s.status)}">${escapeHtml(statusLabel(s.status))}</span></td>
+              <td class="small muted">${escapeHtml(s.host_note || "—")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       const select = document.getElementById("subCampaignSelect");
-      const currentVal = select.value;
-      select.innerHTML = state.campaigns.map((c) => {
-        const rateText = c.payout_model === "flat" ? `$${c.rate_amount} flat` : `$${c.rate_amount}/1K views`;
-        return `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)} (${rateText})</option>`;
-      }).join("");
-      if (currentVal && state.campaigns.some((c) => c.id === currentVal)) {
-        select.value = currentVal;
+      const submitBtn = document.getElementById("submitClipBtn");
+      if (!state.campaigns.length) {
+        select.innerHTML = `<option value="">No campaigns yet — create one in Clip Host ($6/mo)</option>`;
+        submitBtn.disabled = true;
+      } else {
+        submitBtn.disabled = false;
+        const currentVal = select.value;
+        select.innerHTML = state.campaigns.map((c) => {
+          const rateText = c.payout_model === "flat" ? `$${c.rate_amount} flat` : `$${c.rate_amount}/1K views`;
+          return `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)} (${rateText})</option>`;
+        }).join("");
+        if (currentVal && state.campaigns.some((c) => c.id === currentVal)) {
+          select.value = currentVal;
+        }
       }
       updateEstimatedPayout();
 
@@ -2271,6 +2283,9 @@ create table if not exists public.mini_web_pages (
     }
 
     function renderCampaignCardsHTML(isHostView) {
+      if (!state.campaigns.length) {
+        return `<div class="empty-state">No campaigns published yet. Go to <strong>Clip Host ($6/mo)</strong> to create your first campaign.</div>`;
+      }
       return state.campaigns.map((c) => {
         const total = Math.max(1, Number(c.total_budget || 0));
         const spent = Math.min(total, Number(c.spent_budget || 0));
@@ -2305,7 +2320,7 @@ create table if not exists public.mini_web_pages (
               ${
                 isHostView
                   ? `<a class="btn btn-sm" href="${escapeAttr(c.source_url)}" target="_blank" rel="noopener">Source Assets ↗</a>`
-                  : `<button class="btn btn-sm btn-primary" onclick="pickCampaignForSubmit('${escapeAttr(c.id)}')">Clip This Campaign</button>`
+                  : `<button class="btn btn-sm btn-primary" onclick="pickCampaignForSubmit('${escapeAttr(c.id)}')">Clip Campaign</button>`
               }
             </div>
           </div>
@@ -2326,7 +2341,7 @@ create table if not exists public.mini_web_pages (
       const filtered = state.submissions.filter((s) => hostFilter === "all" || s.status === hostFilter);
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="muted small" style="padding:14px;">No submissions in this status filter.</div>`;
+        list.innerHTML = `<div class="empty-state">No submissions in this filter yet.</div>`;
         return;
       }
 
@@ -2361,7 +2376,7 @@ create table if not exists public.mini_web_pages (
 
             <div>
               <label class="small muted">Host Note</label>
-              <input id="note-${escapeAttr(s.id)}" type="text" value="${escapeAttr(s.host_note || "")}" placeholder="Short feedback note..." onchange="updateSubmissionReview('${escapeAttr(s.id)}', '${escapeAttr(s.status)}', this.value)" />
+              <input id="note-${escapeAttr(s.id)}" type="text" value="${escapeAttr(s.host_note || "")}" placeholder="Feedback note..." onchange="updateSubmissionReview('${escapeAttr(s.id)}', '${escapeAttr(s.status)}', this.value)" />
             </div>
           </div>
         `;
