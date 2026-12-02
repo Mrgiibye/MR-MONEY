@@ -1,0 +1,2105 @@
+```html
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MR MONEY — Creator Mini-Web Studio &amp; Clipping Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07090d',
+            surface: '#0e121a',
+            panel: '#141a25',
+            accent: '#10b981',
+            violetGlow: '#8b5cf6',
+            amberTier: '#f59e0b',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            fadeSlideUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px) scale(0.985)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            modalPop: {
+              '0%': { opacity: '0', transform: 'translateY(18px) scale(0.96)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.35' },
+              '50%': { opacity: '0.7' },
+            },
+          },
+          animation: {
+            floatSlow: 'floatSlow 5s ease-in-out infinite',
+            fadeSlideUp: 'fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            modalPop: 'modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            pulseGlow: 'pulseGlow 4s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #07090d;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle ambient background grid & radial light */
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.08), transparent 42%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    /* Glassmorphism surfaces */
+    .glass-card {
+      background: rgba(16, 21, 31, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease,
+                  background-color 0.28s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Animated tab indicator */
+    .tab-panel-enter {
+      animation: tabFade 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tabFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom color input styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #090c12;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #1e2636;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #303b52;
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Notification System -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07090d]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo: MR MONEY -->
+      <button
+        type="button"
+        onclick="switchWorkspace('overview')"
+        class="group flex items-center gap-3 text-left focus:outline-none"
+      >
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-violet-600 p-[1.5px] shadow-lg shadow-emerald-500/20 transition-transform duration-300 group-hover:scale-105">
+          <div class="w-full h-full rounded-[10px] bg-[#0b0f17] flex items-center justify-center relative overflow-hidden">
+            <span class="font-display font-bold text-sm tracking-tight bg-gradient-to-r from-emerald-300 via-white to-violet-300 bg-clip-text text-transparent">
+              MR
+            </span>
+            <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b0f17]"></span>
+          </div>
+        </div>
+        <div class="leading-none">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">
+              MR <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">MONEY</span>
+            </span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+              Creator SaaS
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Mini-Web Studio • Courses • Clipping Hub</p>
+        </div>
+      </button>
+
+      <!-- Workspace Navigation Pills (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] p-1 rounded-2xl">
+        <button
+          data-nav-tab="overview"
+          onclick="switchWorkspace('overview')"
+          class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
+        >
+          <span>Overview</span>
+        </button>
+        <button
+          data-nav-tab="clipper"
+          onclick="switchWorkspace('clipper')"
+          class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>Clipping Hub ($0)</span>
+        </button>
+        <button
+          data-nav-tab="host"
+          onclick="switchWorkspace('host')"
+          class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+          <span>Clip Host ($6/mo)</span>
+        </button>
+        <button
+          data-nav-tab="creator"
+          onclick="switchWorkspace('creator')"
+          class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span>Mini-Web ($10/mo)</span>
+        </button>
+      </nav>
+
+      <!-- Auth & Account Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="loggedOutActions" class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openAuthModal('login')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onclick="openAuthModal('signup')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-400/30 active:scale-[0.98] transition-all duration-200"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <div id="loggedInActions" class="hidden items-center gap-2">
+          <button
+            type="button"
+            onclick="openAuthModal('login')"
+            class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.09] transition-all duration-200"
+          >
+            <div id="userAvatarBadge" class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-violet-500 flex items-center justify-center text-xs font-bold text-slate-950">
+              MM
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <div id="userDisplayName" class="text-xs font-semibold text-white">Creator</div>
+              <div id="userPlanLabel" class="text-[10px] text-emerald-300">Free Clipper</div>
+            </div>
+          </button>
+          <button
+            type="button"
+            onclick="logoutUser()"
+            title="Sign Out"
+            class="p-2 rounded-xl text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all duration-200"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Workspace Switcher -->
+    <div class="lg:hidden border-t border-white/[0.05] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button data-nav-tab="overview" onclick="switchWorkspace('overview')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Overview</button>
+      <button data-nav-tab="clipper" onclick="switchWorkspace('clipper')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Clipping ($0)</button>
+      <button data-nav-tab="host" onclick="switchWorkspace('host')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Clip Host ($6/mo)</button>
+      <button data-nav-tab="creator" onclick="switchWorkspace('creator')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Mini-Web ($10/mo)</button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
+
+    <!-- ==================== VIEW 1: OVERVIEW / LANDING ==================== -->
+    <section id="view-overview" class="workspace-view tab-panel-enter space-y-12">
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl glass-card p-6 sm:p-10 lg:p-12 overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none animate-pulseGlow"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violet-500/15 blur-3xl pointer-events-none animate-pulseGlow"></div>
+
+        <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>Mini-Web Builder • Video Courses • Clipping Payouts</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.08] text-white">
+              Turn clips, courses &amp; digital goods into revenue on
+              <span class="bg-gradient-to-r from-emerald-300 via-teal-200 to-violet-300 bg-clip-text text-transparent">
+                MR MONEY
+              </span>
+            </h1>
+
+            <p class="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Build a custom mini-web with granular color control, host showcase videos and courses, sell digital products, attach Tip/Donate and booking forms, and earn from <strong class="text-white">CPM &amp; flat-rate clipping campaigns</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onclick="openAuthModal('signup')"
+                class="px-5 py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200 flex items-center gap-2"
+              >
+                <span>Start Clipping Free</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onclick="switchWorkspace('creator')"
+                class="px-5 py-3 rounded-2xl text-sm font-semibold text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] active:scale-[0.98] transition-all duration-200"
+              >
+                Open Mini-Web Studio ($10/mo)
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Live Preview Card on Hero -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.1] p-5 shadow-2xl animate-floatSlow">
+              <div class="flex items-center justify-between pb-4 border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">mrmoney.app/@mrmoney</span>
+              </div>
+
+              <div class="pt-4 space-y-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-violet-500 flex items-center justify-center font-display font-bold text-slate-950">
+                    M$
+                  </div>
+                  <div>
+                    <div class="text-sm font-bold text-white">MR MONEY Creator Ecosystem</div>
+                    <div class="text-xs text-slate-400">CPM Clip Bounties • Courses • Storefront</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
+                    <div class="text-[11px] text-emerald-300 font-medium">Clipper Hub</div>
+                    <div class="text-lg font-bold text-white mt-0.5">$0 / Free</div>
+                    <div class="text-[11px] text-slate-400">CPM &amp; flat clip payouts</div>
+                  </div>
+                  <div class="rounded-xl bg-violet-500/10 border border-violet-500/20 p-3">
+                    <div class="text-[11px] text-violet-300 font-medium">Clip Host</div>
+                    <div class="text-lg font-bold text-white mt-0.5">$6 / mo</div>
+                    <div class="text-[11px] text-slate-400">Publish raw source clips</div>
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-emerald-500/15 border border-amber-400/25 p-3.5 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-semibold text-amber-200">Creator Mini-Web Studio</div>
+                    <div class="text-[11px] text-slate-300">Granular colors, video courses, digital sales &amp; tips</div>
+                  </div>
+                  <span class="text-sm font-bold text-amber-300">$10/mo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Core Tiers & Modules -->
+      <div class="space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Plans &amp; Workspaces</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Built for clippers, hosts &amp; creators</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">Switch between workspaces to test campaigns and live customization.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Tier 1: Free Clipper -->
+          <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                  Clippers
+                </span>
+                <span class="font-display text-2xl font-bold text-white">$0<span class="text-xs font-normal text-slate-400">/mo</span></span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-white">Free Clipping Hub</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                  100% free for clippers: grab raw source assets, post edits on TikTok, Reels, or Shorts, and submit links for CPM or flat payouts.
+                </p>
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Live CPM per 1K views &amp; flat-rate campaigns</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Remaining budget bars &amp; view cap transparency</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Submit Clip modal &amp; live payout tracker</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="switchWorkspace('clipper')"
+              class="w-full py-3 rounded-2xl text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 transition-all duration-200"
+            >
+              Browse Clip Campaigns
+            </button>
+          </div>
+
+          <!-- Tier 2: Clip Host ($6/mo) -->
+          <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/25">
+                  Campaign Hosts
+                </span>
+                <span class="font-display text-2xl font-bold text-white">$6<span class="text-xs font-normal text-slate-400">/mo</span></span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-white">Clipping Host ($6/mo)</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                  Launch clipping campaigns with source footage, CPM or flat bounties, budget pools, and clip approval controls.
+                </p>
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Configure CPM ($/1K views) or flat clip bounties</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Set total campaign budget &amp; per-clip view caps</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Approve, revise, reject, or mark submissions paid</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="switchWorkspace('host')"
+              class="w-full py-3 rounded-2xl text-sm font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/30 transition-all duration-200"
+            >
+              Open Clip Host ($6/mo)
+            </button>
+          </div>
+
+          <!-- Tier 3: Creator Suite ($10/mo) -->
+          <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6 ring-1 ring-amber-400/30 relative overflow-hidden">
+            <div class="absolute top-0 right-0 px-3 py-1 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-[10px] font-bold uppercase rounded-bl-2xl">
+              Full Suite
+            </div>
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                  Mini-Web &amp; Courses
+                </span>
+                <span class="font-display text-2xl font-bold text-white">$10<span class="text-xs font-normal text-slate-400">/mo</span></span>
+              </div>
+              <div>
+                <h3 class="font-display text-xl font-bold text-white">Creator Studio ($10/mo)</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                  Customize every color detail on your Beacons-style mini-web, host videos &amp; courses, sell digital products, and collect tips or bookings.
+                </p>
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Granular color pickers &amp; instant presets</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Video hosting, course builder &amp; digital products</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
+                  <span>Tip/Donate &amp; Booking/Lead widgets with live preview</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              onclick="switchWorkspace('creator')"
+              class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-lg shadow-amber-500/20 transition-all duration-200"
+            >
+              Launch Mini-Web Studio
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Matrix Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="rounded-2xl glass-card p-4">
+          <div class="text-xs text-slate-400">Color Precision</div>
+          <div class="font-display text-base font-bold text-white mt-1">6 Granular Tokens</div>
+        </div>
+        <div class="rounded-2xl glass-card p-4">
+          <div class="text-xs text-slate-400">Learning &amp; Media</div>
+          <div class="font-display text-base font-bold text-white mt-1">Videos &amp; Courses</div>
+        </div>
+        <div class="rounded-2xl glass-card p-4">
+          <div class="text-xs text-slate-400">Monetization</div>
+          <div class="font-display text-base font-bold text-white mt-1">Products • Tips • Leads</div>
+        </div>
+        <div class="rounded-2xl glass-card p-4">
+          <div class="text-xs text-slate-400">Clipping Hub</div>
+          <div class="font-display text-base font-bold text-white mt-1">CPM &amp; Flat Bounties</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FREE CLIPPER WORKSPACE ($0) ==================== -->
+    <section id="view-clipper" class="workspace-view hidden tab-panel-enter space-y-8">
+      <div class="flex flex-col gap-6 rounded-3xl glass-card p-6 sm:p-8">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              <span>FREE CLIPPER MARKETPLACE • $0 / MONTH</span>
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Clipping Campaigns &amp; Transparent Earnings</h2>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+              Free for clippers: grab raw source assets, post short-form clips, and track every dollar transparently across review, approval, payout, and revision stages.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3">
+              <div class="text-[11px] text-slate-400">Total Submissions</div>
+              <div id="submittedClipsCount" class="font-display text-xl font-bold text-white">0</div>
+            </div>
+            <button
+              type="button"
+              onclick="openSubmitClipModal()"
+              class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 transition-all"
+            >
+              + Submit Clip
+            </button>
+          </div>
+        </div>
+
+        <!-- Transparent 4-Bucket Earnings Breakdown -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-violet-500/25 p-4 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-violet-300">
+              <span>Pending Review</span>
+              <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+            </div>
+            <div id="clipperPendingAmount" class="font-display text-2xl font-bold text-white">$0.00</div>
+            <p class="text-[11px] text-slate-400">Unapproved clips awaiting host review</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-amber-500/25 p-4 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+              <span>Approved / Unpaid</span>
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            </div>
+            <div id="clipperApprovedUnpaidAmount" class="font-display text-2xl font-bold text-amber-200">$0.00</div>
+            <p class="text-[11px] text-slate-400">Approved clips awaiting host settlement</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-emerald-500/30 p-4 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              <span>Paid Out</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            </div>
+            <div id="clipperPaidOutAmount" class="font-display text-2xl font-bold text-emerald-300">$0.00</div>
+            <p class="text-[11px] text-slate-400">Confirmed settled payouts from hosts</p>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-rose-500/25 p-4 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-rose-300">
+              <span>Rejected / Revision</span>
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+            </div>
+            <div id="clipperExcludedAmount" class="font-display text-2xl font-bold text-rose-200">$0.00</div>
+            <p class="text-[11px] text-slate-400">Excluded from payout until revised/approved</p>
+          </div>
+        </div>
+
+        <!-- Calculation & Settlement Transparency Note -->
+        <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <strong class="text-emerald-300">How Payouts &amp; Settlement Work:</strong>
+            CPM campaigns pay <span class="font-mono text-slate-200">(min(views, viewCap) / 1,000) × CPM rate</span>; flat campaigns pay a fixed rate per approved clip. MR MONEY does not hold a custodial wallet—approved payouts are settled directly between campaign hosts and clippers.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Active Campaigns Feed (6 cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-white">Active Clip Campaigns</h3>
+            <span class="text-xs text-slate-400">Real-time budget pools</span>
+          </div>
+          <div id="clipperCampaignsList" class="space-y-4"></div>
+        </div>
+
+        <!-- Transparent Submission & Earnings Ledger (6 cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="rounded-3xl glass-card p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-lg font-bold text-white">Submission &amp; Earnings Ledger</h3>
+                <p class="text-xs text-slate-400">Itemized calculation, status &amp; host review notes per clip</p>
+              </div>
+              <button
+                type="button"
+                onclick="openSubmitClipModal()"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 transition-all shrink-0"
+              >
+                + Submit Clip
+              </button>
+            </div>
+            <div id="clipSubmissionsList" class="space-y-3 max-h-[38rem] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CLIP HOST WORKSPACE ($6/MO) ==================== -->
+    <section id="view-host" class="workspace-view hidden tab-panel-enter space-y-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl glass-card p-6 sm:p-8">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/25">
+            <span>CLIPPING HOST WORKSPACE • $6 / MONTH</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Launch Campaigns &amp; Review Clipper Payouts</h2>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            At <strong class="text-white">$6/month</strong>, hosts publish raw source media, configure CPM per 1K views or flat bounties, set view caps and budget pools, and review clipper submissions.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="activatePlan('Clip Host ($6/mo)', 'host')"
+          class="px-5 py-3 rounded-2xl text-sm font-semibold bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white shadow-lg shadow-violet-500/20 active:scale-[0.98] transition-all duration-200 shrink-0"
+        >
+          Activate $6/mo Host Plan
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Create New Clip Campaign (5 cols) -->
+        <form id="createHostCampaignForm" onsubmit="handleCreateHostCampaign(event)" class="lg:col-span-5 rounded-3xl glass-card p-6 space-y-4">
+          <h3 class="font-display text-lg font-bold text-white">Create Clipping Campaign</h3>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Campaign Title</label>
+            <input id="hostCampaignTitle" type="text" required placeholder="e.g., MR MONEY Viral Hook Clips" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Source Footage / Drive Link</label>
+            <input id="hostSourceLink" type="text" required placeholder="https://drive.google.com/drive/folders/..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Payout Model</label>
+              <select id="hostPayoutModel" onchange="updateHostRatePlaceholder()" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-400">
+                <option value="cpm">CPM ($ per 1K views)</option>
+                <option value="flat">Flat ($ per approved clip)</option>
+              </select>
+            </div>
+            <div>
+              <label id="hostRateLabel" class="block text-xs font-medium text-slate-300 mb-1.5">Rate ($ / 1K views)</label>
+              <input id="hostRateInput" type="number" step="0.1" min="0.1" required placeholder="1.50" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Total Budget ($)</label>
+              <input id="hostBudgetInput" type="number" step="10" min="10" required placeholder="500" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Max Payable Views / Clip</label>
+              <input id="hostViewCapInput" type="number" step="5000" min="1000" required placeholder="100000" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Platforms</label>
+            <select id="hostPlatformSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-400">
+              <option value="TikTok • Reels • Shorts">TikTok • Reels • Shorts</option>
+              <option value="TikTok & Reels">TikTok &amp; Reels</option>
+              <option value="YouTube Shorts">YouTube Shorts</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Clipping Rules &amp; Required Hashtags</label>
+            <textarea id="hostRulesInput" rows="2" required placeholder="Use clean captions, 3-second hook, include #mrmoney in caption..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3 rounded-2xl text-sm font-semibold bg-violet-500 hover:bg-violet-400 text-white active:scale-[0.98] transition-all duration-200"
+          >
+            Publish Campaign to Marketplace
+          </button>
+        </form>
+
+        <!-- Host Campaigns & Submission Review Queue (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-3">
+            <h3 class="font-display text-lg font-bold text-white">Your Active Campaigns</h3>
+            <div id="hostCampaignsPreview" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <div class="rounded-3xl glass-card p-6 space-y-4">
+            <h3 class="font-display text-lg font-bold text-white">Submission Review &amp; Payout Queue</h3>
+            <div id="hostReviewQueue" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CREATOR MINI-WEB SUITE ($10/MO) ==================== -->
+    <section id="view-creator" class="workspace-view hidden tab-panel-enter space-y-8">
+      <!-- Top Studio Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl glass-card p-6 sm:p-8">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
+            <span>CREATOR MINI-WEB STUDIO • $10 / MONTH</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Mini-Web Customizer, Video Courses &amp; Monetization</h2>
+          <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
+            Fine-tune every color token on your Beacons-style mini-web, upload showcase videos, build video courses, sell digital products, and collect tips or bookings.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="activatePlan('Creator Studio ($10/mo)', 'creator')"
+          class="px-5 py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all duration-200 shrink-0"
+        >
+          Activate $10/mo Studio
+        </button>
+      </div>
+
+      <!-- Transparent Creator Revenue & Activity Breakdown -->
+      <div class="rounded-3xl glass-card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-lg font-bold text-white">Creator Revenue &amp; Activity Breakdown</h3>
+            <p class="text-xs text-slate-400">Separated by monetization channel with transparent settlement context</p>
+          </div>
+          <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/25">
+            Recorded Activity vs. External Payouts
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Digital Products</div>
+            <div id="revProductsAmount" class="font-display text-xl font-bold text-white">$0.00</div>
+            <div id="revProductsCount" class="text-[11px] text-slate-400">0 orders recorded</div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Courses</div>
+            <div id="revCoursesAmount" class="font-display text-xl font-bold text-white">$0.00</div>
+            <div id="revCoursesCount" class="text-[11px] text-slate-400">0 enrollments recorded</div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tips / Donations</div>
+            <div id="revTipsAmount" class="font-display text-xl font-bold text-emerald-300">$0.00</div>
+            <div id="revTipsCount" class="text-[11px] text-slate-400">0 tips logged</div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bookings / Leads</div>
+            <div id="revBookingsCount" class="font-display text-xl font-bold text-amber-300">0</div>
+            <div class="text-[11px] text-slate-400">Lead &amp; call inquiries</div>
+          </div>
+
+          <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Clip Earnings</div>
+            <div id="revClipsAmount" class="font-display text-xl font-bold text-violet-300">$0.00</div>
+            <div class="text-[11px] text-slate-400">Approved &amp; paid clip total</div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Settlement Transparency Note:</strong> Figures above reflect <span class="text-slate-200">recorded activity and simulated/tracked interactions</span> inside your workspace rather than an automated custodial bank balance. Direct checkout links, tip jars, booking follow-ups, and clip bounties settle through their respective payment/host channels.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- LEFT: CUSTOMIZER CONTROLS (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Studio Sub-tabs -->
+          <div class="flex flex-wrap gap-2 bg-white/[0.03] border border-white/[0.07] p-1.5 rounded-2xl">
+            <button type="button" data-studio-tab="colors" onclick="switchStudioTab('colors')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+              1. Colors &amp; Profile
+            </button>
+            <button type="button" data-studio-tab="media" onclick="switchStudioTab('media')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+              2. Video &amp; Digital Products
+            </button>
+            <button type="button" data-studio-tab="course" onclick="switchStudioTab('course')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+              3. Course Builder
+            </button>
+            <button type="button" data-studio-tab="widgets" onclick="switchStudioTab('widgets')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
+              4. Tip &amp; Booking Widgets
+            </button>
+          </div>
+
+          <!-- STUDIO TAB 1: GRANULAR COLORS & PROFILE -->
+          <div id="studio-colors" class="studio-panel tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-lg font-bold text-white">Granular Color Controls</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyColorPreset('emerald')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/25">Emerald Dark</button>
+                <button type="button" onclick="applyColorPreset('violet')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/25 hover:bg-violet-500/25">Violet Neon</button>
+                <button type="button" onclick="applyColorPreset('amber')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25 hover:bg-amber-500/25">Amber Gold</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Mini-Web Title</label>
+                <input id="miniTitleInput" type="text" oninput="syncMiniWeb()" value="MR MONEY Creator Hub" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Creator Bio</label>
+                <input id="miniBioInput" type="text" oninput="syncMiniWeb()" value="Video courses, digital playbooks, tips &amp; 1-on-1 bookings." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+
+            <!-- Granular Color Pickers -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1">
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Page Background</div>
+                  <div id="hex-bg" class="text-[11px] font-mono text-slate-400">#0c1018</div>
+                </div>
+                <input id="colorPageBg" type="color" value="#0c1018" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Card Background</div>
+                  <div id="hex-card" class="text-[11px] font-mono text-slate-400">#151c29</div>
+                </div>
+                <input id="colorCardBg" type="color" value="#151c29" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Primary Text</div>
+                  <div id="hex-text" class="text-[11px] font-mono text-slate-400">#f8fafc</div>
+                </div>
+                <input id="colorText" type="color" value="#f8fafc" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Button Fill</div>
+                  <div id="hex-btn" class="text-[11px] font-mono text-slate-400">#10b981</div>
+                </div>
+                <input id="colorBtnBg" type="color" value="#10b981" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Button Text</div>
+                  <div id="hex-btntext" class="text-[11px] font-mono text-slate-400">#06281e</div>
+                </div>
+                <input id="colorBtnText" type="color" value="#06281e" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+
+              <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-medium text-white">Accent Border</div>
+                  <div id="hex-accent" class="text-[11px] font-mono text-slate-400">#34d399</div>
+                </div>
+                <input id="colorAccent" type="color" value="#34d399" oninput="syncMiniWeb()" class="w-9 h-9" />
+              </div>
+            </div>
+          </div>
+
+          <!-- STUDIO TAB 2: VIDEO HOSTING & DIGITAL PRODUCTS -->
+          <div id="studio-media" class="studio-panel hidden tab-panel-enter space-y-5">
+            <div class="rounded-3xl glass-card p-6 space-y-4">
+              <h3 class="font-display text-lg font-bold text-white">Host Showcase Video</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="showcaseVideoTitle" type="text" oninput="syncMiniWeb()" placeholder="Video title (e.g., Creator Intro &amp; Proof)" class="rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <label class="flex items-center justify-between gap-2 rounded-xl bg-[#0b0f17] border border-dashed border-white/[0.18] px-3.5 py-2.5 text-xs text-slate-300 cursor-pointer hover:border-emerald-400 transition-colors">
+                  <span id="showcaseFileName" class="truncate">Choose video file (.mp4 / .webm)...</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold shrink-0">Upload</span>
+                  <input id="showcaseVideoFile" type="file" accept="video/*" onchange="handleShowcaseVideoUpload(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <form onsubmit="handleAddDigitalProduct(event)" class="rounded-3xl glass-card p-6 space-y-4">
+              <h3 class="font-display text-lg font-bold text-white">Add Digital Product</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="prodNameInput" type="text" required placeholder="Product title (e.g., Short-Form Hook Pack)" class="sm:col-span-2 rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <input id="prodPriceInput" type="text" required placeholder="Price ($19)" class="rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              </div>
+              <input id="prodDescInput" type="text" required placeholder="Short description &amp; delivery details..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition-all">
+                + Add Digital Product
+              </button>
+            </form>
+          </div>
+
+          <!-- STUDIO TAB 3: COURSE BUILDER (LESSONS + VIDEO) -->
+          <div id="studio-course" class="studio-panel hidden tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">Course Builder (Video Lessons)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Create a course and attach video lessons in order.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Course Title</label>
+                <input id="courseTitleInput" type="text" oninput="syncMiniWeb()" value="Viral Clipping &amp; Digital Storefront Blueprint" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Course Price</label>
+                <input id="coursePriceInput" type="text" oninput="syncMiniWeb()" value="$29" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+
+            <form onsubmit="handleAddCourseLesson(event)" class="rounded-2xl bg-[#0b0f17]/80 border border-white/[0.08] p-4 space-y-3">
+              <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Add Video Lesson</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="lessonTitleInput" type="text" required placeholder="Lesson title (e.g., Lesson 1 - Retention Hooks)" class="rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <input id="lessonDurationInput" type="text" required placeholder="Duration (e.g., 08:45)" class="rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              </div>
+              <label class="flex items-center justify-between gap-2 rounded-xl bg-[#111724] border border-dashed border-white/[0.15] px-3 py-2 text-xs text-slate-300 cursor-pointer hover:border-emerald-400">
+                <span id="lessonVideoLabel" class="truncate">Attach lesson video file (.mp4)...</span>
+                <span class="text-emerald-300 font-semibold shrink-0">Select Video</span>
+                <input id="lessonVideoFile" type="file" accept="video/*" onchange="handleLessonVideoSelect(event)" class="hidden" />
+              </label>
+              <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-500/30 transition-all">
+                + Add Lesson
+              </button>
+            </form>
+          </div>
+
+          <!-- STUDIO TAB 4: MONETIZATION WIDGETS (TIP/DONATE & BOOKING/LEAD) -->
+          <div id="studio-widgets" class="studio-panel hidden tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
+            <h3 class="font-display text-lg font-bold text-white">Tip / Donate &amp; Booking Widgets</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Tip / Donate Heading</label>
+                <input id="tipTitleInput" type="text" oninput="syncMiniWeb()" value="Tip / Support Creator" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Booking / Lead Form Heading</label>
+                <input id="bookingTitleInput" type="text" oninput="syncMiniWeb()" value="Book Call / Custom Request" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-4 pt-1">
+              <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer">
+                <input id="enableTipToggle" type="checkbox" checked onchange="syncMiniWeb()" class="w-4 h-4 rounded accent-emerald-400" />
+                <span>Enable Tip / Donate Widget</span>
+              </label>
+              <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer">
+                <input id="enableBookingToggle" type="checkbox" checked onchange="syncMiniWeb()" class="w-4 h-4 rounded accent-emerald-400" />
+                <span>Enable Booking / Lead Form</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: LIVE MINI-WEB PREVIEW (5 cols) -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24">
+          <div class="rounded-[2rem] border border-white/[0.14] bg-[#06080c] p-3 shadow-2xl">
+            <div id="miniWebCanvas" class="rounded-[1.55rem] p-5 space-y-5 transition-all duration-300" style="background-color: #0c1018; color: #f8fafc;">
+              <!-- Profile Header -->
+              <div class="text-center space-y-2 pt-1">
+                <div id="previewAvatar" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center font-display text-xl font-bold shadow-lg" style="background-color: #10b981; color: #06281e;">
+                  MR
+                </div>
+                <h4 id="previewTitle" class="font-display text-xl font-bold">MR MONEY Creator Hub</h4>
+                <p id="previewBio" class="text-xs opacity-80 max-w-xs mx-auto">Video courses, digital playbooks, tips &amp; 1-on-1 bookings.</p>
+              </div>
+
+              <!-- Showcase Video Block -->
+              <div id="previewVideoCard" class="rounded-2xl p-3.5 space-y-2 border transition-all" style="background-color: #151c29; border-color: rgba(52, 211, 153, 0.35);">
+                <div class="flex items-center justify-between text-[11px] font-semibold">
+                  <span id="previewVideoLabel">Featured Showcase Video</span>
+                  <span style="color: var(--preview-accent, #34d399);">VIDEO</span>
+                </div>
+                <div id="previewVideoPlayerWrap" class="rounded-xl bg-black/40 overflow-hidden aspect-video flex items-center justify-center text-xs opacity-80 px-3 text-center">
+                  No video uploaded yet — select a file under "Video &amp; Digital Products" to preview.
+                </div>
+              </div>
+
+              <!-- Digital Products Block -->
+          <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+            <div class="text-xs font-bold uppercase tracking-wider opacity-80">Digital Products</div>
+            <div id="previewProductsList" class="space-y-2"></div>
+          </div>
+
+          <!-- Course Block -->
+          <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+            <div class="flex items-center justify-between gap-2">
+              <span id="previewCourseTitle" class="text-xs font-bold">Viral Clipping &amp; Digital Storefront Blueprint</span>
+              <button
+                type="button"
+                id="previewCoursePrice"
+                onclick="recordCourseEnrollment()"
+                class="text-xs font-bold px-2.5 py-1 rounded-full transition-transform active:scale-95 shrink-0"
+                style="background-color: #10b981; color: #06281e;"
+              >
+                $29 • Enroll
+              </button>
+            </div>
+            <div id="previewLessonsList" class="space-y-1.5"></div>
+          </div>
+
+              <!-- Course Block -->
+              <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+                <div class="flex items-center justify-between">
+                  <span id="previewCourseTitle" class="text-xs font-bold">Viral Clipping &amp; Digital Storefront Blueprint</span>
+                  <span id="previewCoursePrice" class="text-xs font-bold px-2 py-0.5 rounded-full" style="background-color: #10b981; color: #06281e;">$29</span>
+                </div>
+                <div id="previewLessonsList" class="space-y-1.5"></div>
+              </div>
+
+              <!-- Tip / Donate Widget -->
+              <div id="previewTipBox" class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+                <div id="previewTipHeading" class="text-xs font-bold">Tip / Support Creator</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="sendMockTip('$3')" class="py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background-color: #10b981; color: #06281e;">$3</button>
+                  <button type="button" onclick="sendMockTip('$5')" class="py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background-color: #10b981; color: #06281e;">$5</button>
+                  <button type="button" onclick="sendMockTip('$10')" class="py-1.5 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background-color: #10b981; color: #06281e;">$10</button>
+                </div>
+              </div>
+
+              <!-- Booking / Lead Form Widget -->
+              <form id="previewBookingBox" onsubmit="handleBookingLead(event)" class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+                <div id="previewBookingHeading" class="text-xs font-bold">Book Call / Custom Request</div>
+                <input id="leadNameInput" type="text" required placeholder="Your name or email..." class="w-full rounded-xl px-3 py-2 text-xs bg-black/30 border border-white/15 focus:outline-none" />
+                <button type="submit" class="w-full py-2 rounded-xl text-xs font-bold transition-transform active:scale-95" style="background-color: #10b981; color: #06281e;">
+                  Send Booking Request
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SUBMIT CLIP MODAL (CLIPPER) ==================== -->
+  <div id="submitClipModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl glass-card p-6 sm:p-7 space-y-4 animate-modalPop relative">
+      <button
+        type="button"
+        onclick="closeSubmitClipModal()"
+        aria-label="Close modal"
+        class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <div>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Free Clipper Submission</span>
+        <h3 class="font-display text-xl font-bold text-white mt-0.5">Submit Clip for Payout</h3>
+      </div>
+
+      <form id="submitClipForm" onsubmit="handleClipSubmission(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Select Campaign</label>
+          <select id="clipCampaignSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Platform</label>
+            <select id="clipPlatformSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+              <option value="TikTok">TikTok</option>
+              <option value="Instagram Reels">Instagram Reels</option>
+              <option value="YouTube Shorts">YouTube Shorts</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Current Views</label>
+            <input id="clipViewsInput" type="number" min="0" required placeholder="e.g., 25000" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Published Clip URL</label>
+          <input id="clipUrlInput" type="url" required placeholder="https://www.tiktok.com/@creator/video/..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Clipper Handle</label>
+            <input id="clipperHandleInput" type="text" required placeholder="@clipper_handle" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Payout Handle / Email</label>
+            <input id="clipPayoutHandleInput" type="text" required placeholder="paypal@example.com or @handle" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 active:scale-[0.98] transition-all duration-200"
+        >
+          Submit Clip Link
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH MODAL (SIGN IN / CREATE ACCOUNT) ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl glass-card p-6 sm:p-7 space-y-5 animate-modalPop relative">
+      <button
+        type="button"
+        onclick="closeAuthModal()"
+        aria-label="Close"
+        class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <!-- Modal Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-violet-500 flex items-center justify-center font-display font-bold text-slate-950">
+          MR
+        </div>
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">MR MONEY Account</h3>
+          <p class="text-xs text-slate-400">Sign in or create an account to save your workspace</p>
+        </div>
+      </div>
+
+      <!-- Animated Tab Switcher -->
+      <div class="relative grid grid-cols-2 p-1 rounded-2xl bg-[#090c12] border border-white/[0.08]">
+        <div
+          id="authTabIndicator"
+          class="absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-xl bg-gradient-to-r from-emerald-400/20 to-teal-400/20 border border-emerald-400/30 transition-transform duration-300 ease-out"
+        ></div>
+        <button
+          type="button"
+          id="tabBtnLogin"
+          onclick="setAuthMode('login')"
+          class="relative z-10 py-2 text-xs sm:text-sm font-semibold text-white transition-colors"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          id="tabBtnSignup"
+          onclick="setAuthMode('signup')"
+          class="relative z-10 py-2 text-xs sm:text-sm font-semibold text-slate-400 transition-colors"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <!-- Auth Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4 tab-panel-enter">
+        <div id="signupNameField" class="hidden space-y-1.5">
+          <label class="block text-xs font-medium text-slate-300">Display Name / Brand</label>
+          <input id="authNameInput" type="text" placeholder="e.g., Alex / MR MONEY" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition-colors" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-300">Email Address</label>
+          <input id="authEmailInput" type="email" required placeholder="creator@mrmoney.app" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition-colors" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-xs font-medium text-slate-300">Password</label>
+          <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition-colors" />
+        </div>
+
+        <div id="signupTierField" class="hidden space-y-1.5">
+          <label class="block text-xs font-medium text-slate-300">Starting Plan</label>
+          <select id="authTierSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="Free Clipper ($0)">Free Clipper ($0 — Earn from clipping campaigns)</option>
+            <option value="Clip Host ($6/mo)">Clip Host ($6/mo — Publish source clips &amp; bounties)</option>
+            <option value="Creator Studio ($10/mo)">Creator Studio ($10/mo — Mini-Web, Courses &amp; Store)</option>
+          </select>
+        </div>
+
+        <button
+          id="authSubmitBtn"
+          type="submit"
+          class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200"
+        >
+          Sign In Now
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE MANAGEMENT ====================
+    const state = {
+      activeWorkspace: 'overview',
+      activeStudioTab: 'colors',
+      authMode: 'login',
+      user: null,
+      campaigns: [
+        {
+          id: 'camp-cpm-1',
+          title: 'MR MONEY Growth & Mindset Clips',
+          host: '@mrmoney_host',
+          payoutModel: 'cpm',
+          rate: 1.5,
+          totalBudget: 600,
+          remainingBudget: 412.5,
+          viewCap: 150000,
+          platforms: 'TikTok • Reels • Shorts',
+          sourceUrl: 'https://drive.google.com/drive/folders/mrmoney-raw-clips',
+          rules: 'Hook viewers in the first 2 seconds, add clean subtitles, and include #mrmoney.',
+        },
+        {
+          id: 'camp-flat-2',
+          title: 'Calisthenics Transformation Flat Bounty',
+          host: '@giibye_clips',
+          payoutModel: 'flat',
+          rate: 12,
+          totalBudget: 300,
+          remainingBudget: 216,
+          viewCap: 250000,
+          platforms: 'TikTok & Reels',
+          sourceUrl: 'https://drive.google.com/drive/folders/calisthenics-pack',
+          rules: 'Cut 20-40s vertical highlight clips with crisp audio and no competing watermarks.',
+        },
+      ],
+      submissions: [
+        {
+          id: 'sub-seed-1',
+          campaignId: 'camp-cpm-1',
+          campaignTitle: 'MR MONEY Growth & Mindset Clips',
+          handle: '@viral_cutter_pro',
+          payoutHandle: 'payouts@cutter.io',
+          platform: 'TikTok',
+          url: 'https://www.tiktok.com/@viral_cutter_pro/video/74011223344',
+          views: 45000,
+          payoutModel: 'cpm',
+          rate: 1.5,
+          viewCap: 150000,
+          estimatedPayout: 67.5,
+          status: 'Approved',
+          reviewNote: 'Clean captions and strong 2s hook. Approved for host payout.',
+        },
+        {
+          id: 'sub-seed-2',
+          campaignId: 'camp-flat-2',
+          campaignTitle: 'Calisthenics Transformation Flat Bounty',
+          handle: '@clip_forge_vn',
+          payoutHandle: '@clipforge',
+          platform: 'Instagram Reels',
+          url: 'https://www.instagram.com/reel/C9988776655/',
+          views: 18400,
+          payoutModel: 'flat',
+          rate: 12,
+          viewCap: 250000,
+          estimatedPayout: 12,
+          status: 'Pending Review',
+          reviewNote: 'Awaiting host verification of clip length and hashtag placement.',
+        },
+      ],
+      creatorActivity: {
+        productOrdersCount: 1,
+        productRevenue: 19,
+        courseEnrollmentsCount: 1,
+        courseRevenue: 29,
+        tipsCount: 2,
+        tipsTotal: 15,
+        bookingsCount: 1,
+      },
+      showcaseVideoUrl: '',
+      showcaseVideoTitle: 'Featured Showcase Video',
+      products: [
+        { id: 'p-1', name: '30-Day Creator Execution Playbook', price: '$12', desc: 'Actionable templates for short-form hooks & posting cadence.' },
+        { id: 'p-2', name: 'Short-Form Editing & Retention Kit', price: '$19', desc: 'Pacing presets, caption styles & high-converting CTAs.' },
+      ],
+      lessons: [
+        { id: 'l-1', title: 'Lesson 1: Engineering 3-Second Hooks', duration: '06:20', videoUrl: '' },
+        { id: 'l-2', title: 'Lesson 2: Converting Views into Buyers', duration: '09:15', videoUrl: '' },
+      ],
+    };
+
+    // ==================== TOAST HELPER ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'border-emerald-400/30 bg-[#0d1816]/95 text-emerald-200',
+        info: 'border-violet-400/30 bg-[#131022]/95 text-violet-200',
+        warn: 'border-amber-400/30 bg-[#1c160b]/95 text-amber-200',
+      };
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl animate-modalPop ${palette[type] || palette.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // ==================== WORKSPACE NAVIGATION ====================
+    function switchWorkspace(tabName) {
+      state.activeWorkspace = tabName;
+      document.querySelectorAll('.workspace-view').forEach((el) => {
+        el.classList.add('hidden');
+      });
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.remove('tab-panel-enter');
+        void target.offsetWidth;
+        target.classList.add('tab-panel-enter');
+      }
+
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav-tab') === tabName;
+        btn.classList.toggle('bg-white/[0.11]', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchStudioTab(tabKey) {
+      state.activeStudioTab = tabKey;
+      document.querySelectorAll('.studio-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById(`studio-${tabKey}`);
+      if (activePanel) {
+        activePanel.classList.remove('hidden');
+        activePanel.classList.remove('tab-panel-enter');
+        void activePanel.offsetWidth;
+        activePanel.classList.add('tab-panel-enter');
+      }
+
+      document.querySelectorAll('.studio-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-studio-tab') === tabKey;
+        btn.className = active
+          ? 'studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400/20 text-amber-200 border border-amber-400/35 transition-all'
+          : 'studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition-all';
+      });
+    }
+
+    // ==================== AUTH MODAL & ACCOUNT ====================
+    function openAuthModal(mode = 'login') {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setAuthMode(mode);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const indicator = document.getElementById('authTabIndicator');
+      const loginBtn = document.getElementById('tabBtnLogin');
+      const signupBtn = document.getElementById('tabBtnSignup');
+      const nameField = document.getElementById('signupNameField');
+      const tierField = document.getElementById('signupTierField');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const form = document.getElementById('authForm');
+
+      form.classList.remove('tab-panel-enter');
+      void form.offsetWidth;
+      form.classList.add('tab-panel-enter');
+
+      if (mode === 'signup') {
+        indicator.style.transform = 'translateX(100%)';
+        loginBtn.classList.replace('text-white', 'text-slate-400');
+        signupBtn.classList.replace('text-slate-400', 'text-white');
+        nameField.classList.remove('hidden');
+        tierField.classList.remove('hidden');
+        submitBtn.textContent = 'Create MR MONEY Account';
+      } else {
+        indicator.style.transform = 'translateX(0%)';
+        signupBtn.classList.replace('text-white', 'text-slate-400');
+        loginBtn.classList.replace('text-slate-400', 'text-white');
+        nameField.classList.add('hidden');
+        tierField.classList.add('hidden');
+        submitBtn.textContent = 'Sign In Now';
+      }
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const rawName = document.getElementById('authNameInput').value.trim();
+      const chosenTier = document.getElementById('authTierSelect').value;
+
+      const displayName = rawName || email.split('@')[0] || 'Creator';
+      state.user = {
+        name: displayName,
+        email,
+        plan: state.authMode === 'signup' ? chosenTier : (state.user?.plan || 'Free Clipper ($0)'),
+      };
+
+      renderUserHeader();
+      closeAuthModal();
+      showToast(
+        state.authMode === 'signup'
+          ? `Welcome to MR MONEY, ${displayName}!`
+          : `Signed in as ${displayName}.`,
+        'success'
+      );
+    }
+
+    function logoutUser() {
+      state.user = null;
+      renderUserHeader();
+      showToast('Signed out of your account.', 'info');
+    }
+
+    function renderUserHeader() {
+      const loggedOut = document.getElementById('loggedOutActions');
+      const loggedIn = document.getElementById('loggedInActions');
+      if (state.user) {
+        loggedOut.classList.add('hidden');
+        loggedIn.classList.remove('hidden');
+        loggedIn.classList.add('flex');
+        document.getElementById('userDisplayName').textContent = state.user.name;
+        document.getElementById('userPlanLabel').textContent = state.user.plan;
+        document.getElementById('userAvatarBadge').textContent = state.user.name.slice(0, 2).toUpperCase();
+      } else {
+        loggedIn.classList.add('hidden');
+        loggedIn.classList.remove('flex');
+        loggedOut.classList.remove('hidden');
+      }
+    }
+
+    function activatePlan(planLabel, type) {
+      if (!state.user) {
+        state.user = { name: 'MR MONEY Member', email: 'member@mrmoney.app', plan: planLabel };
+      } else {
+        state.user.plan = planLabel;
+      }
+      renderUserHeader();
+      showToast(`${planLabel} activated for your account!`, type === 'host' ? 'info' : 'success');
+    }
+
+    // ==================== CLIPPING MARKETPLACE LOGIC ====================
+    function calculateClipPayout(payoutModel, rate, views, viewCap) {
+      const cappedViews = Math.min(Math.max(0, Number(views) || 0), Math.max(1000, Number(viewCap) || 100000));
+      if (payoutModel === 'flat') {
+        return Number((Number(rate) || 0).toFixed(2));
+      }
+      return Number(((cappedViews / 1000) * (Number(rate) || 0)).toFixed(2));
+    }
+
+    function formatPayoutRateBadge(camp) {
+      if (camp.payoutModel === 'flat') {
+        return `$${Number(camp.rate).toFixed(2)} Flat / Clip`;
+      }
+      return `$${Number(camp.rate).toFixed(2)} CPM / 1K Views`;
+    }
+
+    function formatPayoutFormula(item) {
+      const viewsNum = Number(item.views) || 0;
+      const capNum = Number(item.viewCap) || 100000;
+      const rateNum = Number(item.rate) || 0;
+      if (item.payoutModel === 'flat') {
+        return `Flat bounty: $${rateNum.toFixed(2)} per clip (${viewsNum.toLocaleString()} views)`;
+      }
+      const effectiveViews = Math.min(viewsNum, capNum);
+      return `(${effectiveViews.toLocaleString()} / 1,000) × $${rateNum.toFixed(2)} = $${Number(item.estimatedPayout).toFixed(2)} (Cap: ${capNum.toLocaleString()})`;
+    }
+
+    function copySourceAssetLink(url) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast('Source footage link copied to clipboard!', 'success');
+    }
+
+    function openSubmitClipModal(preselectedCampaignId = '') {
+      const selectEl = document.getElementById('clipCampaignSelect');
+      if (preselectedCampaignId) {
+        selectEl.value = preselectedCampaignId;
+      }
+      const modal = document.getElementById('submitClipModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitClipModal() {
+      const modal = document.getElementById('submitClipModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateHostRatePlaceholder() {
+      const model = document.getElementById('hostPayoutModel').value;
+      const label = document.getElementById('hostRateLabel');
+      const input = document.getElementById('hostRateInput');
+      if (model === 'flat') {
+        label.textContent = 'Flat Bounty ($ / clip)';
+        input.placeholder = '10.00';
+      } else {
+        label.textContent = 'Rate ($ / 1K views)';
+        input.placeholder = '1.50';
+      }
+    }
+
+    function getStatusBadgeStyle(status) {
+      switch (status) {
+        case 'Paid':
+          return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+        case 'Approved':
+          return 'bg-amber-500/15 text-amber-200 border-amber-500/30';
+        case 'Needs Revision':
+          return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+        case 'Rejected':
+          return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        default:
+          return 'bg-violet-500/15 text-violet-200 border-violet-500/30';
+      }
+    }
+
+    function updateTransparentEarningsBuckets() {
+      let pendingTotal = 0;
+      let approvedUnpaidTotal = 0;
+      let paidOutTotal = 0;
+      let excludedTotal = 0;
+
+      state.submissions.forEach((item) => {
+        const amt = Number(item.estimatedPayout || 0);
+        if (item.status === 'Paid') {
+          paidOutTotal += amt;
+        } else if (item.status === 'Approved') {
+          approvedUnpaidTotal += amt;
+        } else if (item.status === 'Rejected' || item.status === 'Needs Revision') {
+          excludedTotal += amt;
+        } else {
+          pendingTotal += amt;
+        }
+      });
+
+      document.getElementById('clipperPendingAmount').textContent = `$${pendingTotal.toFixed(2)}`;
+      document.getElementById('clipperApprovedUnpaidAmount').textContent = `$${approvedUnpaidTotal.toFixed(2)}`;
+      document.getElementById('clipperPaidOutAmount').textContent = `$${paidOutTotal.toFixed(2)}`;
+      document.getElementById('clipperExcludedAmount').textContent = `$${excludedTotal.toFixed(2)}`;
+
+      // Sync Clip Earnings card inside Creator ($10/mo) transparent breakdown
+      const revClipsEl = document.getElementById('revClipsAmount');
+      if (revClipsEl) {
+        revClipsEl.textContent = `$${(approvedUnpaidTotal + paidOutTotal).toFixed(2)}`;
+      }
+    }
+
+    function updateCreatorRevenueBreakdown() {
+      const act = state.creatorActivity;
+      document.getElementById('revProductsAmount').textContent = `$${Number(act.productRevenue).toFixed(2)}`;
+      document.getElementById('revProductsCount').textContent = `${act.productOrdersCount} orders recorded`;
+
+      document.getElementById('revCoursesAmount').textContent = `$${Number(act.courseRevenue).toFixed(2)}`;
+      document.getElementById('revCoursesCount').textContent = `${act.courseEnrollmentsCount} enrollments recorded`;
+
+      document.getElementById('revTipsAmount').textContent = `$${Number(act.tipsTotal).toFixed(2)}`;
+      document.getElementById('revTipsCount').textContent = `${act.tipsCount} tips logged`;
+
+      document.getElementById('revBookingsCount').textContent = String(act.bookingsCount);
+
+      updateTransparentEarningsBuckets();
+    }
+
+    function renderCampaigns() {
+      const clipperList = document.getElementById('clipperCampaignsList');
+      const selectEl = document.getElementById('clipCampaignSelect');
+      const hostPreview = document.getElementById('hostCampaignsPreview');
+
+      clipperList.innerHTML = '';
+      selectEl.innerHTML = '';
+      hostPreview.innerHTML = '';
+
+      state.campaigns.forEach((camp) => {
+        const pctRemaining = Math.max(
+          0,
+          Math.min(100, Math.round((camp.remainingBudget / Math.max(1, camp.totalBudget)) * 100))
+        );
+
+        // Clipper Campaign Card
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl glass-card p-5 space-y-3.5';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              ${formatPayoutRateBadge(camp)}
+            </span>
+            <span class="text-xs text-slate-400">${camp.platforms} • ${camp.host}</span>
+          </div>
+
+          <div>
+            <h4 class="font-display text-lg font-bold text-white">${camp.title}</h4>
+            <p class="text-xs text-slate-300 leading-relaxed mt-1">${camp.rules}</p>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Remaining Pool: <strong class="text-white">$${Number(camp.remainingBudget).toFixed(2)}</strong> / $${Number(camp.totalBudget).toFixed(2)}</span>
+              <span class="text-slate-400">Cap: <strong class="text-slate-200">${Number(camp.viewCap).toLocaleString()}</strong> views</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: ${pctRemaining}%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onclick="copySourceAssetLink('${camp.sourceUrl.replace(/'/g, "\\'")}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.09] transition-colors"
+            >
+              Copy Source Link
+            </button>
+            <button
+              type="button"
+              onclick="openSubmitClipModal('${camp.id}')"
+              class="px-4 py-1.5 rounded-xl text-xs font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 transition-all"
+            >
+              Submit Clip
+            </button>
+          </div>
+        `;
+        clipperList.appendChild(card);
+
+        // Select option for modal
+        const opt = document.createElement('option');
+        opt.value = camp.id;
+        opt.textContent = `${camp.title} (${formatPayoutRateBadge(camp)})`;
+        selectEl.appendChild(opt);
+
+        // Host card
+        const hCard = document.createElement('div');
+        hCard.className = 'rounded-2xl glass-card p-4 space-y-2';
+        hCard.innerHTML = `
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="font-semibold text-violet-300 truncate">${camp.platforms}</span>
+            <span class="text-emerald-300 font-bold shrink-0">${formatPayoutRateBadge(camp)}</span>
+          </div>
+          <div class="font-display text-sm font-bold text-white">${camp.title}</div>
+          <div class="text-xs text-slate-400">Pool left: <strong class="text-white">$${Number(camp.remainingBudget).toFixed(2)}</strong> / $${Number(camp.totalBudget).toFixed(2)}</div>
+        `;
+        hostPreview.appendChild(hCard);
+      });
+
+      renderSubmissions();
+    }
+
+    function renderSubmissions() {
+      const listEl = document.getElementById('clipSubmissionsList');
+      const queueEl = document.getElementById('hostReviewQueue');
+      const countEl = document.getElementById('submittedClipsCount');
+
+      countEl.textContent = String(state.submissions.length);
+      updateTransparentEarningsBuckets();
+
+      if (state.submissions.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">No clips submitted yet. Click "+ Submit Clip" to post your first clip link.</p>`;
+        queueEl.innerHTML = `<p class="text-xs text-slate-400">No clipper submissions waiting for review.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.submissions
+        .map(
+          (item) => `
+          <div class="rounded-2xl bg-[#0b0f17] border border-white/[0.08] p-4 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-white truncate">${item.campaignTitle}</span>
+              <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 ${getStatusBadgeStyle(item.status)}">${item.status}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • Clipper: <strong class="text-slate-200">${item.handle}</strong></span>
+              <span class="font-bold text-emerald-300">$${Number(item.estimatedPayout).toFixed(2)}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-300 bg-white/[0.03] rounded-lg px-2.5 py-1.5">
+              ${formatPayoutFormula(item)}
+            </div>
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-emerald-300/90 hover:underline block truncate">${item.url}</a>
+            <div class="text-[11px] text-slate-400 border-t border-white/[0.06] pt-1.5">
+              <strong class="text-slate-300">Host Note:</strong> ${item.reviewNote || 'No review note added.'}
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      queueEl.innerHTML = state.submissions
+        .map(
+          (item) => `
+          <div class="rounded-2xl bg-[#0b0f17] border border-white/[0.08] p-4 text-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-semibold text-white">${item.handle}</span>
+                <span class="text-slate-400"> • ${item.campaignTitle}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ${getStatusBadgeStyle(item.status)}">${item.status}</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • Payout to: <strong class="text-slate-200">${item.payoutHandle}</strong></span>
+              <span class="font-bold text-emerald-300">$${Number(item.estimatedPayout).toFixed(2)}</span>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Review Reason / Note (visible in Clipper Ledger)</label>
+              <input
+                type="text"
+                value="${(item.reviewNote || '').replace(/"/g, '&quot;')}"
+                onchange="updateSubmissionNote('${item.id}', this.value)"
+                placeholder="Add approval, revision, or payout note..."
+                class="w-full rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
+              />
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Approved')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/25">Approve (Unpaid)</button>
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Paid')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">Mark Paid Out</button>
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Needs Revision')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/25">Needs Revision</button>
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Rejected')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25">Reject</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function updateSubmissionNote(subId, noteText) {
+      const sub = state.submissions.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.reviewNote = noteText.trim();
+      renderSubmissions();
+      showToast('Updated host review note on ledger.', 'info');
+    }
+
+    function handleClipSubmission(event) {
+      event.preventDefault();
+      const campaignId = document.getElementById('clipCampaignSelect').value;
+      const camp = state.campaigns.find((c) => c.id === campaignId) || state.campaigns[0];
+      const platform = document.getElementById('clipPlatformSelect').value;
+      const views = Number(document.getElementById('clipViewsInput').value) || 0;
+      const url = document.getElementById('clipUrlInput').value.trim();
+      const handle = document.getElementById('clipperHandleInput').value.trim();
+      const payoutHandle = document.getElementById('clipPayoutHandleInput').value.trim();
+
+      const estPayout = calculateClipPayout(camp.payoutModel, camp.rate, views, camp.viewCap);
+
+      state.submissions.unshift({
+        id: `sub-${Date.now()}`,
+        campaignId: camp.id,
+        campaignTitle: camp.title,
+        handle,
+        payoutHandle,
+        platform,
+        url,
+        views,
+        payoutModel: camp.payoutModel,
+        rate: camp.rate,
+        viewCap: camp.viewCap,
+        estimatedPayout: estPayout,
+        status: 'Pending Review',
+        reviewNote: 'Submitted by clipper; awaiting host review.',
+      });
+
+      event.target.reset();
+      closeSubmitClipModal();
+      renderSubmissions();
+      showToast(`Clip submitted! Pending review calculation: $${estPayout.toFixed(2)}.`, 'success');
+    }
+
+    function updateSubmissionStatus(subId, newStatus) {
+      const sub = state.submissions.find((s) => s.id === subId);
+      if (!sub) return;
+      const prevStatus = sub.status;
+      sub.status = newStatus;
+
+      if (!sub.reviewNote || sub.reviewNote.startsWith('Submitted by clipper')) {
+        const defaultNotes = {
+          Approved: 'Approved by host — awaiting direct payout settlement.',
+          Paid: 'Confirmed paid out by host.',
+          'Needs Revision': 'Revision requested by host before approval.',
+          Rejected: 'Rejected — did not meet campaign requirements.',
+        };
+        if (defaultNotes[newStatus]) {
+          sub.reviewNote = defaultNotes[newStatus];
+        }
+      }
+
+      const camp = state.campaigns.find((c) => c.id === sub.campaignId);
+      if (camp) {
+        const wasCounted = prevStatus === 'Approved' || prevStatus === 'Paid';
+        const nowCounted = newStatus === 'Approved' || newStatus === 'Paid';
+        if (!wasCounted && nowCounted) {
+          camp.remainingBudget = Math.max(0, Number((camp.remainingBudget - sub.estimatedPayout).toFixed(2)));
+        } else if (wasCounted && !nowCounted) {
+          camp.remainingBudget = Math.min(camp.totalBudget, Number((camp.remainingBudget + sub.estimatedPayout).toFixed(2)));
+        }
+      }
+
+      renderCampaigns();
+      showToast(`Submission status updated to "${newStatus}".`, 'info');
+    }
+
+    function handleCreateHostCampaign(event) {
+      event.preventDefault();
+      const title = document.getElementById('hostCampaignTitle').value.trim();
+      const sourceUrl = document.getElementById('hostSourceLink').value.trim();
+      const payoutModel = document.getElementById('hostPayoutModel').value;
+      const rate = Number(document.getElementById('hostRateInput').value) || 1;
+      const totalBudget = Number(document.getElementById('hostBudgetInput').value) || 100;
+      const viewCap = Number(document.getElementById('hostViewCapInput').value) || 100000;
+      const platforms = document.getElementById('hostPlatformSelect').value;
+      const rules = document.getElementById('hostRulesInput').value.trim();
+
+      state.campaigns.unshift({
+        id: `camp-${Date.now()}`,
+        title,
+        host: state.user ? `@${state.user.name.replace(/\s+/g, '_').toLowerCase()}` : '@clip_host_6',
+        payoutModel,
+        rate,
+        totalBudget,
+        remainingBudget: totalBudget,
+        viewCap,
+        platforms,
+        sourceUrl,
+        rules,
+      });
+
+      renderCampaigns();
+      event.target.reset();
+      updateHostRatePlaceholder();
+      showToast('Clipping campaign published to the marketplace!', 'info');
+    }
+
+    // ==================== CREATOR MINI-WEB CUSTOMIZER ====================
+    function applyColorPreset(preset) {
+      const presets = {
+        emerald: {
+          bg: '#0c1018',
+          card: '#151c29',
+          text: '#f8fafc',
+          btn: '#10b981',
+          btnText: '#06281e',
+          accent: '#34d399',
+        },
+        violet: {
+          bg: '#0e0b18',
+          card: '#19142b',
+          text: '#f5f3ff',
+          btn: '#8b5cf6',
+          btnText: '#ffffff',
+          accent: '#a78bfa',
+        },
+        amber: {
+          bg: '#120f0a',
+          card: '#1f1910',
+          text: '#fffbeb',
+          btn: '#f59e0b',
+          btnText: '#1f1300',
+          accent: '#fbbf24',
+        },
+      };
+      const p = presets[preset];
+      if (!p) return;
+      document.getElementById('colorPageBg').value = p.bg;
+      document.getElementById('colorCardBg').value = p.card;
+      document.getElementById('colorText').value = p.text;
+      document.getElementById('colorBtnBg').value = p.btn;
+      document.getElementById('colorBtnText').value = p.btnText;
+      document.getElementById('colorAccent').value = p.accent;
+      syncMiniWeb();
+      showToast(`Applied ${preset.toUpperCase()} color preset`, 'success');
+    }
+
+    function syncMiniWeb() {
+      const bg = document.getElementById('colorPageBg').value;
+      const cardBg = document.getElementById('colorCardBg').value;
+      const textCol = document.getElementById('colorText').value;
+      const btnBg = document.getElementById('colorBtnBg').value;
+      const btnText = document.getElementById('colorBtnText').value;
+      const accent = document.getElementById('colorAccent').value;
+
+      document.getElementById('hex-bg').textContent = bg;
+      document.getElementById('hex-card').textContent = cardBg;
+      document.getElementById('hex-text').textContent = textCol;
+      document.getElementById('hex-btn').textContent = btnBg;
+      document.getElementById('hex-btntext').textContent = btnText;
+      document.getElementById('hex-accent').textContent = accent;
+
+      const canvas = document.getElementById('miniWebCanvas');
+      canvas.style.backgroundColor = bg;
+      canvas.style.color = textCol;
+      canvas.style.setProperty('--preview-accent', accent);
+
+      const title = document.getElementById('miniTitleInput').value.trim() || 'MR MONEY Creator Hub';
+      const bio = document.getElementById('miniBioInput').value.trim() || 'Creator page, courses & digital products.';
+      document.getElementById('previewTitle').textContent = title;
+      document.getElementById('previewBio').textContent = bio;
+
+      const avatar = document.getElementById('previewAvatar');
+      avatar.style.backgroundColor = btnBg;
+      avatar.style.color = btnText;
+      avatar.textContent = title.slice(0, 2).toUpperCase();
+
+      const cardContainers = [
+        document.getElementById('previewVideoCard'),
+        document.getElementById('previewTipBox'),
+        document.getElementById('previewBookingBox'),
+      ];
+      cardContainers.forEach((el) => {
+        if (!el) return;
+        el.style.backgroundColor = cardBg;
+        el.style.borderColor = `${accent}44`;
+      });
+
+      document.querySelectorAll('#miniWebCanvas button[type="button"], #miniWebCanvas button[type="submit"]').forEach((btn) => {
+        btn.style.backgroundColor = btnBg;
+        btn.style.color = btnText;
+      });
+
+      const vTitle = document.getElementById('showcaseVideoTitle').value.trim();
+      document.getElementById('previewVideoLabel').textContent = vTitle || 'Featured Showcase Video';
+      const vWrap = document.getElementById('previewVideoPlayerWrap');
+      if (state.showcaseVideoUrl) {
+        vWrap.innerHTML = `<video src="${state.showcaseVideoUrl}" controls class="w-full h-full object-cover rounded-xl"></video>`;
+      }
+
+      const prodContainer = document.getElementById('previewProductsList');
+      prodContainer.parentElement.style.backgroundColor = cardBg;
+      prodContainer.parentElement.style.borderColor = `${accent}44`;
+      prodContainer.innerHTML = state.products
+        .map(
+          (p) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl p-2.5 bg-black/25">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">${p.name}</div>
+              <div class="text-[11px] opacity-75 truncate">${p.desc}</div>
+            </div>
+            <button type="button" onclick="recordProductOrder('${p.name.replace(/'/g, "\\'")}', '${p.price.replace(/'/g, "\\'")}')" class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 transition-transform active:scale-95" style="background-color:${btnBg};color:${btnText};">${p.price}</button>
+          </div>
+        `
+        )
+        .join('');
+
+      const courseTitle = document.getElementById('courseTitleInput').value.trim() || 'My Course';
+      const coursePrice = document.getElementById('coursePriceInput').value.trim() || '$29';
+      const courseBox = document.getElementById('previewLessonsList').parentElement;
+      courseBox.style.backgroundColor = cardBg;
+      courseBox.style.borderColor = `${accent}44`;
+      document.getElementById('previewCourseTitle').textContent = courseTitle;
+      const cPriceBadge = document.getElementById('previewCoursePrice');
+      cPriceBadge.textContent = `${coursePrice} • Enroll`;
+      cPriceBadge.style.backgroundColor = btnBg;
+      cPriceBadge.style.color = btnText;
+
+      document.getElementById('previewLessonsList').innerHTML = state.lessons
+        .map(
+          (l, idx) => `
+          <div class="rounded-xl bg-black/25 px-3 py-2 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium truncate">${idx + 1}. ${l.title}</span>
+              <span class="text-[11px] opacity-70 shrink-0">${l.duration}</span>
+            </div>
+            ${l.videoUrl ? `<video src="${l.videoUrl}" controls class="w-full rounded-lg max-h-36 bg-black"></video>` : ''}
+          </div>
+        `
+        )
+        .join('');
+
+      const tipEnabled = document.getElementById('enableTipToggle').checked;
+      const bookingEnabled = document.getElementById('enableBookingToggle').checked;
+      document.getElementById('previewTipBox').classList.toggle('hidden', !tipEnabled);
+      document.getElementById('previewBookingBox').classList.toggle('hidden', !bookingEnabled);
+      document.getElementById('previewTipHeading').textContent = document.getElementById('tipTitleInput').value.trim() || 'Tip / Support';
+      document.getElementById('previewBookingHeading').textContent = document.getElementById('bookingTitleInput').value.trim() || 'Book Call / Request';
+    }
+
+    function handleShowcaseVideoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      state.showcaseVideoUrl = URL.createObjectURL(file);
+      document.getElementById('showcaseFileName').textContent = file.name;
+      syncMiniWeb();
+      showToast(`Uploaded "${file.name}" to your mini-web preview!`, 'success');
+    }
+
+    function handleAddDigitalProduct(event) {
+      event.preventDefault();
+      const name = document.getElementById('prodNameInput').value.trim();
+      const price = document.getElementById('prodPriceInput').value.trim();
+      const desc = document.getElementById('prodDescInput').value.trim();
+      state.products.unshift({ id: `p-${Date.now()}`, name, price, desc });
+      event.target.reset();
+      syncMiniWeb();
+      showToast(`Added digital product "${name}".`, 'success');
+    }
+
+    function parsePriceNumber(priceStr) {
+      const cleaned = String(priceStr || '').replace(/[^0-9.]/g, '');
+      const parsed = parseFloat(cleaned);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function recordProductOrder(name, priceStr) {
+      const amount = parsePriceNumber(priceStr);
+      state.creatorActivity.productOrdersCount += 1;
+      state.creatorActivity.productRevenue = Number((state.creatorActivity.productRevenue + amount).toFixed(2));
+      updateCreatorRevenueBreakdown();
+      showToast(`Recorded order for "${name}" ($${amount.toFixed(2)}).`, 'success');
+    }
+
+    function recordCourseEnrollment() {
+      const courseTitle = document.getElementById('courseTitleInput').value.trim() || 'Course';
+      const priceStr = document.getElementById('coursePriceInput').value.trim() || '$29';
+      const amount = parsePriceNumber(priceStr);
+      state.creatorActivity.courseEnrollmentsCount += 1;
+      state.creatorActivity.courseRevenue = Number((state.creatorActivity.courseRevenue + amount).toFixed(2));
+      updateCreatorRevenueBreakdown();
+      showToast(`Recorded enrollment for "${courseTitle}" ($${amount.toFixed(2)}).`, 'success');
+    }
+
+    let pendingLessonVideoUrl = '';
+    function handleLessonVideoSelect(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      pendingLessonVideoUrl = URL.createObjectURL(file);
+      document.getElementById('lessonVideoLabel').textContent = file.name;
+    }
+
+    function handleAddCourseLesson(event) {
+      event.preventDefault();
+      const title = document.getElementById('lessonTitleInput').value.trim();
+      const duration = document.getElementById('lessonDurationInput').value.trim();
+      state.lessons.push({
+        id: `l-${Date.now()}`,
+        title,
+        duration,
+        videoUrl: pendingLessonVideoUrl,
+      });
+      pendingLessonVideoUrl = '';
+      document.getElementById('lessonVideoLabel').textContent = 'Attach lesson video file (.mp4)...';
+      event.target.reset();
+      syncMiniWeb();
+      showToast(`Added lesson "${title}" to course.`, 'success');
+    }
+
+    function sendMockTip(amount) {
+      const numericAmount = parsePriceNumber(amount);
+      state.creatorActivity.tipsCount += 1;
+      state.creatorActivity.tipsTotal = Number((state.creatorActivity.tipsTotal + numericAmount).toFixed(2));
+      updateCreatorRevenueBreakdown();
+      showToast(`Logged ${amount} tip in creator activity breakdown!`, 'success');
+    }
+
+    function handleBookingLead(event) {
+      event.preventDefault();
+      const val = document.getElementById('leadNameInput').value.trim();
+      document.getElementById('leadNameInput').value = '';
+      state.creatorActivity.bookingsCount += 1;
+      updateCreatorRevenueBreakdown();
+      showToast(`Booking request logged from "${val}"!`, 'success');
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchWorkspace('overview');
+      switchStudioTab('colors');
+      updateHostRatePlaceholder();
+      renderCampaigns();
+      updateCreatorRevenueBreakdown();
+      syncMiniWeb();
+    });
+  </script>
+</body>
+</html>
+```
