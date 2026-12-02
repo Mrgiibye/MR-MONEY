@@ -1,15 +1,17 @@
 ```html
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MR MONEY — Creator Mini-Web Studio &amp; Clipping Marketplace</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script>
+    // Configure Tailwind dark mode, fonts, custom tokens, and keyframe animations
     tailwind.config = {
       darkMode: 'class',
       theme: {
@@ -66,7 +68,7 @@
       overflow-x: hidden;
     }
 
-    /* Subtle ambient background grid & radial light */
+    /* Ambient background mesh and subtle grid overlay */
     .ambient-bg {
       background-image:
         radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 36%),
@@ -77,7 +79,7 @@
       background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
     }
 
-    /* Glassmorphism surfaces */
+    /* Glassmorphism surface cards */
     .glass-card {
       background: rgba(16, 21, 31, 0.78);
       backdrop-filter: blur(16px);
@@ -94,7 +96,7 @@
       box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.75);
     }
 
-    /* Animated tab indicator */
+    /* Smooth tab entrance transition */
     .tab-panel-enter {
       animation: tabFade 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
@@ -110,7 +112,7 @@
       }
     }
 
-    /* Custom color input styling */
+    /* Native color picker customization */
     input[type="color"] {
       -webkit-appearance: none;
       appearance: none;
@@ -128,7 +130,15 @@
       border-radius: 8px;
     }
 
-    /* Custom scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -150,17 +160,17 @@
 </head>
 <body class="ambient-bg min-h-screen text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-200">
 
-  <!-- Toast Notification System -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[95] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07090d]/80 backdrop-blur-xl">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.07] bg-[#07090d]/85 backdrop-blur-xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo: MR MONEY -->
+      <!-- Brand Logo -->
       <button
         type="button"
         onclick="switchWorkspace('overview')"
-        class="group flex items-center gap-3 text-left focus:outline-none"
+        class="group flex items-center gap-3 text-left focus:outline-none shrink-0"
       >
         <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-violet-600 p-[1.5px] shadow-lg shadow-emerald-500/20 transition-transform duration-300 group-hover:scale-105">
           <div class="w-full h-full rounded-[10px] bg-[#0b0f17] flex items-center justify-center relative overflow-hidden">
@@ -183,7 +193,7 @@
         </div>
       </button>
 
-      <!-- Workspace Navigation Pills (Desktop) -->
+      <!-- Desktop Navigation Pills -->
       <nav class="hidden lg:flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] p-1 rounded-2xl">
         <button
           data-nav-tab="overview"
@@ -198,7 +208,7 @@
           class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200 flex items-center gap-1.5"
         >
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span>Clipping Hub ($0)</span>
+          <span>Clipper ($0/mo)</span>
         </button>
         <button
           data-nav-tab="host"
@@ -218,22 +228,33 @@
         </button>
       </nav>
 
-      <!-- Auth & Account Actions -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <div id="loggedOutActions" class="flex items-center gap-2">
+      <!-- Supabase Status Pill + Auth Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button
+          type="button"
+          onclick="openSupabaseModal()"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.09] transition-all duration-200"
+          title="Configure Supabase connection"
+        >
+          <span id="supabaseStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="supabaseStatusText" class="hidden sm:inline text-slate-200">Local Fallback</span>
+          <span class="sm:hidden text-slate-200">DB</span>
+        </button>
+
+        <div id="loggedOutActions" class="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onclick="openAuthModal('login')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition-all duration-200"
           >
             Sign In
           </button>
           <button
             type="button"
             onclick="openAuthModal('signup')"
-            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-400/30 active:scale-[0.98] transition-all duration-200"
+            class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200"
           >
-            Create Account
+            Sign Up
           </button>
         </div>
 
@@ -241,14 +262,14 @@
           <button
             type="button"
             onclick="openAuthModal('login')"
-            class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.09] transition-all duration-200"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.09] transition-all duration-200"
           >
             <div id="userAvatarBadge" class="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-400 to-violet-500 flex items-center justify-center text-xs font-bold text-slate-950">
               MM
             </div>
             <div class="hidden sm:block text-left leading-tight">
               <div id="userDisplayName" class="text-xs font-semibold text-white">Creator</div>
-              <div id="userPlanLabel" class="text-[10px] text-emerald-300">Free Clipper</div>
+              <div id="userPlanLabel" class="text-[10px] text-emerald-300">Clipper ($0/mo)</div>
             </div>
           </button>
           <button
@@ -268,38 +289,37 @@
     <!-- Mobile / Tablet Workspace Switcher -->
     <div class="lg:hidden border-t border-white/[0.05] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
       <button data-nav-tab="overview" onclick="switchWorkspace('overview')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Overview</button>
-      <button data-nav-tab="clipper" onclick="switchWorkspace('clipper')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Clipping ($0)</button>
+      <button data-nav-tab="clipper" onclick="switchWorkspace('clipper')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Clipper ($0/mo)</button>
       <button data-nav-tab="host" onclick="switchWorkspace('host')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Clip Host ($6/mo)</button>
       <button data-nav-tab="creator" onclick="switchWorkspace('creator')" class="nav-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all">Mini-Web ($10/mo)</button>
     </div>
   </header>
 
-  <!-- Main Content Container -->
+  <!-- Main Workspace Container -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12">
 
-    <!-- ==================== VIEW 1: OVERVIEW / LANDING ==================== -->
+    <!-- ==================== 1. OVERVIEW WORKSPACE ==================== -->
     <section id="view-overview" class="workspace-view tab-panel-enter space-y-12">
-      <!-- Hero Banner -->
       <div class="relative rounded-3xl glass-card p-6 sm:p-10 lg:p-12 overflow-hidden">
         <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl pointer-events-none animate-pulseGlow"></div>
         <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-violet-500/15 blur-3xl pointer-events-none animate-pulseGlow"></div>
 
         <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs text-slate-300">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.1] text-xs text-slate-300">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              <span>Mini-Web Builder • Video Courses • Clipping Payouts</span>
+              <span>Mini-Web Builder • Video Courses • Clipping Payouts • Supabase Ready</span>
             </div>
 
             <h1 class="font-display text-3xl sm:text-5xl lg:text-[3.35rem] font-bold tracking-tight leading-[1.08] text-white">
-              Turn clips, courses &amp; digital goods into revenue on
+              Build your mini-web, sell courses &amp; earn from clips on
               <span class="bg-gradient-to-r from-emerald-300 via-teal-200 to-violet-300 bg-clip-text text-transparent">
                 MR MONEY
               </span>
             </h1>
 
             <p class="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Build a custom mini-web with granular color control, host showcase videos and courses, sell digital products, attach Tip/Donate and booking forms, and earn from <strong class="text-white">CPM &amp; flat-rate clipping campaigns</strong>.
+              Customize every color detail on your mini-web, publish video lessons and digital products, capture tips and bookings, and participate in <strong class="text-white">CPM &amp; flat-rate clipping campaigns</strong> backed by transparent earnings ledgers and optional Supabase persistence.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -308,7 +328,7 @@
                 onclick="openAuthModal('signup')"
                 class="px-5 py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-xl shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200 flex items-center gap-2"
               >
-                <span>Start Clipping Free</span>
+                <span>Start Clipping Free ($0/mo)</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
@@ -316,15 +336,15 @@
 
               <button
                 type="button"
-                onclick="switchWorkspace('creator')"
+                onclick="openSupabaseModal()"
                 class="px-5 py-3 rounded-2xl text-sm font-semibold text-white bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] active:scale-[0.98] transition-all duration-200"
               >
-                Open Mini-Web Studio ($10/mo)
+                Connect Supabase DB
               </button>
             </div>
           </div>
 
-          <!-- Interactive Live Preview Card on Hero -->
+          <!-- Interactive Live Ecosystem Card -->
           <div class="lg:col-span-5">
             <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.1] p-5 shadow-2xl animate-floatSlow">
               <div class="flex items-center justify-between pb-4 border-b border-white/[0.07]">
@@ -333,7 +353,7 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
                 </div>
-                <span class="text-[11px] font-mono text-slate-400">mrmoney.app/@mrmoney</span>
+                <span class="text-[11px] font-mono text-slate-400">mrmoney.app/studio</span>
               </div>
 
               <div class="pt-4 space-y-3.5">
@@ -342,28 +362,28 @@
                     M$
                   </div>
                   <div>
-                    <div class="text-sm font-bold text-white">MR MONEY Creator Ecosystem</div>
-                    <div class="text-xs text-slate-400">CPM Clip Bounties • Courses • Storefront</div>
+                    <div class="text-sm font-bold text-white">MR MONEY Platform</div>
+                    <div class="text-xs text-slate-400">3 Tiers • Transparent Ledgers • Live Sync</div>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                   <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/20 p-3">
                     <div class="text-[11px] text-emerald-300 font-medium">Clipper Hub</div>
-                    <div class="text-lg font-bold text-white mt-0.5">$0 / Free</div>
-                    <div class="text-[11px] text-slate-400">CPM &amp; flat clip payouts</div>
+                    <div class="text-lg font-bold text-white mt-0.5">$0 / mo</div>
+                    <div class="text-[11px] text-slate-400">CPM &amp; flat clip bounties</div>
                   </div>
                   <div class="rounded-xl bg-violet-500/10 border border-violet-500/20 p-3">
                     <div class="text-[11px] text-violet-300 font-medium">Clip Host</div>
                     <div class="text-lg font-bold text-white mt-0.5">$6 / mo</div>
-                    <div class="text-[11px] text-slate-400">Publish raw source clips</div>
+                    <div class="text-[11px] text-slate-400">Publish &amp; review clips</div>
                   </div>
                 </div>
 
                 <div class="rounded-xl bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-emerald-500/15 border border-amber-400/25 p-3.5 flex items-center justify-between">
                   <div>
-                    <div class="text-xs font-semibold text-amber-200">Creator Mini-Web Studio</div>
-                    <div class="text-[11px] text-slate-300">Granular colors, video courses, digital sales &amp; tips</div>
+                    <div class="text-xs font-semibold text-amber-200">Mini-Web Studio</div>
+                    <div class="text-[11px] text-slate-300">Custom colors, courses, products &amp; tips</div>
                   </div>
                   <span class="text-sm font-bold text-amber-300">$10/mo</span>
                 </div>
@@ -373,44 +393,44 @@
         </div>
       </div>
 
-      <!-- 3 Core Tiers & Modules -->
+      <!-- Three Subscription Tiers -->
       <div class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Plans &amp; Workspaces</p>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Built for clippers, hosts &amp; creators</h2>
+            <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Membership Tiers</p>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Choose your MR MONEY tier</h2>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400">Switch between workspaces to test campaigns and live customization.</p>
+          <p class="text-xs sm:text-sm text-slate-400">Every workspace is interactive right now in local or Supabase mode.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <!-- Tier 1: Free Clipper -->
+          <!-- Clipper ($0/mo) -->
           <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                  Clippers
+                  Clipper Tier
                 </span>
                 <span class="font-display text-2xl font-bold text-white">$0<span class="text-xs font-normal text-slate-400">/mo</span></span>
               </div>
               <div>
-                <h3 class="font-display text-xl font-bold text-white">Free Clipping Hub</h3>
+                <h3 class="font-display text-xl font-bold text-white">Free Clipper Hub</h3>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                  100% free for clippers: grab raw source assets, post edits on TikTok, Reels, or Shorts, and submit links for CPM or flat payouts.
+                  Browse active campaigns, copy source links, submit clip URLs, and track earnings across transparent payout buckets.
                 </p>
               </div>
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Live CPM per 1K views &amp; flat-rate campaigns</span>
+                  <span>CPM ($/1K views) &amp; flat clip bounties</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Remaining budget bars &amp; view cap transparency</span>
+                  <span>4-bucket earnings breakdown &amp; payout formulas</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Submit Clip modal &amp; live payout tracker</span>
+                  <span>Itemized ledger with host review notes</span>
                 </li>
               </ul>
             </div>
@@ -419,37 +439,37 @@
               onclick="switchWorkspace('clipper')"
               class="w-full py-3 rounded-2xl text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 transition-all duration-200"
             >
-              Browse Clip Campaigns
+              Open Clipper Hub ($0/mo)
             </button>
           </div>
 
-          <!-- Tier 2: Clip Host ($6/mo) -->
+          <!-- Clip Host ($6/mo) -->
           <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6">
             <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/25">
-                  Campaign Hosts
+                  Campaign Host
                 </span>
                 <span class="font-display text-2xl font-bold text-white">$6<span class="text-xs font-normal text-slate-400">/mo</span></span>
               </div>
               <div>
-                <h3 class="font-display text-xl font-bold text-white">Clipping Host ($6/mo)</h3>
+                <h3 class="font-display text-xl font-bold text-white">Clip Host Workspace</h3>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                  Launch clipping campaigns with source footage, CPM or flat bounties, budget pools, and clip approval controls.
+                  Publish clipping campaigns with source footage, CPM or flat bounties, budget pools, view caps, and submission review controls.
                 </p>
               </div>
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Configure CPM ($/1K views) or flat clip bounties</span>
+                  <span>Create CPM or flat-bounty campaigns</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Set total campaign budget &amp; per-clip view caps</span>
+                  <span>Manage budget pools &amp; per-clip view caps</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-violet-500/15 text-violet-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Approve, revise, reject, or mark submissions paid</span>
+                  <span>Update statuses &amp; leave review notes</span>
                 </li>
               </ul>
             </div>
@@ -462,36 +482,36 @@
             </button>
           </div>
 
-          <!-- Tier 3: Creator Suite ($10/mo) -->
+          <!-- Mini-Web ($10/mo) -->
           <div class="rounded-3xl glass-card p-6 flex flex-col justify-between space-y-6 ring-1 ring-amber-400/30 relative overflow-hidden">
             <div class="absolute top-0 right-0 px-3 py-1 bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 text-[10px] font-bold uppercase rounded-bl-2xl">
-              Full Suite
+              Creator Suite
             </div>
             <div class="space-y-4">
               <div class="flex items-center justify-between">
                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
-                  Mini-Web &amp; Courses
+                  Mini-Web Studio
                 </span>
                 <span class="font-display text-2xl font-bold text-white">$10<span class="text-xs font-normal text-slate-400">/mo</span></span>
               </div>
               <div>
-                <h3 class="font-display text-xl font-bold text-white">Creator Studio ($10/mo)</h3>
+                <h3 class="font-display text-xl font-bold text-white">Creator Mini-Web Studio</h3>
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                  Customize every color detail on your Beacons-style mini-web, host videos &amp; courses, sell digital products, and collect tips or bookings.
+                  Customize granular colors with live preview, showcase videos, build courses with lessons, sell digital goods, and collect tips or bookings.
                 </p>
               </div>
               <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Granular color pickers &amp; instant presets</span>
+                  <span>6 granular color pickers + instant presets</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Video hosting, course builder &amp; digital products</span>
+                  <span>Showcase videos, courses &amp; digital products</span>
                 </li>
                 <li class="flex items-center gap-2.5">
                   <span class="w-5 h-5 rounded-full bg-amber-500/15 text-amber-300 flex items-center justify-center text-xs font-bold">✓</span>
-                  <span>Tip/Donate &amp; Booking/Lead widgets with live preview</span>
+                  <span>Tip/Donate &amp; Booking widgets + revenue breakdown</span>
                 </li>
               </ul>
             </div>
@@ -500,49 +520,29 @@
               onclick="switchWorkspace('creator')"
               class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-lg shadow-amber-500/20 transition-all duration-200"
             >
-              Launch Mini-Web Studio
+              Open Mini-Web ($10/mo)
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Feature Matrix Strip -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="rounded-2xl glass-card p-4">
-          <div class="text-xs text-slate-400">Color Precision</div>
-          <div class="font-display text-base font-bold text-white mt-1">6 Granular Tokens</div>
-        </div>
-        <div class="rounded-2xl glass-card p-4">
-          <div class="text-xs text-slate-400">Learning &amp; Media</div>
-          <div class="font-display text-base font-bold text-white mt-1">Videos &amp; Courses</div>
-        </div>
-        <div class="rounded-2xl glass-card p-4">
-          <div class="text-xs text-slate-400">Monetization</div>
-          <div class="font-display text-base font-bold text-white mt-1">Products • Tips • Leads</div>
-        </div>
-        <div class="rounded-2xl glass-card p-4">
-          <div class="text-xs text-slate-400">Clipping Hub</div>
-          <div class="font-display text-base font-bold text-white mt-1">CPM &amp; Flat Bounties</div>
-        </div>
-      </div>
     </section>
 
-    <!-- ==================== VIEW 2: FREE CLIPPER WORKSPACE ($0) ==================== -->
+    <!-- ==================== 2. FREE CLIPPER HUB ($0/MO) ==================== -->
     <section id="view-clipper" class="workspace-view hidden tab-panel-enter space-y-8">
       <div class="flex flex-col gap-6 rounded-3xl glass-card p-6 sm:p-8">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-              <span>FREE CLIPPER MARKETPLACE • $0 / MONTH</span>
+              <span>FREE CLIPPER HUB • $0 / MONTH</span>
             </div>
             <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Clipping Campaigns &amp; Transparent Earnings</h2>
             <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
-              Free for clippers: grab raw source assets, post short-form clips, and track every dollar transparently across review, approval, payout, and revision stages.
+              Free for clippers: pick an active campaign, copy the source footage link, post short-form clips, and track every payout status transparently.
             </p>
           </div>
           <div class="flex items-center gap-3 shrink-0">
             <div class="rounded-2xl bg-white/[0.04] border border-white/[0.08] px-4 py-3">
-              <div class="text-[11px] text-slate-400">Total Submissions</div>
+              <div class="text-[11px] text-slate-400">Submissions</div>
               <div id="submittedClipsCount" class="font-display text-xl font-bold text-white">0</div>
             </div>
             <button
@@ -555,7 +555,7 @@
           </div>
         </div>
 
-        <!-- Transparent 4-Bucket Earnings Breakdown -->
+        <!-- 4-Bucket Earnings Breakdown -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-violet-500/25 p-4 space-y-1">
             <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-violet-300">
@@ -563,7 +563,7 @@
               <span class="w-2 h-2 rounded-full bg-violet-400"></span>
             </div>
             <div id="clipperPendingAmount" class="font-display text-2xl font-bold text-white">$0.00</div>
-            <p class="text-[11px] text-slate-400">Unapproved clips awaiting host review</p>
+            <p class="text-[11px] text-slate-400">Awaiting campaign host review</p>
           </div>
 
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-amber-500/25 p-4 space-y-1">
@@ -572,7 +572,7 @@
               <span class="w-2 h-2 rounded-full bg-amber-400"></span>
             </div>
             <div id="clipperApprovedUnpaidAmount" class="font-display text-2xl font-bold text-amber-200">$0.00</div>
-            <p class="text-[11px] text-slate-400">Approved clips awaiting host settlement</p>
+            <p class="text-[11px] text-slate-400">Approved &amp; awaiting settlement</p>
           </div>
 
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-emerald-500/30 p-4 space-y-1">
@@ -581,7 +581,7 @@
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             </div>
             <div id="clipperPaidOutAmount" class="font-display text-2xl font-bold text-emerald-300">$0.00</div>
-            <p class="text-[11px] text-slate-400">Confirmed settled payouts from hosts</p>
+            <p class="text-[11px] text-slate-400">Confirmed paid out by hosts</p>
           </div>
 
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-rose-500/25 p-4 space-y-1">
@@ -590,36 +590,34 @@
               <span class="w-2 h-2 rounded-full bg-rose-400"></span>
             </div>
             <div id="clipperExcludedAmount" class="font-display text-2xl font-bold text-rose-200">$0.00</div>
-            <p class="text-[11px] text-slate-400">Excluded from payout until revised/approved</p>
+            <p class="text-[11px] text-slate-400">Excluded until revised or approved</p>
           </div>
         </div>
 
-        <!-- Calculation & Settlement Transparency Note -->
-        <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <strong class="text-emerald-300">How Payouts &amp; Settlement Work:</strong>
-            CPM campaigns pay <span class="font-mono text-slate-200">(min(views, viewCap) / 1,000) × CPM rate</span>; flat campaigns pay a fixed rate per approved clip. MR MONEY does not hold a custodial wallet—approved payouts are settled directly between campaign hosts and clippers.
-          </div>
+        <!-- Payout Formula & Settlement Disclosure -->
+        <div class="rounded-2xl bg-white/[0.03] border border-white/[0.08] px-4 py-3 text-xs text-slate-300 leading-relaxed">
+          <strong class="text-emerald-300">Payout Formula &amp; Settlement Notice:</strong>
+          CPM campaigns calculate <span class="font-mono text-slate-200">(min(views, viewCap) / 1,000) × CPM Rate</span>; flat campaigns pay a fixed bounty per approved clip. MR MONEY provides transparent tracking and does not hold a custodial bank balance—payouts are settled directly between hosts and clippers.
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Active Campaigns Feed (6 cols) -->
+        <!-- Active Clip Campaigns -->
         <div class="lg:col-span-6 space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="font-display text-lg font-bold text-white">Active Clip Campaigns</h3>
-            <span class="text-xs text-slate-400">Real-time budget pools</span>
+            <span class="text-xs text-slate-400">Budget pools &amp; view caps</span>
           </div>
           <div id="clipperCampaignsList" class="space-y-4"></div>
         </div>
 
-        <!-- Transparent Submission & Earnings Ledger (6 cols) -->
+        <!-- Itemized Submission & Earnings Ledger -->
         <div class="lg:col-span-6 space-y-4">
           <div class="rounded-3xl glass-card p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h3 class="font-display text-lg font-bold text-white">Submission &amp; Earnings Ledger</h3>
-                <p class="text-xs text-slate-400">Itemized calculation, status &amp; host review notes per clip</p>
+                <p class="text-xs text-slate-400">Itemized payout formulas, statuses &amp; host review notes</p>
               </div>
               <button
                 type="button"
@@ -629,22 +627,22 @@
                 + Submit Clip
               </button>
             </div>
-            <div id="clipSubmissionsList" class="space-y-3 max-h-[38rem] overflow-y-auto pr-1"></div>
+            <div id="clipSubmissionsList" class="space-y-3 max-h-[40rem] overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: CLIP HOST WORKSPACE ($6/MO) ==================== -->
+    <!-- ==================== 3. CLIP HOST WORKSPACE ($6/MO) ==================== -->
     <section id="view-host" class="workspace-view hidden tab-panel-enter space-y-8">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl glass-card p-6 sm:p-8">
         <div class="space-y-1.5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/15 text-violet-300 border border-violet-500/25">
-            <span>CLIPPING HOST WORKSPACE • $6 / MONTH</span>
+            <span>CLIP HOST WORKSPACE • $6 / MONTH</span>
           </div>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Launch Campaigns &amp; Review Clipper Payouts</h2>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Publish Clip Campaigns &amp; Review Submissions</h2>
           <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
-            At <strong class="text-white">$6/month</strong>, hosts publish raw source media, configure CPM per 1K views or flat bounties, set view caps and budget pools, and review clipper submissions.
+            At <strong class="text-white">$6/month</strong>, hosts publish clipping campaigns with source footage, CPM or flat bounties, budget pools, and per-clip view caps, then review clipper submissions.
           </p>
         </div>
         <button
@@ -652,23 +650,23 @@
           onclick="activatePlan('Clip Host ($6/mo)', 'host')"
           class="px-5 py-3 rounded-2xl text-sm font-semibold bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white shadow-lg shadow-violet-500/20 active:scale-[0.98] transition-all duration-200 shrink-0"
         >
-          Activate $6/mo Host Plan
+          Activate Clip Host ($6/mo)
         </button>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Create New Clip Campaign (5 cols) -->
+        <!-- Publish Clip Campaign Form -->
         <form id="createHostCampaignForm" onsubmit="handleCreateHostCampaign(event)" class="lg:col-span-5 rounded-3xl glass-card p-6 space-y-4">
-          <h3 class="font-display text-lg font-bold text-white">Create Clipping Campaign</h3>
+          <h3 class="font-display text-lg font-bold text-white">Publish Clipping Campaign</h3>
 
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1.5">Campaign Title</label>
-            <input id="hostCampaignTitle" type="text" required placeholder="e.g., MR MONEY Viral Hook Clips" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <input id="hostCampaignTitle" type="text" required placeholder="e.g., MR MONEY High-Retention Clips" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Source Footage / Drive Link</label>
-            <input id="hostSourceLink" type="text" required placeholder="https://drive.google.com/drive/folders/..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Source Footage / Drive URL</label>
+            <input id="hostSourceLink" type="url" required placeholder="https://drive.google.com/drive/folders/..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -687,17 +685,17 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Total Budget ($)</label>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Total Budget Pool ($)</label>
               <input id="hostBudgetInput" type="number" step="10" min="10" required placeholder="500" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Max Payable Views / Clip</label>
-              <input id="hostViewCapInput" type="number" step="5000" min="1000" required placeholder="100000" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">View Cap / Clip</label>
+              <input id="hostViewCapInput" type="number" step="5000" min="1000" required placeholder="150000" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Allowed Platforms</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Platforms</label>
             <select id="hostPlatformSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-violet-400">
               <option value="TikTok • Reels • Shorts">TikTok • Reels • Shorts</option>
               <option value="TikTok & Reels">TikTok &amp; Reels</option>
@@ -706,61 +704,72 @@
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Clipping Rules &amp; Required Hashtags</label>
-            <textarea id="hostRulesInput" rows="2" required placeholder="Use clean captions, 3-second hook, include #mrmoney in caption..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"></textarea>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Rules &amp; Caption Requirements</label>
+            <textarea id="hostRulesInput" rows="2" required placeholder="Add hook in first 2 seconds, clean captions, and #mrmoney..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"></textarea>
           </div>
 
           <button
             type="submit"
             class="w-full py-3 rounded-2xl text-sm font-semibold bg-violet-500 hover:bg-violet-400 text-white active:scale-[0.98] transition-all duration-200"
           >
-            Publish Campaign to Marketplace
+            Publish Campaign
           </button>
         </form>
 
-        <!-- Host Campaigns & Submission Review Queue (7 cols) -->
+        <!-- Active Host Campaigns & Submission Review Queue -->
         <div class="lg:col-span-7 space-y-6">
           <div class="space-y-3">
-            <h3 class="font-display text-lg font-bold text-white">Your Active Campaigns</h3>
+            <h3 class="font-display text-lg font-bold text-white">Active Campaigns</h3>
             <div id="hostCampaignsPreview" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
           </div>
 
           <div class="rounded-3xl glass-card p-6 space-y-4">
-            <h3 class="font-display text-lg font-bold text-white">Submission Review &amp; Payout Queue</h3>
+            <div>
+              <h3 class="font-display text-lg font-bold text-white">Submission Review Queue</h3>
+              <p class="text-xs text-slate-400">Update clip status and add review notes synced to the clipper ledger</p>
+            </div>
             <div id="hostReviewQueue" class="space-y-3"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: CREATOR MINI-WEB SUITE ($10/MO) ==================== -->
+    <!-- ==================== 4. CREATOR MINI-WEB STUDIO ($10/MO) ==================== -->
     <section id="view-creator" class="workspace-view hidden tab-panel-enter space-y-8">
-      <!-- Top Studio Header -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl glass-card p-6 sm:p-8">
         <div class="space-y-1.5">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25">
             <span>CREATOR MINI-WEB STUDIO • $10 / MONTH</span>
           </div>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Mini-Web Customizer, Video Courses &amp; Monetization</h2>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Mini-Web Customizer, Courses, Products &amp; Monetization</h2>
           <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
-            Fine-tune every color token on your Beacons-style mini-web, upload showcase videos, build video courses, sell digital products, and collect tips or bookings.
+            Customize granular colors on your mini-web, upload showcase videos, build courses with video lessons, sell digital products, and collect tips or booking leads.
           </p>
         </div>
-        <button
-          type="button"
-          onclick="activatePlan('Creator Studio ($10/mo)', 'creator')"
-          class="px-5 py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all duration-200 shrink-0"
-        >
-          Activate $10/mo Studio
-        </button>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onclick="saveMiniWebToStore()"
+            class="px-4 py-3 rounded-2xl text-xs sm:text-sm font-semibold bg-white/[0.07] hover:bg-white/[0.12] text-white border border-white/[0.12] transition-all"
+          >
+            Save Mini-Web
+          </button>
+          <button
+            type="button"
+            onclick="activatePlan('Mini-Web ($10/mo)', 'creator')"
+            class="px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold text-slate-950 bg-gradient-to-r from-amber-400 to-orange-300 hover:from-amber-300 hover:to-orange-200 shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all duration-200"
+          >
+            Activate Mini-Web ($10/mo)
+          </button>
+        </div>
       </div>
 
-      <!-- Transparent Creator Revenue & Activity Breakdown -->
+      <!-- Separated Creator Revenue & Activity Breakdown -->
       <div class="rounded-3xl glass-card p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 class="font-display text-lg font-bold text-white">Creator Revenue &amp; Activity Breakdown</h3>
-            <p class="text-xs text-slate-400">Separated by monetization channel with transparent settlement context</p>
+            <p class="text-xs text-slate-400">Separated across digital products, courses, tips, bookings, and clip earnings</p>
           </div>
           <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/25">
             Recorded Activity vs. External Payouts
@@ -789,7 +798,7 @@
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bookings / Leads</div>
             <div id="revBookingsCount" class="font-display text-xl font-bold text-amber-300">0</div>
-            <div class="text-[11px] text-slate-400">Lead &amp; call inquiries</div>
+            <div class="text-[11px] text-slate-400">Booking requests logged</div>
           </div>
 
           <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-4 space-y-1">
@@ -800,33 +809,32 @@
         </div>
 
         <p class="text-xs text-slate-400 leading-relaxed">
-          <strong class="text-slate-200">Settlement Transparency Note:</strong> Figures above reflect <span class="text-slate-200">recorded activity and simulated/tracked interactions</span> inside your workspace rather than an automated custodial bank balance. Direct checkout links, tip jars, booking follow-ups, and clip bounties settle through their respective payment/host channels.
+          <strong class="text-slate-200">Settlement Transparency:</strong> Totals reflect recorded orders, enrollments, tips, booking leads, and tracked clip payouts inside your workspace rather than an automated custodial wallet balance.
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        <!-- LEFT: CUSTOMIZER CONTROLS (7 cols) -->
+        <!-- Left Customizer Controls -->
         <div class="lg:col-span-7 space-y-6">
-          <!-- Studio Sub-tabs -->
           <div class="flex flex-wrap gap-2 bg-white/[0.03] border border-white/[0.07] p-1.5 rounded-2xl">
             <button type="button" data-studio-tab="colors" onclick="switchStudioTab('colors')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
               1. Colors &amp; Profile
             </button>
             <button type="button" data-studio-tab="media" onclick="switchStudioTab('media')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
-              2. Video &amp; Digital Products
+              2. Video &amp; Products
             </button>
             <button type="button" data-studio-tab="course" onclick="switchStudioTab('course')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
-              3. Course Builder
+              3. Courses &amp; Lessons
             </button>
             <button type="button" data-studio-tab="widgets" onclick="switchStudioTab('widgets')" class="studio-tab px-3.5 py-2 rounded-xl text-xs font-semibold transition-all">
               4. Tip &amp; Booking Widgets
             </button>
           </div>
 
-          <!-- STUDIO TAB 1: GRANULAR COLORS & PROFILE -->
+          <!-- Studio Tab 1: Granular Colors & Profile -->
           <div id="studio-colors" class="studio-panel tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-display text-lg font-bold text-white">Granular Color Controls</h3>
+              <h3 class="font-display text-lg font-bold text-white">Granular Color Pickers</h3>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="applyColorPreset('emerald')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/25">Emerald Dark</button>
                 <button type="button" onclick="applyColorPreset('violet')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-violet-500/15 text-violet-300 border border-violet-500/25 hover:bg-violet-500/25">Violet Neon</button>
@@ -836,16 +844,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Mini-Web Title</label>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Page Title</label>
                 <input id="miniTitleInput" type="text" oninput="syncMiniWeb()" value="MR MONEY Creator Hub" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Creator Bio</label>
+                <label class="block text-xs font-medium text-slate-300 mb-1.5">Bio</label>
                 <input id="miniBioInput" type="text" oninput="syncMiniWeb()" value="Video courses, digital playbooks, tips &amp; 1-on-1 bookings." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
               </div>
             </div>
 
-            <!-- Granular Color Pickers -->
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1">
               <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
                 <div>
@@ -865,7 +872,7 @@
 
               <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-medium text-white">Primary Text</div>
+                  <div class="text-xs font-medium text-white">Text Color</div>
                   <div id="hex-text" class="text-[11px] font-mono text-slate-400">#f8fafc</div>
                 </div>
                 <input id="colorText" type="color" value="#f8fafc" oninput="syncMiniWeb()" class="w-9 h-9" />
@@ -889,7 +896,7 @@
 
               <div class="rounded-2xl bg-[#0b0f17]/90 border border-white/[0.08] p-3 flex items-center justify-between gap-2">
                 <div>
-                  <div class="text-xs font-medium text-white">Accent Border</div>
+                  <div class="text-xs font-medium text-white">Accent Color</div>
                   <div id="hex-accent" class="text-[11px] font-mono text-slate-400">#34d399</div>
                 </div>
                 <input id="colorAccent" type="color" value="#34d399" oninput="syncMiniWeb()" class="w-9 h-9" />
@@ -897,15 +904,15 @@
             </div>
           </div>
 
-          <!-- STUDIO TAB 2: VIDEO HOSTING & DIGITAL PRODUCTS -->
+          <!-- Studio Tab 2: Showcase Video & Digital Products -->
           <div id="studio-media" class="studio-panel hidden tab-panel-enter space-y-5">
             <div class="rounded-3xl glass-card p-6 space-y-4">
-              <h3 class="font-display text-lg font-bold text-white">Host Showcase Video</h3>
+              <h3 class="font-display text-lg font-bold text-white">Showcase Video</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="showcaseVideoTitle" type="text" oninput="syncMiniWeb()" placeholder="Video title (e.g., Creator Intro &amp; Proof)" class="rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <input id="showcaseVideoTitle" type="text" oninput="syncMiniWeb()" placeholder="Video showcase title..." class="rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
                 <label class="flex items-center justify-between gap-2 rounded-xl bg-[#0b0f17] border border-dashed border-white/[0.18] px-3.5 py-2.5 text-xs text-slate-300 cursor-pointer hover:border-emerald-400 transition-colors">
-                  <span id="showcaseFileName" class="truncate">Choose video file (.mp4 / .webm)...</span>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold shrink-0">Upload</span>
+                  <span id="showcaseFileName" class="truncate">Upload video file (.mp4 / .webm)...</span>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 font-semibold shrink-0">Choose</span>
                   <input id="showcaseVideoFile" type="file" accept="video/*" onchange="handleShowcaseVideoUpload(event)" class="hidden" />
                 </label>
               </div>
@@ -914,27 +921,27 @@
             <form onsubmit="handleAddDigitalProduct(event)" class="rounded-3xl glass-card p-6 space-y-4">
               <h3 class="font-display text-lg font-bold text-white">Add Digital Product</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input id="prodNameInput" type="text" required placeholder="Product title (e.g., Short-Form Hook Pack)" class="sm:col-span-2 rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <input id="prodNameInput" type="text" required placeholder="Product name (e.g., Hook Script Pack)" class="sm:col-span-2 rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
                 <input id="prodPriceInput" type="text" required placeholder="Price ($19)" class="rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
               </div>
-              <input id="prodDescInput" type="text" required placeholder="Short description &amp; delivery details..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+              <input id="prodDescInput" type="text" required placeholder="Short product description..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
               <button type="submit" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition-all">
                 + Add Digital Product
               </button>
             </form>
           </div>
 
-          <!-- STUDIO TAB 3: COURSE BUILDER (LESSONS + VIDEO) -->
+          <!-- Studio Tab 3: Course & Video Lessons -->
           <div id="studio-course" class="studio-panel hidden tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
             <div>
-              <h3 class="font-display text-lg font-bold text-white">Course Builder (Video Lessons)</h3>
-              <p class="text-xs text-slate-400 mt-0.5">Create a course and attach video lessons in order.</p>
+              <h3 class="font-display text-lg font-bold text-white">Course &amp; Video Lessons</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Configure your course title, price, and video lessons.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Course Title</label>
-                <input id="courseTitleInput" type="text" oninput="syncMiniWeb()" value="Viral Clipping &amp; Digital Storefront Blueprint" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
+                <input id="courseTitleInput" type="text" oninput="syncMiniWeb()" value="Viral Clipping &amp; Mini-Web Blueprint" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1">Course Price</label>
@@ -945,11 +952,11 @@
             <form onsubmit="handleAddCourseLesson(event)" class="rounded-2xl bg-[#0b0f17]/80 border border-white/[0.08] p-4 space-y-3">
               <div class="text-xs font-semibold text-emerald-300 uppercase tracking-wider">Add Video Lesson</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input id="lessonTitleInput" type="text" required placeholder="Lesson title (e.g., Lesson 1 - Retention Hooks)" class="rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                <input id="lessonTitleInput" type="text" required placeholder="Lesson title (e.g., Lesson 1 - Hook Formula)" class="rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
                 <input id="lessonDurationInput" type="text" required placeholder="Duration (e.g., 08:45)" class="rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
               </div>
               <label class="flex items-center justify-between gap-2 rounded-xl bg-[#111724] border border-dashed border-white/[0.15] px-3 py-2 text-xs text-slate-300 cursor-pointer hover:border-emerald-400">
-                <span id="lessonVideoLabel" class="truncate">Attach lesson video file (.mp4)...</span>
+                <span id="lessonVideoLabel" class="truncate">Attach lesson video (.mp4)...</span>
                 <span class="text-emerald-300 font-semibold shrink-0">Select Video</span>
                 <input id="lessonVideoFile" type="file" accept="video/*" onchange="handleLessonVideoSelect(event)" class="hidden" />
               </label>
@@ -959,7 +966,7 @@
             </form>
           </div>
 
-          <!-- STUDIO TAB 4: MONETIZATION WIDGETS (TIP/DONATE & BOOKING/LEAD) -->
+          <!-- Studio Tab 4: Tip / Donate & Booking Widgets -->
           <div id="studio-widgets" class="studio-panel hidden tab-panel-enter rounded-3xl glass-card p-6 space-y-5">
             <h3 class="font-display text-lg font-bold text-white">Tip / Donate &amp; Booking Widgets</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -968,28 +975,27 @@
                 <input id="tipTitleInput" type="text" oninput="syncMiniWeb()" value="Tip / Support Creator" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1">Booking / Lead Form Heading</label>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Booking / Lead Heading</label>
                 <input id="bookingTitleInput" type="text" oninput="syncMiniWeb()" value="Book Call / Custom Request" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-400" />
               </div>
             </div>
             <div class="flex flex-wrap gap-4 pt-1">
               <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer">
                 <input id="enableTipToggle" type="checkbox" checked onchange="syncMiniWeb()" class="w-4 h-4 rounded accent-emerald-400" />
-                <span>Enable Tip / Donate Widget</span>
+                <span>Show Tip / Donate Widget</span>
               </label>
               <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer">
                 <input id="enableBookingToggle" type="checkbox" checked onchange="syncMiniWeb()" class="w-4 h-4 rounded accent-emerald-400" />
-                <span>Enable Booking / Lead Form</span>
+                <span>Show Booking / Lead Form</span>
               </label>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT: LIVE MINI-WEB PREVIEW (5 cols) -->
+        <!-- Right Live Mini-Web Preview -->
         <div class="lg:col-span-5 lg:sticky lg:top-24">
           <div class="rounded-[2rem] border border-white/[0.14] bg-[#06080c] p-3 shadow-2xl">
             <div id="miniWebCanvas" class="rounded-[1.55rem] p-5 space-y-5 transition-all duration-300" style="background-color: #0c1018; color: #f8fafc;">
-              <!-- Profile Header -->
               <div class="text-center space-y-2 pt-1">
                 <div id="previewAvatar" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center font-display text-xl font-bold shadow-lg" style="background-color: #10b981; color: #06281e;">
                   MR
@@ -1005,38 +1011,29 @@
                   <span style="color: var(--preview-accent, #34d399);">VIDEO</span>
                 </div>
                 <div id="previewVideoPlayerWrap" class="rounded-xl bg-black/40 overflow-hidden aspect-video flex items-center justify-center text-xs opacity-80 px-3 text-center">
-                  No video uploaded yet — select a file under "Video &amp; Digital Products" to preview.
+                  No video uploaded yet — choose a video file under "Video &amp; Products" to preview.
                 </div>
               </div>
 
               <!-- Digital Products Block -->
-          <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
-            <div class="text-xs font-bold uppercase tracking-wider opacity-80">Digital Products</div>
-            <div id="previewProductsList" class="space-y-2"></div>
-          </div>
+              <div id="previewProductsCard" class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+                <div class="text-xs font-bold uppercase tracking-wider opacity-80">Digital Products</div>
+                <div id="previewProductsList" class="space-y-2"></div>
+              </div>
 
-          <!-- Course Block -->
-          <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
-            <div class="flex items-center justify-between gap-2">
-              <span id="previewCourseTitle" class="text-xs font-bold">Viral Clipping &amp; Digital Storefront Blueprint</span>
-              <button
-                type="button"
-                id="previewCoursePrice"
-                onclick="recordCourseEnrollment()"
-                class="text-xs font-bold px-2.5 py-1 rounded-full transition-transform active:scale-95 shrink-0"
-                style="background-color: #10b981; color: #06281e;"
-              >
-                $29 • Enroll
-              </button>
-            </div>
-            <div id="previewLessonsList" class="space-y-1.5"></div>
-          </div>
-
-              <!-- Course Block -->
-              <div class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
-                <div class="flex items-center justify-between">
-                  <span id="previewCourseTitle" class="text-xs font-bold">Viral Clipping &amp; Digital Storefront Blueprint</span>
-                  <span id="previewCoursePrice" class="text-xs font-bold px-2 py-0.5 rounded-full" style="background-color: #10b981; color: #06281e;">$29</span>
+              <!-- Course & Lessons Block -->
+              <div id="previewCourseCard" class="rounded-2xl p-3.5 space-y-2.5 border" style="background-color: #151c29; border-color: rgba(255,255,255,0.08);">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="previewCourseTitle" class="text-xs font-bold">Viral Clipping &amp; Mini-Web Blueprint</span>
+                  <button
+                    type="button"
+                    id="previewCoursePrice"
+                    onclick="recordCourseEnrollment()"
+                    class="text-xs font-bold px-2.5 py-1 rounded-full transition-transform active:scale-95 shrink-0"
+                    style="background-color: #10b981; color: #06281e;"
+                  >
+                    $29 • Enroll
+                  </button>
                 </div>
                 <div id="previewLessonsList" class="space-y-1.5"></div>
               </div>
@@ -1066,7 +1063,7 @@
     </section>
   </main>
 
-  <!-- ==================== SUBMIT CLIP MODAL (CLIPPER) ==================== -->
+  <!-- ==================== SUBMIT CLIP MODAL ==================== -->
   <div id="submitClipModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="w-full max-w-lg rounded-3xl glass-card p-6 sm:p-7 space-y-4 animate-modalPop relative">
       <button
@@ -1080,12 +1077,12 @@
 
       <div>
         <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Free Clipper Submission</span>
-        <h3 class="font-display text-xl font-bold text-white mt-0.5">Submit Clip for Payout</h3>
+        <h3 class="font-display text-xl font-bold text-white mt-0.5">Submit Clip Link</h3>
       </div>
 
       <form id="submitClipForm" onsubmit="handleClipSubmission(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Select Campaign</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Campaign</label>
           <select id="clipCampaignSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
         </div>
 
@@ -1105,7 +1102,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-300 mb-1">Published Clip URL</label>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Clip URL</label>
           <input id="clipUrlInput" type="url" required placeholder="https://www.tiktok.com/@creator/video/..." class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
         </div>
 
@@ -1116,7 +1113,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1">Payout Handle / Email</label>
-            <input id="clipPayoutHandleInput" type="text" required placeholder="paypal@example.com or @handle" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+            <input id="clipPayoutHandleInput" type="text" required placeholder="payouts@example.com or @handle" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
           </div>
         </div>
 
@@ -1124,32 +1121,31 @@
           type="submit"
           class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 active:scale-[0.98] transition-all duration-200"
         >
-          Submit Clip Link
+          Submit Clip
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== AUTH MODAL (SIGN IN / CREATE ACCOUNT) ==================== -->
+  <!-- ==================== AUTH MODAL (SIGN IN / SIGN UP) ==================== -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
     <div class="w-full max-w-md rounded-3xl glass-card p-6 sm:p-7 space-y-5 animate-modalPop relative">
       <button
         type="button"
         onclick="closeAuthModal()"
-        aria-label="Close"
+        aria-label="Close modal"
         class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white flex items-center justify-center transition-colors"
       >
         ✕
       </button>
 
-      <!-- Modal Brand -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-violet-500 flex items-center justify-center font-display font-bold text-slate-950">
           MR
         </div>
         <div>
           <h3 class="font-display text-lg font-bold text-white">MR MONEY Account</h3>
-          <p class="text-xs text-slate-400">Sign in or create an account to save your workspace</p>
+          <p class="text-xs text-slate-400">Sign in or create an account across tiers</p>
         </div>
       </div>
 
@@ -1173,11 +1169,10 @@
           onclick="setAuthMode('signup')"
           class="relative z-10 py-2 text-xs sm:text-sm font-semibold text-slate-400 transition-colors"
         >
-          Create Account
+          Sign Up
         </button>
       </div>
 
-      <!-- Auth Form -->
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4 tab-panel-enter">
         <div id="signupNameField" class="hidden space-y-1.5">
           <label class="block text-xs font-medium text-slate-300">Display Name / Brand</label>
@@ -1185,7 +1180,7 @@
         </div>
 
         <div class="space-y-1.5">
-          <label class="block text-xs font-medium text-slate-300">Email Address</label>
+          <label class="block text-xs font-medium text-slate-300">Email</label>
           <input id="authEmailInput" type="email" required placeholder="creator@mrmoney.app" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 transition-colors" />
         </div>
 
@@ -1195,11 +1190,11 @@
         </div>
 
         <div id="signupTierField" class="hidden space-y-1.5">
-          <label class="block text-xs font-medium text-slate-300">Starting Plan</label>
+          <label class="block text-xs font-medium text-slate-300">Select Tier</label>
           <select id="authTierSelect" class="w-full rounded-xl bg-[#0b0f17] border border-white/[0.1] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
-            <option value="Free Clipper ($0)">Free Clipper ($0 — Earn from clipping campaigns)</option>
-            <option value="Clip Host ($6/mo)">Clip Host ($6/mo — Publish source clips &amp; bounties)</option>
-            <option value="Creator Studio ($10/mo)">Creator Studio ($10/mo — Mini-Web, Courses &amp; Store)</option>
+            <option value="Clipper ($0/mo)">Clipper ($0/mo — Free Clipping Marketplace)</option>
+            <option value="Clip Host ($6/mo)">Clip Host ($6/mo — Publish Campaigns &amp; Review Clips)</option>
+            <option value="Mini-Web ($10/mo)">Mini-Web ($10/mo — Mini-Web, Courses, Products &amp; Tips)</option>
           </select>
         </div>
 
@@ -1208,23 +1203,147 @@
           type="submit"
           class="w-full py-3 rounded-2xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 shadow-lg shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200"
         >
-          Sign In Now
+          Sign In
         </button>
       </form>
     </div>
   </div>
 
+  <!-- ==================== SUPABASE CONFIG MODAL ==================== -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="w-full max-w-lg rounded-3xl glass-card p-6 sm:p-7 space-y-4 animate-modalPop relative">
+      <button
+        type="button"
+        onclick="closeSupabaseModal()"
+        aria-label="Close modal"
+        class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+      >
+        ✕
+      </button>
+
+      <div>
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300">Database &amp; Auth Persistence</span>
+        <h3 class="font-display text-xl font-bold text-white mt-0.5">Supabase Configuration</h3>
+          <div class="font-semibold text-slate-200">Expected Supabase Tables &amp; Quick Setup:</div>
+          <div class="font-mono text-slate-300">public.profiles • public.clip_campaigns • public.clip_submissions • public.mini_web_pages</div>
+          <div class="flex flex-wrap items-center gap-2 pt-1.5">
+            <button
+              type="button"
+              onclick="copySupabaseSchemaSql()"
+              class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/30 transition-all"
+            >
+              Copy Schema SQL
+            </button>
+            <button
+              type="button"
+              onclick="runSupabaseHealthCheck()"
+              class="px-3 py-1 rounded-lg text-[11px] font-semibold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-500/30 transition-all"
+            >
+              Check Tables
+            </button>
+            <span id="sbSchemaCheckResult" class="text-[11px] text-slate-300"></span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="clearSupabaseConfig()"
+            class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 border border-white/[0.09] transition-all"
+          >
+            Use Local Fallback
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs font-semibold text-slate-950 bg-gradient-to-r from-emerald-400 to-teal-300 hover:from-emerald-300 hover:to-teal-200 transition-all"
+          >
+            Connect &amp; Sync
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // ==================== STATE MANAGEMENT ====================
-    const state = {
-      activeWorkspace: 'overview',
-      activeStudioTab: 'colors',
-      authMode: 'login',
+    // ==================== STORAGE KEYS & APPLICATION STATE ====================
+    const STORAGE_KEYS = {
+      sbConfig: 'mr_money_sb_config_v1',
+      localState: 'mr_money_local_state_v1',
+    };
+
+    // SQL DDL for public.profiles, public.clip_campaigns, public.clip_submissions, and public.mini_web_pages
+    const SUPABASE_SCHEMA_SQL = `create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  email text not null unique,
+  display_name text,
+  plan_tier text not null default 'Clipper ($0/mo)',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.clip_campaigns (
+  id text primary key,
+  host_id uuid references public.profiles(id) on delete set null,
+  title text not null,
+  source_url text not null,
+  payout_model text not null default 'cpm',
+  rate_amount numeric(10,2) not null default 0,
+  view_cap integer not null default 100000,
+  total_budget numeric(10,2) not null default 0,
+  spent_budget numeric(10,2) not null default 0,
+  rules text,
+  status text not null default 'active',
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.clip_submissions (
+  id text primary key,
+  campaign_id text not null references public.clip_campaigns(id) on delete cascade,
+  clipper_id uuid references public.profiles(id) on delete set null,
+  clip_url text not null,
+  reported_views integer not null default 0,
+  calculated_payout numeric(10,2) not null default 0,
+  status text not null default 'Pending Review',
+  host_note text,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.mini_web_pages (
+  id text primary key,
+  owner_id uuid references public.profiles(id) on delete set null,
+  slug text not null unique default 'default-miniweb',
+  headline text not null default 'MR MONEY Creator Hub',
+  bio text,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+alter table public.clip_campaigns enable row level security;
+alter table public.clip_submissions enable row level security;
+alter table public.mini_web_pages enable row level security;
+
+create policy "Public read profiles" on public.profiles for select using (true);
+create policy "Manage own profile" on public.profiles for all using (auth.uid() = id) with check (auth.uid() = id);
+
+create policy "Public read campaigns" on public.clip_campaigns for select using (true);
+create policy "Manage campaigns" on public.clip_campaigns for all using (true) with check (true);
+
+create policy "Public read submissions" on public.clip_submissions for select using (true);
+create policy "Manage submissions" on public.clip_submissions for all using (true) with check (true);
+
+create policy "Public read mini web pages" on public.mini_web_pages for select using (true);
+create policy "Manage mini web pages" on public.mini_web_pages for all using (true) with check (true);`;
+
+    const DEFAULT_STATE = {
       user: null,
       campaigns: [
         {
           id: 'camp-cpm-1',
-          title: 'MR MONEY Growth & Mindset Clips',
+          title: 'MR MONEY Growth & Retention Clips',
           host: '@mrmoney_host',
           payoutModel: 'cpm',
           rate: 1.5,
@@ -1233,19 +1352,19 @@
           viewCap: 150000,
           platforms: 'TikTok • Reels • Shorts',
           sourceUrl: 'https://drive.google.com/drive/folders/mrmoney-raw-clips',
-          rules: 'Hook viewers in the first 2 seconds, add clean subtitles, and include #mrmoney.',
+          rules: 'Hook viewers within the first 2 seconds, include clean subtitles, and tag #mrmoney.',
         },
         {
           id: 'camp-flat-2',
-          title: 'Calisthenics Transformation Flat Bounty',
-          host: '@giibye_clips',
+          title: 'Creator Mindset Flat Bounty Clips',
+          host: '@studio_bounties',
           payoutModel: 'flat',
           rate: 12,
           totalBudget: 300,
           remainingBudget: 216,
           viewCap: 250000,
           platforms: 'TikTok & Reels',
-          sourceUrl: 'https://drive.google.com/drive/folders/calisthenics-pack',
+          sourceUrl: 'https://drive.google.com/drive/folders/creator-bounty-pack',
           rules: 'Cut 20-40s vertical highlight clips with crisp audio and no competing watermarks.',
         },
       ],
@@ -1253,7 +1372,7 @@
         {
           id: 'sub-seed-1',
           campaignId: 'camp-cpm-1',
-          campaignTitle: 'MR MONEY Growth & Mindset Clips',
+          campaignTitle: 'MR MONEY Growth & Retention Clips',
           handle: '@viral_cutter_pro',
           payoutHandle: 'payouts@cutter.io',
           platform: 'TikTok',
@@ -1263,14 +1382,14 @@
           rate: 1.5,
           viewCap: 150000,
           estimatedPayout: 67.5,
-          status: 'Approved',
-          reviewNote: 'Clean captions and strong 2s hook. Approved for host payout.',
+          status: 'Approved / Unpaid',
+          reviewNote: 'Strong 2s hook and clean captions. Approved; awaiting host settlement.',
         },
         {
           id: 'sub-seed-2',
           campaignId: 'camp-flat-2',
-          campaignTitle: 'Calisthenics Transformation Flat Bounty',
-          handle: '@clip_forge_vn',
+          campaignTitle: 'Creator Mindset Flat Bounty Clips',
+          handle: '@clip_forge_studio',
           payoutHandle: '@clipforge',
           platform: 'Instagram Reels',
           url: 'https://www.instagram.com/reel/C9988776655/',
@@ -1280,7 +1399,7 @@
           viewCap: 250000,
           estimatedPayout: 12,
           status: 'Pending Review',
-          reviewNote: 'Awaiting host verification of clip length and hashtag placement.',
+          reviewNote: 'Queued for campaign host review.',
         },
       ],
       creatorActivity: {
@@ -1292,30 +1411,63 @@
         tipsTotal: 15,
         bookingsCount: 1,
       },
-      showcaseVideoUrl: '',
-      showcaseVideoTitle: 'Featured Showcase Video',
-      products: [
-        { id: 'p-1', name: '30-Day Creator Execution Playbook', price: '$12', desc: 'Actionable templates for short-form hooks & posting cadence.' },
-        { id: 'p-2', name: 'Short-Form Editing & Retention Kit', price: '$19', desc: 'Pacing presets, caption styles & high-converting CTAs.' },
-      ],
-      lessons: [
-        { id: 'l-1', title: 'Lesson 1: Engineering 3-Second Hooks', duration: '06:20', videoUrl: '' },
-        { id: 'l-2', title: 'Lesson 2: Converting Views into Buyers', duration: '09:15', videoUrl: '' },
-      ],
+      miniWeb: {
+        title: 'MR MONEY Creator Hub',
+        bio: 'Video courses, digital playbooks, tips & 1-on-1 bookings.',
+        colors: {
+          pageBg: '#0c1018',
+          cardBg: '#151c29',
+          text: '#f8fafc',
+          btnBg: '#10b981',
+          btnText: '#06281e',
+          accent: '#34d399',
+        },
+        showcaseTitle: 'Featured Showcase Video',
+        products: [
+          { id: 'p-1', name: '30-Day Creator Execution Playbook', price: '$12', desc: 'Short-form hook templates & weekly posting schedule.' },
+          { id: 'p-2', name: 'Short-Form Editing & Retention Kit', price: '$19', desc: 'Pacing presets, subtitle styles & conversion CTAs.' },
+        ],
+        courseTitle: 'Viral Clipping & Mini-Web Blueprint',
+        coursePrice: '$29',
+        lessons: [
+          { id: 'l-1', title: 'Engineering 3-Second Hooks', duration: '06:20', videoUrl: '' },
+          { id: 'l-2', title: 'Converting Views into Buyers', duration: '09:15', videoUrl: '' },
+        ],
+        tipHeading: 'Tip / Support Creator',
+        bookingHeading: 'Book Call / Custom Request',
+        tipEnabled: true,
+        bookingEnabled: true,
+      },
     };
 
-    // ==================== TOAST HELPER ====================
+    const appState = {
+      activeWorkspace: 'overview',
+      activeStudioTab: 'colors',
+      authMode: 'login',
+      sbClient: null,
+      sbConnected: false,
+      showcaseVideoUrl: '',
+      pendingLessonVideoUrl: '',
+      data: cloneData(DEFAULT_STATE),
+    };
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // ==================== TOAST NOTIFICATIONS ====================
     function showToast(message, type = 'success') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      const palette = {
+      const styles = {
         success: 'border-emerald-400/30 bg-[#0d1816]/95 text-emerald-200',
         info: 'border-violet-400/30 bg-[#131022]/95 text-violet-200',
         warn: 'border-amber-400/30 bg-[#1c160b]/95 text-amber-200',
       };
-      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl animate-modalPop ${palette[type] || palette.success}`;
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl animate-modalPop ${styles[type] || styles.success}`;
       toast.textContent = message;
       container.appendChild(toast);
+
       setTimeout(() => {
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(8px)';
@@ -1324,9 +1476,408 @@
       }, 2800);
     }
 
-    // ==================== WORKSPACE NAVIGATION ====================
+    // ==================== PERSISTENCE (SUPABASE + LOCAL FALLBACK) ====================
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.localState, JSON.stringify(appState.data));
+      } catch (err) {
+        // Ignore storage quota errors in restricted browser modes
+      }
+    }
+
+    function loadLocalFallback() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.localState);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        appState.data = {
+          ...cloneData(DEFAULT_STATE),
+          ...parsed,
+          creatorActivity: {
+            ...cloneData(DEFAULT_STATE.creatorActivity),
+            ...(parsed.creatorActivity || {}),
+          },
+          miniWeb: {
+            ...cloneData(DEFAULT_STATE.miniWeb),
+            ...(parsed.miniWeb || {}),
+            colors: {
+              ...cloneData(DEFAULT_STATE.miniWeb.colors),
+              ...((parsed.miniWeb && parsed.miniWeb.colors) || {}),
+            },
+          },
+        };
+      } catch (err) {
+        appState.data = cloneData(DEFAULT_STATE);
+      }
+    }
+
+    function updateSupabaseBadge(connected, labelText) {
+      appState.sbConnected = connected;
+      const dot = document.getElementById('supabaseStatusDot');
+      const text = document.getElementById('supabaseStatusText');
+      if (connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        text.textContent = labelText || 'Supabase Live';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.textContent = labelText || 'Local Fallback';
+      }
+    }
+
+    // Copy SQL DDL to clipboard with execCommand fallback for sandboxed frames
+    function copySupabaseSchemaSql() {
+      const statusEl = document.getElementById('sbSchemaCheckResult');
+      let copied = false;
+      try {
+        const tempArea = document.createElement('textarea');
+        tempArea.value = SUPABASE_SCHEMA_SQL;
+        tempArea.setAttribute('readonly', '');
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+      } catch (err) {
+        copied = false;
+      }
+
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(SUPABASE_SCHEMA_SQL).catch(() => {});
+        copied = true;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = copied ? 'SQL copied — paste into Supabase SQL Editor.' : 'Copy failed in browser; run SQL manually.';
+      }
+      showToast(copied ? 'Copied Supabase schema SQL to clipboard.' : 'Unable to auto-copy SQL.', copied ? 'success' : 'warn');
+    }
+
+    // Check required public tables on the configured Supabase project
+    async function runSupabaseHealthCheck() {
+      const statusEl = document.getElementById('sbSchemaCheckResult');
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
+
+      if (!url || !anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
+        if (statusEl) statusEl.textContent = 'Enter Project URL & anon key first.';
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'Checking tables...';
+      try {
+        const client = window.supabase.createClient(url, anonKey);
+        const tables = ['profiles', 'clip_campaigns', 'clip_submissions', 'mini_web_pages'];
+        const results = await Promise.all(
+          tables.map(async (tbl) => {
+            const { error } = await client.from(tbl).select('id').limit(1);
+            return { tbl, ok: !error };
+          })
+        );
+        const missing = results.filter((r) => !r.ok).map((r) => r.tbl);
+        if (missing.length === 0) {
+          if (statusEl) statusEl.textContent = 'All 4 public tables are ready.';
+          showToast('Supabase schema verified (4/4 tables active).', 'success');
+        } else {
+          if (statusEl) statusEl.textContent = `Missing: ${missing.join(', ')}`;
+          showToast(`Missing tables: ${missing.join(', ')}. Run Schema SQL first.`, 'warn');
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Connection check failed; using Local Fallback.';
+        showToast('Could not reach Supabase project.', 'warn');
+      }
+    }
+
+    function openSupabaseModal() {
+      const statusEl = document.getElementById('sbSchemaCheckResult');
+      if (statusEl) statusEl.textContent = '';
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.sbConfig) || '{}');
+        document.getElementById('sbUrlInput').value = saved.url || '';
+        document.getElementById('sbAnonKeyInput').value = saved.anonKey || '';
+      } catch (err) {
+        document.getElementById('sbUrlInput').value = '';
+        document.getElementById('sbAnonKeyInput').value = '';
+      }
+      const modal = document.getElementById('supabaseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSupabaseModal() {
+      const modal = document.getElementById('supabaseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Sync signed-in user session and upsert profile row in public.profiles
+    async function syncSupabaseAuthSession(client) {
+      if (!client || !client.auth) return;
+      try {
+        const { data } = await client.auth.getSession();
+        const sessionUser = data?.session?.user;
+        if (!sessionUser) return;
+
+        let profileRow = null;
+        try {
+          const { data: pData } = await client
+            .from('profiles')
+            .select('id, email, display_name, plan_tier')
+            .eq('id', sessionUser.id)
+            .maybeSingle();
+          profileRow = pData || null;
+        } catch (err) {
+          profileRow = null;
+        }
+
+        const displayName =
+          profileRow?.display_name ||
+          sessionUser.user_metadata?.display_name ||
+          (sessionUser.email ? sessionUser.email.split('@')[0] : 'Creator');
+        const planTier =
+          profileRow?.plan_tier ||
+          sessionUser.user_metadata?.tier ||
+          appState.data.user?.plan ||
+          'Clipper ($0/mo)';
+
+        appState.data.user = {
+          id: sessionUser.id,
+          name: displayName,
+          email: sessionUser.email || '',
+          plan: planTier,
+        };
+        saveLocalFallback();
+        renderUserHeader();
+
+        try {
+          await client.from('profiles').upsert(
+            {
+              id: sessionUser.id,
+              email: sessionUser.email || '',
+              display_name: displayName,
+              plan_tier: planTier,
+            },
+            { onConflict: 'id' }
+          );
+        } catch (err) {}
+      } catch (err) {}
+    }
+
+    async function initSupabaseClient(url, anonKey) {
+      if (!url || !anonKey || !window.supabase || typeof window.supabase.createClient !== 'function') {
+        appState.sbClient = null;
+        updateSupabaseBadge(false, 'Local Fallback');
+        return false;
+      }
+
+      try {
+        const client = window.supabase.createClient(url, anonKey);
+        const { error } = await client.from('clip_campaigns').select('id').limit(1);
+        if (error) {
+          appState.sbClient = client;
+          updateSupabaseBadge(false, 'Supabase Setup Needed');
+          return false;
+        }
+        appState.sbClient = client;
+        updateSupabaseBadge(true, 'Supabase Connected');
+        await syncSupabaseAuthSession(client);
+        await syncFromSupabase();
+        return true;
+      } catch (err) {
+        appState.sbClient = null;
+        updateSupabaseBadge(false, 'Local Fallback');
+        return false;
+      }
+    }
+
+    function normalizeCampaignRecord(row) {
+      const base = row && typeof row.payload === 'object' && row.payload !== null ? row.payload : row;
+      const totalBudget = Number(base.totalBudget ?? base.total_budget ?? 100);
+      const spentBudget = Number(base.spent_budget ?? 0);
+      const remainingBudget = Number(
+        base.remainingBudget ?? Math.max(0, totalBudget - spentBudget)
+      );
+      return {
+        id: row.id || base.id || `camp-${Date.now()}`,
+        title: base.title || 'Untitled Campaign',
+        host: base.host || '@clip_host_6',
+        payoutModel: base.payoutModel || base.payout_model || 'cpm',
+        rate: Number(base.rate ?? base.rate_amount ?? 1),
+        totalBudget,
+        remainingBudget,
+        viewCap: Number(base.viewCap ?? base.view_cap ?? 100000),
+        platforms: base.platforms || 'TikTok • Reels • Shorts',
+        sourceUrl: base.sourceUrl || base.source_url || 'https://drive.google.com',
+        rules: base.rules || 'Follow campaign guidelines and include required hashtags.',
+      };
+    }
+
+    function normalizeSubmissionRecord(row) {
+      const base = row && typeof row.payload === 'object' && row.payload !== null ? row.payload : row;
+      return {
+        id: row.id || base.id || `sub-${Date.now()}`,
+        campaignId: base.campaignId || row.campaign_id || '',
+        campaignTitle: base.campaignTitle || 'Clip Campaign',
+        handle: base.handle || '@clipper',
+        payoutHandle: base.payoutHandle || 'payouts@mrmoney.app',
+        platform: base.platform || 'TikTok',
+        url: base.url || row.clip_url || 'https://www.tiktok.com',
+        views: Number(base.views ?? row.reported_views ?? 0),
+        payoutModel: base.payoutModel || 'cpm',
+        rate: Number(base.rate ?? 1.5),
+        viewCap: Number(base.viewCap ?? 100000),
+        estimatedPayout: Number(base.estimatedPayout ?? row.calculated_payout ?? 0),
+        status: base.status || row.status || 'Pending Review',
+        reviewNote: base.reviewNote ?? row.host_note ?? 'Queued for host review.',
+      };
+    }
+
+    async function syncFromSupabase() {
+      if (!appState.sbClient) return;
+      try {
+        const [campRes, subRes, miniRes] = await Promise.all([
+          appState.sbClient.from('clip_campaigns').select('*'),
+          appState.sbClient.from('clip_submissions').select('*'),
+          appState.sbClient.from('mini_web_pages').select('*').limit(1),
+        ]);
+
+        if (!campRes.error && Array.isArray(campRes.data) && campRes.data.length > 0) {
+          appState.data.campaigns = campRes.data.map(normalizeCampaignRecord);
+        }
+        if (!subRes.error && Array.isArray(subRes.data) && subRes.data.length > 0) {
+          appState.data.submissions = subRes.data.map(normalizeSubmissionRecord);
+        }
+        if (!miniRes.error && Array.isArray(miniRes.data) && miniRes.data.length > 0) {
+          const row = miniRes.data[0];
+          const cfg = row.payload && typeof row.payload === 'object' ? row.payload : {};
+          appState.data.miniWeb = {
+            ...appState.data.miniWeb,
+            ...cfg,
+            title: cfg.title || row.headline || appState.data.miniWeb.title,
+            bio: cfg.bio ?? row.bio ?? appState.data.miniWeb.bio,
+            colors: { ...appState.data.miniWeb.colors, ...(cfg.colors || {}) },
+          };
+          applyMiniWebStateToInputs();
+        }
+
+        saveLocalFallback();
+        renderCampaigns();
+        updateCreatorRevenueBreakdown();
+        syncMiniWeb();
+      } catch (err) {
+        // Keep local data if remote read fails
+      }
+    }
+
+    // Persist records into the corresponding public Supabase table with local fallback
+    async function upsertRecordToSupabase(table, recordId, payload) {
+      saveLocalFallback();
+      if (!appState.sbClient) return;
+      try {
+        const nowIso = new Date().toISOString();
+        const uid = appState.data.user?.id || null;
+
+        if (table === 'clip_campaigns') {
+          const spent = Math.max(0, Number(payload.totalBudget || 0) - Number(payload.remainingBudget || 0));
+          await appState.sbClient.from('clip_campaigns').upsert(
+            {
+              id: recordId,
+              host_id: uid,
+              title: payload.title,
+              source_url: payload.sourceUrl,
+              payout_model: payload.payoutModel,
+              rate_amount: Number(payload.rate || 0),
+              view_cap: Number(payload.viewCap || 100000),
+              total_budget: Number(payload.totalBudget || 0),
+              spent_budget: spent,
+              rules: payload.rules || '',
+              status: 'active',
+              payload,
+              updated_at: nowIso,
+            },
+            { onConflict: 'id' }
+          );
+        } else if (table === 'clip_submissions') {
+          await appState.sbClient.from('clip_submissions').upsert(
+            {
+              id: recordId,
+              campaign_id: payload.campaignId,
+              clipper_id: uid,
+              clip_url: payload.url,
+              reported_views: Number(payload.views || 0),
+              calculated_payout: Number(payload.estimatedPayout || 0),
+              status: payload.status || 'Pending Review',
+              host_note: payload.reviewNote || '',
+              payload,
+              updated_at: nowIso,
+            },
+            { onConflict: 'id' }
+          );
+        } else if (table === 'mini_web_pages') {
+          await appState.sbClient.from('mini_web_pages').upsert(
+            {
+              id: recordId,
+              owner_id: uid,
+              slug: 'default-miniweb',
+              headline: payload.title || 'MR MONEY Creator Hub',
+              bio: payload.bio || '',
+              payload,
+              updated_at: nowIso,
+            },
+            { onConflict: 'id' }
+          );
+        }
+      } catch (err) {
+        // Fallback already saved locally
+      }
+    }
+
+    async function syncProfilePlanToSupabase(userObj) {
+      if (!appState.sbClient || !userObj || !userObj.id) return;
+      try {
+        await appState.sbClient.from('profiles').upsert(
+          {
+            id: userObj.id,
+            email: userObj.email || '',
+            display_name: userObj.name || 'Creator',
+            plan_tier: userObj.plan || 'Clipper ($0/mo)',
+          },
+          { onConflict: 'id' }
+        );
+      } catch (err) {}
+    }
+
+    async function handleSaveSupabaseConfig(event) {
+      event.preventDefault();
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const anonKey = document.getElementById('sbAnonKeyInput').value.trim();
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.sbConfig, JSON.stringify({ url, anonKey }));
+      } catch (err) {}
+
+      const ok = await initSupabaseClient(url, anonKey);
+      closeSupabaseModal();
+      if (ok) {
+        showToast('Connected to Supabase and synced workspace data.', 'success');
+      } else {
+        showToast('Saved config; using Local Fallback until tables are ready.', 'warn');
+      }
+    }
+
+    function clearSupabaseConfig() {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.sbConfig);
+      } catch (err) {}
+      appState.sbClient = null;
+      updateSupabaseBadge(false, 'Local Fallback');
+      closeSupabaseModal();
+      showToast('Switched to Local Fallback mode.', 'info');
+    }
+
+    // ==================== WORKSPACE & STUDIO NAVIGATION ====================
     function switchWorkspace(tabName) {
-      state.activeWorkspace = tabName;
+      appState.activeWorkspace = tabName;
       document.querySelectorAll('.workspace-view').forEach((el) => {
         el.classList.add('hidden');
       });
@@ -1350,7 +1901,7 @@
     }
 
     function switchStudioTab(tabKey) {
-      state.activeStudioTab = tabKey;
+      appState.activeStudioTab = tabKey;
       document.querySelectorAll('.studio-panel').forEach((panel) => {
         panel.classList.add('hidden');
       });
@@ -1370,7 +1921,7 @@
       });
     }
 
-    // ==================== AUTH MODAL & ACCOUNT ====================
+    // ==================== AUTH MODAL & TIER SELECTION ====================
     function openAuthModal(mode = 'login') {
       const modal = document.getElementById('authModal');
       modal.classList.remove('hidden');
@@ -1385,7 +1936,7 @@
     }
 
     function setAuthMode(mode) {
-      state.authMode = mode;
+      appState.authMode = mode;
       const indicator = document.getElementById('authTabIndicator');
       const loginBtn = document.getElementById('tabBtnLogin');
       const signupBtn = document.getElementById('tabBtnSignup');
@@ -1404,56 +1955,114 @@
         signupBtn.classList.replace('text-slate-400', 'text-white');
         nameField.classList.remove('hidden');
         tierField.classList.remove('hidden');
-        submitBtn.textContent = 'Create MR MONEY Account';
+        submitBtn.textContent = 'Create Account';
       } else {
         indicator.style.transform = 'translateX(0%)';
         signupBtn.classList.replace('text-white', 'text-slate-400');
         loginBtn.classList.replace('text-slate-400', 'text-white');
         nameField.classList.add('hidden');
         tierField.classList.add('hidden');
-        submitBtn.textContent = 'Sign In Now';
+        submitBtn.textContent = 'Sign In';
       }
     }
 
-    function handleAuthSubmit(event) {
+    async function handleAuthSubmit(event) {
       event.preventDefault();
       const email = document.getElementById('authEmailInput').value.trim();
       const rawName = document.getElementById('authNameInput').value.trim();
-      const chosenTier = document.getElementById('authTierSelect').value;
-
+      const selectedTier = document.getElementById('authTierSelect').value;
+      const password = document.getElementById('authPasswordInput').value;
       const displayName = rawName || email.split('@')[0] || 'Creator';
-      state.user = {
-        name: displayName,
+      const resolvedPlan =
+        appState.authMode === 'signup'
+          ? selectedTier
+          : (appState.data.user?.plan || 'Clipper ($0/mo)');
+
+      let authUserId = appState.data.user?.id || null;
+
+      if (appState.sbClient) {
+        try {
+          if (appState.authMode === 'signup') {
+            const { data, error } = await appState.sbClient.auth.signUp({
+              email,
+              password,
+              options: { data: { display_name: displayName, tier: resolvedPlan } },
+            });
+            if (error) {
+              showToast(`Supabase auth notice: ${error.message}`, 'warn');
+            } else if (data?.user?.id) {
+              authUserId = data.user.id;
+            }
+          } else {
+            const { data, error } = await appState.sbClient.auth.signInWithPassword({ email, password });
+            if (error) {
+              showToast(`Supabase sign-in notice: ${error.message}`, 'warn');
+            } else if (data?.user?.id) {
+              authUserId = data.user.id;
+              try {
+                const { data: pRow } = await appState.sbClient
+                  .from('profiles')
+                  .select('display_name, plan_tier')
+                  .eq('id', data.user.id)
+                  .maybeSingle();
+                if (pRow?.plan_tier) {
+                  appState.data.user = {
+                    id: data.user.id,
+                    name: pRow.display_name || displayName,
+                    email,
+                    plan: pRow.plan_tier,
+                  };
+                }
+              } catch (err) {}
+            }
+          }
+        } catch (err) {
+          // Proceed with local session fallback
+        }
+      }
+
+      appState.data.user = {
+        id: authUserId,
+        name: appState.data.user?.name || displayName,
         email,
-        plan: state.authMode === 'signup' ? chosenTier : (state.user?.plan || 'Free Clipper ($0)'),
+        plan: appState.data.user?.plan || resolvedPlan,
       };
 
+      await syncProfilePlanToSupabase(appState.data.user);
+      saveLocalFallback();
       renderUserHeader();
       closeAuthModal();
       showToast(
-        state.authMode === 'signup'
-          ? `Welcome to MR MONEY, ${displayName}!`
-          : `Signed in as ${displayName}.`,
+        appState.authMode === 'signup'
+          ? `Account created for ${appState.data.user.name} (${appState.data.user.plan}).`
+          : `Signed in as ${appState.data.user.name}.`,
         'success'
       );
     }
 
-    function logoutUser() {
-      state.user = null;
+    async function logoutUser() {
+      if (appState.sbClient) {
+        try {
+          await appState.sbClient.auth.signOut();
+        } catch (err) {}
+      }
+      appState.data.user = null;
+      saveLocalFallback();
       renderUserHeader();
-      showToast('Signed out of your account.', 'info');
+      showToast('Signed out.', 'info');
     }
 
     function renderUserHeader() {
       const loggedOut = document.getElementById('loggedOutActions');
       const loggedIn = document.getElementById('loggedInActions');
-      if (state.user) {
+      const u = appState.data.user;
+      if (u) {
         loggedOut.classList.add('hidden');
         loggedIn.classList.remove('hidden');
         loggedIn.classList.add('flex');
-        document.getElementById('userDisplayName').textContent = state.user.name;
-        document.getElementById('userPlanLabel').textContent = state.user.plan;
-        document.getElementById('userAvatarBadge').textContent = state.user.name.slice(0, 2).toUpperCase();
+        document.getElementById('userDisplayName').textContent = u.name;
+        document.getElementById('userPlanLabel').textContent = u.plan;
+        document.getElementById('userAvatarBadge').textContent = u.name.slice(0, 2).toUpperCase();
       } else {
         loggedIn.classList.add('hidden');
         loggedIn.classList.remove('flex');
@@ -1461,54 +2070,64 @@
       }
     }
 
-    function activatePlan(planLabel, type) {
-      if (!state.user) {
-        state.user = { name: 'MR MONEY Member', email: 'member@mrmoney.app', plan: planLabel };
+    async function activatePlan(planLabel, modeType) {
+      if (!appState.data.user) {
+        appState.data.user = {
+          id: null,
+          name: 'MR MONEY Member',
+          email: 'member@mrmoney.app',
+          plan: planLabel,
+        };
       } else {
-        state.user.plan = planLabel;
+        appState.data.user.plan = planLabel;
       }
+      await syncProfilePlanToSupabase(appState.data.user);
+      saveLocalFallback();
       renderUserHeader();
-      showToast(`${planLabel} activated for your account!`, type === 'host' ? 'info' : 'success');
+      showToast(`${planLabel} selected for your workspace.`, modeType === 'host' ? 'info' : 'success');
     }
 
-    // ==================== CLIPPING MARKETPLACE LOGIC ====================
+    // ==================== CLIPPING HUB & HOST LOGIC ====================
     function calculateClipPayout(payoutModel, rate, views, viewCap) {
-      const cappedViews = Math.min(Math.max(0, Number(views) || 0), Math.max(1000, Number(viewCap) || 100000));
+      const safeViews = Math.max(0, Number(views) || 0);
+      const safeCap = Math.max(1000, Number(viewCap) || 100000);
+      const safeRate = Math.max(0, Number(rate) || 0);
       if (payoutModel === 'flat') {
-        return Number((Number(rate) || 0).toFixed(2));
+        return Number(safeRate.toFixed(2));
       }
-      return Number(((cappedViews / 1000) * (Number(rate) || 0)).toFixed(2));
+      const cappedViews = Math.min(safeViews, safeCap);
+      return Number(((cappedViews / 1000) * safeRate).toFixed(2));
     }
 
-    function formatPayoutRateBadge(camp) {
+    function formatRateBadge(camp) {
       if (camp.payoutModel === 'flat') {
-        return `$${Number(camp.rate).toFixed(2)} Flat / Clip`;
+        return `$${Number(camp.rate).toFixed(2)} Flat Bounty`;
       }
       return `$${Number(camp.rate).toFixed(2)} CPM / 1K Views`;
     }
 
-    function formatPayoutFormula(item) {
-      const viewsNum = Number(item.views) || 0;
-      const capNum = Number(item.viewCap) || 100000;
-      const rateNum = Number(item.rate) || 0;
+    function formatCalculationFormula(item) {
+      const views = Number(item.views) || 0;
+      const cap = Number(item.viewCap) || 100000;
+      const rate = Number(item.rate) || 0;
       if (item.payoutModel === 'flat') {
-        return `Flat bounty: $${rateNum.toFixed(2)} per clip (${viewsNum.toLocaleString()} views)`;
+        return `Flat bounty = $${rate.toFixed(2)} per clip (Recorded views: ${views.toLocaleString()})`;
       }
-      const effectiveViews = Math.min(viewsNum, capNum);
-      return `(${effectiveViews.toLocaleString()} / 1,000) × $${rateNum.toFixed(2)} = $${Number(item.estimatedPayout).toFixed(2)} (Cap: ${capNum.toLocaleString()})`;
+      const billableViews = Math.min(views, cap);
+      return `(${billableViews.toLocaleString()} billable views / 1,000) × $${rate.toFixed(2)} = $${Number(item.estimatedPayout).toFixed(2)} (Cap: ${cap.toLocaleString()})`;
     }
 
-    function copySourceAssetLink(url) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+    function copySourceLink(url) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         navigator.clipboard.writeText(url).catch(() => {});
       }
-      showToast('Source footage link copied to clipboard!', 'success');
+      showToast('Source footage link copied.', 'success');
     }
 
-    function openSubmitClipModal(preselectedCampaignId = '') {
+    function openSubmitClipModal(campaignId = '') {
       const selectEl = document.getElementById('clipCampaignSelect');
-      if (preselectedCampaignId) {
-        selectEl.value = preselectedCampaignId;
+      if (campaignId) {
+        selectEl.value = campaignId;
       }
       const modal = document.getElementById('submitClipModal');
       modal.classList.remove('hidden');
@@ -1527,18 +2146,18 @@
       const input = document.getElementById('hostRateInput');
       if (model === 'flat') {
         label.textContent = 'Flat Bounty ($ / clip)';
-        input.placeholder = '10.00';
+        input.placeholder = '12.00';
       } else {
-        label.textContent = 'Rate ($ / 1K views)';
+        label.textContent = 'CPM Rate ($ / 1K views)';
         input.placeholder = '1.50';
       }
     }
 
     function getStatusBadgeStyle(status) {
       switch (status) {
-        case 'Paid':
+        case 'Paid Out':
           return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-        case 'Approved':
+        case 'Approved / Unpaid':
           return 'bg-amber-500/15 text-amber-200 border-amber-500/30';
         case 'Needs Revision':
           return 'bg-orange-500/15 text-orange-300 border-orange-500/30';
@@ -1550,38 +2169,37 @@
     }
 
     function updateTransparentEarningsBuckets() {
-      let pendingTotal = 0;
-      let approvedUnpaidTotal = 0;
-      let paidOutTotal = 0;
-      let excludedTotal = 0;
+      let pendingReview = 0;
+      let approvedUnpaid = 0;
+      let paidOut = 0;
+      let rejectedOrRevision = 0;
 
-      state.submissions.forEach((item) => {
-        const amt = Number(item.estimatedPayout || 0);
-        if (item.status === 'Paid') {
-          paidOutTotal += amt;
-        } else if (item.status === 'Approved') {
-          approvedUnpaidTotal += amt;
-        } else if (item.status === 'Rejected' || item.status === 'Needs Revision') {
-          excludedTotal += amt;
+      appState.data.submissions.forEach((sub) => {
+        const amount = Number(sub.estimatedPayout || 0);
+        if (sub.status === 'Paid Out') {
+          paidOut += amount;
+        } else if (sub.status === 'Approved / Unpaid' || sub.status === 'Approved') {
+          approvedUnpaid += amount;
+        } else if (sub.status === 'Needs Revision' || sub.status === 'Rejected') {
+          rejectedOrRevision += amount;
         } else {
-          pendingTotal += amt;
+          pendingReview += amount;
         }
       });
 
-      document.getElementById('clipperPendingAmount').textContent = `$${pendingTotal.toFixed(2)}`;
-      document.getElementById('clipperApprovedUnpaidAmount').textContent = `$${approvedUnpaidTotal.toFixed(2)}`;
-      document.getElementById('clipperPaidOutAmount').textContent = `$${paidOutTotal.toFixed(2)}`;
-      document.getElementById('clipperExcludedAmount').textContent = `$${excludedTotal.toFixed(2)}`;
+      document.getElementById('clipperPendingAmount').textContent = `$${pendingReview.toFixed(2)}`;
+      document.getElementById('clipperApprovedUnpaidAmount').textContent = `$${approvedUnpaid.toFixed(2)}`;
+      document.getElementById('clipperPaidOutAmount').textContent = `$${paidOut.toFixed(2)}`;
+      document.getElementById('clipperExcludedAmount').textContent = `$${rejectedOrRevision.toFixed(2)}`;
 
-      // Sync Clip Earnings card inside Creator ($10/mo) transparent breakdown
       const revClipsEl = document.getElementById('revClipsAmount');
       if (revClipsEl) {
-        revClipsEl.textContent = `$${(approvedUnpaidTotal + paidOutTotal).toFixed(2)}`;
+        revClipsEl.textContent = `$${(approvedUnpaid + paidOut).toFixed(2)}`;
       }
     }
 
     function updateCreatorRevenueBreakdown() {
-      const act = state.creatorActivity;
+      const act = appState.data.creatorActivity;
       document.getElementById('revProductsAmount').textContent = `$${Number(act.productRevenue).toFixed(2)}`;
       document.getElementById('revProductsCount').textContent = `${act.productOrdersCount} orders recorded`;
 
@@ -1605,19 +2223,18 @@
       selectEl.innerHTML = '';
       hostPreview.innerHTML = '';
 
-      state.campaigns.forEach((camp) => {
-        const pctRemaining = Math.max(
+      appState.data.campaigns.forEach((camp) => {
+        const pct = Math.max(
           0,
-          Math.min(100, Math.round((camp.remainingBudget / Math.max(1, camp.totalBudget)) * 100))
+          Math.min(100, Math.round((Number(camp.remainingBudget) / Math.max(1, Number(camp.totalBudget))) * 100))
         );
 
-        // Clipper Campaign Card
         const card = document.createElement('div');
         card.className = 'rounded-2xl glass-card p-5 space-y-3.5';
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-              ${formatPayoutRateBadge(camp)}
+              ${formatRateBadge(camp)}
             </span>
             <span class="text-xs text-slate-400">${camp.platforms} • ${camp.host}</span>
           </div>
@@ -1629,18 +2246,18 @@
 
           <div class="space-y-1.5 pt-1">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">Remaining Pool: <strong class="text-white">$${Number(camp.remainingBudget).toFixed(2)}</strong> / $${Number(camp.totalBudget).toFixed(2)}</span>
-              <span class="text-slate-400">Cap: <strong class="text-slate-200">${Number(camp.viewCap).toLocaleString()}</strong> views</span>
+              <span class="text-slate-400">Budget Remaining: <strong class="text-white">$${Number(camp.remainingBudget).toFixed(2)}</strong> / $${Number(camp.totalBudget).toFixed(2)}</span>
+              <span class="text-slate-400">View Cap: <strong class="text-slate-200">${Number(camp.viewCap).toLocaleString()}</strong></span>
             </div>
             <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: ${pctRemaining}%"></div>
+              <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-500" style="width: ${pct}%"></div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <button
               type="button"
-              onclick="copySourceAssetLink('${camp.sourceUrl.replace(/'/g, "\\'")}')"
+              onclick="copySourceLink('${camp.sourceUrl.replace(/'/g, "\\'")}')"
               class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.09] transition-colors"
             >
               Copy Source Link
@@ -1656,19 +2273,17 @@
         `;
         clipperList.appendChild(card);
 
-        // Select option for modal
         const opt = document.createElement('option');
         opt.value = camp.id;
-        opt.textContent = `${camp.title} (${formatPayoutRateBadge(camp)})`;
+        opt.textContent = `${camp.title} (${formatRateBadge(camp)})`;
         selectEl.appendChild(opt);
 
-        // Host card
         const hCard = document.createElement('div');
         hCard.className = 'rounded-2xl glass-card p-4 space-y-2';
         hCard.innerHTML = `
           <div class="flex items-center justify-between text-xs gap-2">
             <span class="font-semibold text-violet-300 truncate">${camp.platforms}</span>
-            <span class="text-emerald-300 font-bold shrink-0">${formatPayoutRateBadge(camp)}</span>
+            <span class="text-emerald-300 font-bold shrink-0">${formatRateBadge(camp)}</span>
           </div>
           <div class="font-display text-sm font-bold text-white">${camp.title}</div>
           <div class="text-xs text-slate-400">Pool left: <strong class="text-white">$${Number(camp.remainingBudget).toFixed(2)}</strong> / $${Number(camp.totalBudget).toFixed(2)}</div>
@@ -1684,16 +2299,16 @@
       const queueEl = document.getElementById('hostReviewQueue');
       const countEl = document.getElementById('submittedClipsCount');
 
-      countEl.textContent = String(state.submissions.length);
+      countEl.textContent = String(appState.data.submissions.length);
       updateTransparentEarningsBuckets();
 
-      if (state.submissions.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400">No clips submitted yet. Click "+ Submit Clip" to post your first clip link.</p>`;
+      if (appState.data.submissions.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">No clip submissions yet. Click "+ Submit Clip" to add your first clip.</p>`;
         queueEl.innerHTML = `<p class="text-xs text-slate-400">No clipper submissions waiting for review.</p>`;
         return;
       }
 
-      listEl.innerHTML = state.submissions
+      listEl.innerHTML = appState.data.submissions
         .map(
           (item) => `
           <div class="rounded-2xl bg-[#0b0f17] border border-white/[0.08] p-4 text-xs space-y-2">
@@ -1702,22 +2317,22 @@
               <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 ${getStatusBadgeStyle(item.status)}">${item.status}</span>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • Clipper: <strong class="text-slate-200">${item.handle}</strong></span>
+              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • <strong class="text-slate-200">${item.handle}</strong></span>
               <span class="font-bold text-emerald-300">$${Number(item.estimatedPayout).toFixed(2)}</span>
             </div>
             <div class="text-[11px] font-mono text-slate-300 bg-white/[0.03] rounded-lg px-2.5 py-1.5">
-              ${formatPayoutFormula(item)}
+              ${formatCalculationFormula(item)}
             </div>
             <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="text-emerald-300/90 hover:underline block truncate">${item.url}</a>
             <div class="text-[11px] text-slate-400 border-t border-white/[0.06] pt-1.5">
-              <strong class="text-slate-300">Host Note:</strong> ${item.reviewNote || 'No review note added.'}
+              <strong class="text-slate-300">Host Review Note:</strong> ${item.reviewNote || 'No review note provided.'}
             </div>
           </div>
         `
         )
         .join('');
 
-      queueEl.innerHTML = state.submissions
+      queueEl.innerHTML = appState.data.submissions
         .map(
           (item) => `
           <div class="rounded-2xl bg-[#0b0f17] border border-white/[0.08] p-4 text-xs space-y-2.5">
@@ -1729,22 +2344,22 @@
               <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-semibold ${getStatusBadgeStyle(item.status)}">${item.status}</span>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • Payout to: <strong class="text-slate-200">${item.payoutHandle}</strong></span>
+              <span>${item.platform} • ${Number(item.views).toLocaleString()} views • Payout: <strong class="text-slate-200">${item.payoutHandle}</strong></span>
               <span class="font-bold text-emerald-300">$${Number(item.estimatedPayout).toFixed(2)}</span>
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Review Reason / Note (visible in Clipper Ledger)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Host Review Note</label>
               <input
                 type="text"
                 value="${(item.reviewNote || '').replace(/"/g, '&quot;')}"
                 onchange="updateSubmissionNote('${item.id}', this.value)"
-                placeholder="Add approval, revision, or payout note..."
+                placeholder="Enter review note or revision feedback..."
                 class="w-full rounded-xl bg-[#111724] border border-white/[0.09] px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
               />
             </div>
             <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Approved')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/25">Approve (Unpaid)</button>
-              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Paid')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">Mark Paid Out</button>
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Approved / Unpaid')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/25">Approve / Unpaid</button>
+              <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Paid Out')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">Mark Paid Out</button>
               <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Needs Revision')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/25">Needs Revision</button>
               <button type="button" onclick="updateSubmissionStatus('${item.id}', 'Rejected')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/25">Reject</button>
             </div>
@@ -1754,18 +2369,10 @@
         .join('');
     }
 
-    function updateSubmissionNote(subId, noteText) {
-      const sub = state.submissions.find((s) => s.id === subId);
-      if (!sub) return;
-      sub.reviewNote = noteText.trim();
-      renderSubmissions();
-      showToast('Updated host review note on ledger.', 'info');
-    }
-
-    function handleClipSubmission(event) {
+    async function handleClipSubmission(event) {
       event.preventDefault();
       const campaignId = document.getElementById('clipCampaignSelect').value;
-      const camp = state.campaigns.find((c) => c.id === campaignId) || state.campaigns[0];
+      const camp = appState.data.campaigns.find((c) => c.id === campaignId) || appState.data.campaigns[0];
       const platform = document.getElementById('clipPlatformSelect').value;
       const views = Number(document.getElementById('clipViewsInput').value) || 0;
       const url = document.getElementById('clipUrlInput').value.trim();
@@ -1773,8 +2380,7 @@
       const payoutHandle = document.getElementById('clipPayoutHandleInput').value.trim();
 
       const estPayout = calculateClipPayout(camp.payoutModel, camp.rate, views, camp.viewCap);
-
-      state.submissions.unshift({
+      const newSub = {
         id: `sub-${Date.now()}`,
         campaignId: camp.id,
         campaignTitle: camp.title,
@@ -1788,49 +2394,66 @@
         viewCap: camp.viewCap,
         estimatedPayout: estPayout,
         status: 'Pending Review',
-        reviewNote: 'Submitted by clipper; awaiting host review.',
-      });
+        reviewNote: 'Submitted by clipper; awaiting campaign host review.',
+      };
 
+      appState.data.submissions.unshift(newSub);
       event.target.reset();
       closeSubmitClipModal();
       renderSubmissions();
-      showToast(`Clip submitted! Pending review calculation: $${estPayout.toFixed(2)}.`, 'success');
+      await upsertRecordToSupabase('clip_submissions', newSub.id, newSub);
+      showToast(`Clip submitted (${formatCurrency(estPayout)} in Pending Review).`, 'success');
     }
 
-    function updateSubmissionStatus(subId, newStatus) {
-      const sub = state.submissions.find((s) => s.id === subId);
+    function formatCurrency(num) {
+      return `$${Number(num || 0).toFixed(2)}`;
+    }
+
+    async function updateSubmissionNote(subId, noteText) {
+      const sub = appState.data.submissions.find((s) => s.id === subId);
+      if (!sub) return;
+      sub.reviewNote = noteText.trim();
+      renderSubmissions();
+      await upsertRecordToSupabase('clip_submissions', sub.id, sub);
+      showToast('Review note saved.', 'info');
+    }
+
+    async function updateSubmissionStatus(subId, newStatus) {
+      const sub = appState.data.submissions.find((s) => s.id === subId);
       if (!sub) return;
       const prevStatus = sub.status;
       sub.status = newStatus;
 
       if (!sub.reviewNote || sub.reviewNote.startsWith('Submitted by clipper')) {
-        const defaultNotes = {
-          Approved: 'Approved by host — awaiting direct payout settlement.',
-          Paid: 'Confirmed paid out by host.',
-          'Needs Revision': 'Revision requested by host before approval.',
-          Rejected: 'Rejected — did not meet campaign requirements.',
+        const notes = {
+          'Approved / Unpaid': 'Approved by host; queued for direct payout settlement.',
+          'Paid Out': 'Confirmed paid out by host.',
+          'Needs Revision': 'Host requested clip revisions before approval.',
+          'Rejected': 'Rejected by host; does not qualify under campaign rules.',
         };
-        if (defaultNotes[newStatus]) {
-          sub.reviewNote = defaultNotes[newStatus];
+        if (notes[newStatus]) {
+          sub.reviewNote = notes[newStatus];
         }
       }
 
-      const camp = state.campaigns.find((c) => c.id === sub.campaignId);
+      const camp = appState.data.campaigns.find((c) => c.id === sub.campaignId);
       if (camp) {
-        const wasCounted = prevStatus === 'Approved' || prevStatus === 'Paid';
-        const nowCounted = newStatus === 'Approved' || newStatus === 'Paid';
-        if (!wasCounted && nowCounted) {
+        const wasActivePayout = prevStatus === 'Approved / Unpaid' || prevStatus === 'Approved' || prevStatus === 'Paid Out';
+        const isActivePayout = newStatus === 'Approved / Unpaid' || newStatus === 'Approved' || newStatus === 'Paid Out';
+        if (!wasActivePayout && isActivePayout) {
           camp.remainingBudget = Math.max(0, Number((camp.remainingBudget - sub.estimatedPayout).toFixed(2)));
-        } else if (wasCounted && !nowCounted) {
+        } else if (wasActivePayout && !isActivePayout) {
           camp.remainingBudget = Math.min(camp.totalBudget, Number((camp.remainingBudget + sub.estimatedPayout).toFixed(2)));
         }
+        await upsertRecordToSupabase('clip_campaigns', camp.id, camp);
       }
 
       renderCampaigns();
-      showToast(`Submission status updated to "${newStatus}".`, 'info');
+      await upsertRecordToSupabase('clip_submissions', sub.id, sub);
+      showToast(`Updated status to "${newStatus}".`, 'info');
     }
 
-    function handleCreateHostCampaign(event) {
+    async function handleCreateHostCampaign(event) {
       event.preventDefault();
       const title = document.getElementById('hostCampaignTitle').value.trim();
       const sourceUrl = document.getElementById('hostSourceLink').value.trim();
@@ -1841,10 +2464,10 @@
       const platforms = document.getElementById('hostPlatformSelect').value;
       const rules = document.getElementById('hostRulesInput').value.trim();
 
-      state.campaigns.unshift({
+      const newCamp = {
         id: `camp-${Date.now()}`,
         title,
-        host: state.user ? `@${state.user.name.replace(/\s+/g, '_').toLowerCase()}` : '@clip_host_6',
+        host: appState.data.user ? `@${appState.data.user.name.replace(/\s+/g, '_').toLowerCase()}` : '@clip_host_6',
         payoutModel,
         rate,
         totalBudget,
@@ -1853,111 +2476,135 @@
         platforms,
         sourceUrl,
         rules,
-      });
+      };
 
+      appState.data.campaigns.unshift(newCamp);
       renderCampaigns();
       event.target.reset();
       updateHostRatePlaceholder();
-      showToast('Clipping campaign published to the marketplace!', 'info');
+      await upsertRecordToSupabase('clip_campaigns', newCamp.id, newCamp);
+      showToast('Published new clipping campaign.', 'info');
     }
 
-    // ==================== CREATOR MINI-WEB CUSTOMIZER ====================
-    function applyColorPreset(preset) {
+    // ==================== CREATOR MINI-WEB STUDIO ====================
+    function applyMiniWebStateToInputs() {
+      const mw = appState.data.miniWeb;
+      document.getElementById('miniTitleInput').value = mw.title || '';
+      document.getElementById('miniBioInput').value = mw.bio || '';
+      document.getElementById('colorPageBg').value = mw.colors.pageBg;
+      document.getElementById('colorCardBg').value = mw.colors.cardBg;
+      document.getElementById('colorText').value = mw.colors.text;
+      document.getElementById('colorBtnBg').value = mw.colors.btnBg;
+      document.getElementById('colorBtnText').value = mw.colors.btnText;
+      document.getElementById('colorAccent').value = mw.colors.accent;
+      document.getElementById('showcaseVideoTitle').value = mw.showcaseTitle || '';
+      document.getElementById('courseTitleInput').value = mw.courseTitle || '';
+      document.getElementById('coursePriceInput').value = mw.coursePrice || '$29';
+      document.getElementById('tipTitleInput').value = mw.tipHeading || 'Tip / Support Creator';
+      document.getElementById('bookingTitleInput').value = mw.bookingHeading || 'Book Call / Custom Request';
+      document.getElementById('enableTipToggle').checked = mw.tipEnabled !== false;
+      document.getElementById('enableBookingToggle').checked = mw.bookingEnabled !== false;
+    }
+
+    function applyColorPreset(presetKey) {
       const presets = {
         emerald: {
-          bg: '#0c1018',
-          card: '#151c29',
+          pageBg: '#0c1018',
+          cardBg: '#151c29',
           text: '#f8fafc',
-          btn: '#10b981',
+          btnBg: '#10b981',
           btnText: '#06281e',
           accent: '#34d399',
         },
         violet: {
-          bg: '#0e0b18',
-          card: '#19142b',
+          pageBg: '#0e0b18',
+          cardBg: '#19142b',
           text: '#f5f3ff',
-          btn: '#8b5cf6',
+          btnBg: '#8b5cf6',
           btnText: '#ffffff',
           accent: '#a78bfa',
         },
         amber: {
-          bg: '#120f0a',
-          card: '#1f1910',
+          pageBg: '#120f0a',
+          cardBg: '#1f1910',
           text: '#fffbeb',
-          btn: '#f59e0b',
+          btnBg: '#f59e0b',
           btnText: '#1f1300',
           accent: '#fbbf24',
         },
       };
-      const p = presets[preset];
-      if (!p) return;
-      document.getElementById('colorPageBg').value = p.bg;
-      document.getElementById('colorCardBg').value = p.card;
-      document.getElementById('colorText').value = p.text;
-      document.getElementById('colorBtnBg').value = p.btn;
-      document.getElementById('colorBtnText').value = p.btnText;
-      document.getElementById('colorAccent').value = p.accent;
+      const preset = presets[presetKey];
+      if (!preset) return;
+      appState.data.miniWeb.colors = { ...preset };
+      applyMiniWebStateToInputs();
       syncMiniWeb();
-      showToast(`Applied ${preset.toUpperCase()} color preset`, 'success');
+      saveLocalFallback();
+      showToast(`Applied ${presetKey.toUpperCase()} color preset.`, 'success');
     }
 
     function syncMiniWeb() {
-      const bg = document.getElementById('colorPageBg').value;
-      const cardBg = document.getElementById('colorCardBg').value;
-      const textCol = document.getElementById('colorText').value;
-      const btnBg = document.getElementById('colorBtnBg').value;
-      const btnText = document.getElementById('colorBtnText').value;
-      const accent = document.getElementById('colorAccent').value;
+      const mw = appState.data.miniWeb;
+      mw.title = document.getElementById('miniTitleInput').value.trim() || 'MR MONEY Creator Hub';
+      mw.bio = document.getElementById('miniBioInput').value.trim() || 'Video courses, digital playbooks, tips & bookings.';
+      mw.colors.pageBg = document.getElementById('colorPageBg').value;
+      mw.colors.cardBg = document.getElementById('colorCardBg').value;
+      mw.colors.text = document.getElementById('colorText').value;
+      mw.colors.btnBg = document.getElementById('colorBtnBg').value;
+      mw.colors.btnText = document.getElementById('colorBtnText').value;
+      mw.colors.accent = document.getElementById('colorAccent').value;
+      mw.showcaseTitle = document.getElementById('showcaseVideoTitle').value.trim() || 'Featured Showcase Video';
+      mw.courseTitle = document.getElementById('courseTitleInput').value.trim() || 'Creator Course';
+      mw.coursePrice = document.getElementById('coursePriceInput').value.trim() || '$29';
+      mw.tipHeading = document.getElementById('tipTitleInput').value.trim() || 'Tip / Support Creator';
+      mw.bookingHeading = document.getElementById('bookingTitleInput').value.trim() || 'Book Call / Custom Request';
+      mw.tipEnabled = document.getElementById('enableTipToggle').checked;
+      mw.bookingEnabled = document.getElementById('enableBookingToggle').checked;
 
-      document.getElementById('hex-bg').textContent = bg;
-      document.getElementById('hex-card').textContent = cardBg;
-      document.getElementById('hex-text').textContent = textCol;
-      document.getElementById('hex-btn').textContent = btnBg;
-      document.getElementById('hex-btntext').textContent = btnText;
-      document.getElementById('hex-accent').textContent = accent;
+      document.getElementById('hex-bg').textContent = mw.colors.pageBg;
+      document.getElementById('hex-card').textContent = mw.colors.cardBg;
+      document.getElementById('hex-text').textContent = mw.colors.text;
+      document.getElementById('hex-btn').textContent = mw.colors.btnBg;
+      document.getElementById('hex-btntext').textContent = mw.colors.btnText;
+      document.getElementById('hex-accent').textContent = mw.colors.accent;
 
       const canvas = document.getElementById('miniWebCanvas');
-      canvas.style.backgroundColor = bg;
-      canvas.style.color = textCol;
-      canvas.style.setProperty('--preview-accent', accent);
-
-      const title = document.getElementById('miniTitleInput').value.trim() || 'MR MONEY Creator Hub';
-      const bio = document.getElementById('miniBioInput').value.trim() || 'Creator page, courses & digital products.';
-      document.getElementById('previewTitle').textContent = title;
-      document.getElementById('previewBio').textContent = bio;
+      canvas.style.backgroundColor = mw.colors.pageBg;
+      canvas.style.color = mw.colors.text;
+      canvas.style.setProperty('--preview-accent', mw.colors.accent);
 
       const avatar = document.getElementById('previewAvatar');
-      avatar.style.backgroundColor = btnBg;
-      avatar.style.color = btnText;
-      avatar.textContent = title.slice(0, 2).toUpperCase();
+      avatar.style.backgroundColor = mw.colors.btnBg;
+      avatar.style.color = mw.colors.btnText;
+      avatar.textContent = mw.title.slice(0, 2).toUpperCase();
 
-      const cardContainers = [
+      document.getElementById('previewTitle').textContent = mw.title;
+      document.getElementById('previewBio').textContent = mw.bio;
+
+      const cards = [
         document.getElementById('previewVideoCard'),
+        document.getElementById('previewProductsCard'),
+        document.getElementById('previewCourseCard'),
         document.getElementById('previewTipBox'),
         document.getElementById('previewBookingBox'),
       ];
-      cardContainers.forEach((el) => {
+      cards.forEach((el) => {
         if (!el) return;
-        el.style.backgroundColor = cardBg;
-        el.style.borderColor = `${accent}44`;
+        el.style.backgroundColor = mw.colors.cardBg;
+        el.style.borderColor = `${mw.colors.accent}44`;
       });
 
       document.querySelectorAll('#miniWebCanvas button[type="button"], #miniWebCanvas button[type="submit"]').forEach((btn) => {
-        btn.style.backgroundColor = btnBg;
-        btn.style.color = btnText;
+        btn.style.backgroundColor = mw.colors.btnBg;
+        btn.style.color = mw.colors.btnText;
       });
 
-      const vTitle = document.getElementById('showcaseVideoTitle').value.trim();
-      document.getElementById('previewVideoLabel').textContent = vTitle || 'Featured Showcase Video';
+      document.getElementById('previewVideoLabel').textContent = mw.showcaseTitle;
       const vWrap = document.getElementById('previewVideoPlayerWrap');
-      if (state.showcaseVideoUrl) {
-        vWrap.innerHTML = `<video src="${state.showcaseVideoUrl}" controls class="w-full h-full object-cover rounded-xl"></video>`;
+      if (appState.showcaseVideoUrl) {
+        vWrap.innerHTML = `<video src="${appState.showcaseVideoUrl}" controls class="w-full h-full object-cover rounded-xl"></video>`;
       }
 
-      const prodContainer = document.getElementById('previewProductsList');
-      prodContainer.parentElement.style.backgroundColor = cardBg;
-      prodContainer.parentElement.style.borderColor = `${accent}44`;
-      prodContainer.innerHTML = state.products
+      document.getElementById('previewProductsList').innerHTML = mw.products
         .map(
           (p) => `
           <div class="flex items-center justify-between gap-2 rounded-xl p-2.5 bg-black/25">
@@ -1965,24 +2612,26 @@
               <div class="text-xs font-semibold truncate">${p.name}</div>
               <div class="text-[11px] opacity-75 truncate">${p.desc}</div>
             </div>
-            <button type="button" onclick="recordProductOrder('${p.name.replace(/'/g, "\\'")}', '${p.price.replace(/'/g, "\\'")}')" class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 transition-transform active:scale-95" style="background-color:${btnBg};color:${btnText};">${p.price}</button>
+            <button
+              type="button"
+              onclick="recordProductOrder('${p.name.replace(/'/g, "\\'")}', '${p.price.replace(/'/g, "\\'")}')"
+              class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 transition-transform active:scale-95"
+              style="background-color:${mw.colors.btnBg};color:${mw.colors.btnText};"
+            >
+              ${p.price}
+            </button>
           </div>
         `
         )
         .join('');
 
-      const courseTitle = document.getElementById('courseTitleInput').value.trim() || 'My Course';
-      const coursePrice = document.getElementById('coursePriceInput').value.trim() || '$29';
-      const courseBox = document.getElementById('previewLessonsList').parentElement;
-      courseBox.style.backgroundColor = cardBg;
-      courseBox.style.borderColor = `${accent}44`;
-      document.getElementById('previewCourseTitle').textContent = courseTitle;
-      const cPriceBadge = document.getElementById('previewCoursePrice');
-      cPriceBadge.textContent = `${coursePrice} • Enroll`;
-      cPriceBadge.style.backgroundColor = btnBg;
-      cPriceBadge.style.color = btnText;
+      document.getElementById('previewCourseTitle').textContent = mw.courseTitle;
+      const courseBtn = document.getElementById('previewCoursePrice');
+      courseBtn.textContent = `${mw.coursePrice} • Enroll`;
+      courseBtn.style.backgroundColor = mw.colors.btnBg;
+      courseBtn.style.color = mw.colors.btnText;
 
-      document.getElementById('previewLessonsList').innerHTML = state.lessons
+      document.getElementById('previewLessonsList').innerHTML = mw.lessons
         .map(
           (l, idx) => `
           <div class="rounded-xl bg-black/25 px-3 py-2 text-xs space-y-1.5">
@@ -1996,21 +2645,27 @@
         )
         .join('');
 
-      const tipEnabled = document.getElementById('enableTipToggle').checked;
-      const bookingEnabled = document.getElementById('enableBookingToggle').checked;
-      document.getElementById('previewTipBox').classList.toggle('hidden', !tipEnabled);
-      document.getElementById('previewBookingBox').classList.toggle('hidden', !bookingEnabled);
-      document.getElementById('previewTipHeading').textContent = document.getElementById('tipTitleInput').value.trim() || 'Tip / Support';
-      document.getElementById('previewBookingHeading').textContent = document.getElementById('bookingTitleInput').value.trim() || 'Book Call / Request';
+      document.getElementById('previewTipBox').classList.toggle('hidden', !mw.tipEnabled);
+      document.getElementById('previewBookingBox').classList.toggle('hidden', !mw.bookingEnabled);
+      document.getElementById('previewTipHeading').textContent = mw.tipHeading;
+      document.getElementById('previewBookingHeading').textContent = mw.bookingHeading;
+
+      saveLocalFallback();
+    }
+
+    async function saveMiniWebToStore() {
+      syncMiniWeb();
+      await upsertRecordToSupabase('mini_web_pages', 'default-miniweb', appState.data.miniWeb);
+      showToast('Mini-Web configuration saved.', 'success');
     }
 
     function handleShowcaseVideoUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      state.showcaseVideoUrl = URL.createObjectURL(file);
+      appState.showcaseVideoUrl = URL.createObjectURL(file);
       document.getElementById('showcaseFileName').textContent = file.name;
       syncMiniWeb();
-      showToast(`Uploaded "${file.name}" to your mini-web preview!`, 'success');
+      showToast(`Loaded "${file.name}" into showcase preview.`, 'success');
     }
 
     function handleAddDigitalProduct(event) {
@@ -2018,41 +2673,39 @@
       const name = document.getElementById('prodNameInput').value.trim();
       const price = document.getElementById('prodPriceInput').value.trim();
       const desc = document.getElementById('prodDescInput').value.trim();
-      state.products.unshift({ id: `p-${Date.now()}`, name, price, desc });
+      appState.data.miniWeb.products.unshift({ id: `p-${Date.now()}`, name, price, desc });
       event.target.reset();
       syncMiniWeb();
-      showToast(`Added digital product "${name}".`, 'success');
+      showToast(`Added "${name}" to Digital Products.`, 'success');
     }
 
     function parsePriceNumber(priceStr) {
-      const cleaned = String(priceStr || '').replace(/[^0-9.]/g, '');
-      const parsed = parseFloat(cleaned);
-      return Number.isFinite(parsed) ? parsed : 0;
+      const numeric = parseFloat(String(priceStr || '').replace(/[^0-9.]/g, ''));
+      return Number.isFinite(numeric) ? numeric : 0;
     }
 
     function recordProductOrder(name, priceStr) {
       const amount = parsePriceNumber(priceStr);
-      state.creatorActivity.productOrdersCount += 1;
-      state.creatorActivity.productRevenue = Number((state.creatorActivity.productRevenue + amount).toFixed(2));
+      appState.data.creatorActivity.productOrdersCount += 1;
+      appState.data.creatorActivity.productRevenue = Number((appState.data.creatorActivity.productRevenue + amount).toFixed(2));
       updateCreatorRevenueBreakdown();
-      showToast(`Recorded order for "${name}" ($${amount.toFixed(2)}).`, 'success');
+      saveLocalFallback();
+      showToast(`Recorded order for "${name}" (${formatCurrency(amount)}).`, 'success');
     }
 
     function recordCourseEnrollment() {
-      const courseTitle = document.getElementById('courseTitleInput').value.trim() || 'Course';
-      const priceStr = document.getElementById('coursePriceInput').value.trim() || '$29';
-      const amount = parsePriceNumber(priceStr);
-      state.creatorActivity.courseEnrollmentsCount += 1;
-      state.creatorActivity.courseRevenue = Number((state.creatorActivity.courseRevenue + amount).toFixed(2));
+      const amount = parsePriceNumber(appState.data.miniWeb.coursePrice);
+      appState.data.creatorActivity.courseEnrollmentsCount += 1;
+      appState.data.creatorActivity.courseRevenue = Number((appState.data.creatorActivity.courseRevenue + amount).toFixed(2));
       updateCreatorRevenueBreakdown();
-      showToast(`Recorded enrollment for "${courseTitle}" ($${amount.toFixed(2)}).`, 'success');
+      saveLocalFallback();
+      showToast(`Recorded enrollment for "${appState.data.miniWeb.courseTitle}" (${formatCurrency(amount)}).`, 'success');
     }
 
-    let pendingLessonVideoUrl = '';
     function handleLessonVideoSelect(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-      pendingLessonVideoUrl = URL.createObjectURL(file);
+      appState.pendingLessonVideoUrl = URL.createObjectURL(file);
       document.getElementById('lessonVideoLabel').textContent = file.name;
     }
 
@@ -2060,44 +2713,60 @@
       event.preventDefault();
       const title = document.getElementById('lessonTitleInput').value.trim();
       const duration = document.getElementById('lessonDurationInput').value.trim();
-      state.lessons.push({
+      appState.data.miniWeb.lessons.push({
         id: `l-${Date.now()}`,
         title,
         duration,
-        videoUrl: pendingLessonVideoUrl,
+        videoUrl: appState.pendingLessonVideoUrl,
       });
-      pendingLessonVideoUrl = '';
-      document.getElementById('lessonVideoLabel').textContent = 'Attach lesson video file (.mp4)...';
+      appState.pendingLessonVideoUrl = '';
+      document.getElementById('lessonVideoLabel').textContent = 'Attach lesson video (.mp4)...';
       event.target.reset();
       syncMiniWeb();
-      showToast(`Added lesson "${title}" to course.`, 'success');
+      showToast(`Added lesson "${title}".`, 'success');
     }
 
-    function sendMockTip(amount) {
-      const numericAmount = parsePriceNumber(amount);
-      state.creatorActivity.tipsCount += 1;
-      state.creatorActivity.tipsTotal = Number((state.creatorActivity.tipsTotal + numericAmount).toFixed(2));
+    function sendMockTip(amountStr) {
+      const amount = parsePriceNumber(amountStr);
+      appState.data.creatorActivity.tipsCount += 1;
+      appState.data.creatorActivity.tipsTotal = Number((appState.data.creatorActivity.tipsTotal + amount).toFixed(2));
       updateCreatorRevenueBreakdown();
-      showToast(`Logged ${amount} tip in creator activity breakdown!`, 'success');
+      saveLocalFallback();
+      showToast(`Logged ${formatCurrency(amount)} tip in creator activity.`, 'success');
     }
 
     function handleBookingLead(event) {
       event.preventDefault();
-      const val = document.getElementById('leadNameInput').value.trim();
+      const leadContact = document.getElementById('leadNameInput').value.trim();
       document.getElementById('leadNameInput').value = '';
-      state.creatorActivity.bookingsCount += 1;
+      appState.data.creatorActivity.bookingsCount += 1;
       updateCreatorRevenueBreakdown();
-      showToast(`Booking request logged from "${val}"!`, 'success');
+      saveLocalFallback();
+      showToast(`Logged booking request from ${leadContact}.`, 'success');
     }
 
-    // ==================== INITIALIZATION ====================
-    window.addEventListener('DOMContentLoaded', () => {
+    // ==================== BOOTSTRAP INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadLocalFallback();
+      applyMiniWebStateToInputs();
       switchWorkspace('overview');
       switchStudioTab('colors');
       updateHostRatePlaceholder();
+      renderUserHeader();
       renderCampaigns();
       updateCreatorRevenueBreakdown();
       syncMiniWeb();
+
+      try {
+        const savedSb = JSON.parse(localStorage.getItem(STORAGE_KEYS.sbConfig) || '{}');
+        if (savedSb.url && savedSb.anonKey) {
+          await initSupabaseClient(savedSb.url, savedSb.anonKey);
+        } else {
+          updateSupabaseBadge(false, 'Local Fallback');
+        }
+      } catch (err) {
+        updateSupabaseBadge(false, 'Local Fallback');
+      }
     });
   </script>
 </body>
