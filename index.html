@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MG — Schedule Designer, Marketplace Builder & Owner Vault</title>
+  <title>MG — Notion-Style Schedule Designer, File Marketplace & Owner Vault</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #070b14;
       --bg-elevated: #0e1525;
-      --card: rgba(15, 23, 42, 0.88);
+      --card: rgba(15, 23, 42, 0.9);
       --card-solid: #111a2e;
       --card-hover: #16223d;
       --border: rgba(148, 163, 184, 0.16);
@@ -20,6 +20,7 @@
       --emerald-bright: #34d399;
       --sky: #38bdf8;
       --amber: #f59e0b;
+      --rose: #f43f5e;
       --violet: #a78bfa;
       --radius-lg: 20px;
       --radius-md: 14px;
@@ -64,14 +65,8 @@
     }
 
     @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes pulseDot {
@@ -80,11 +75,11 @@
     }
 
     .anim-in {
-      animation: fadeUp 0.45s var(--ease) both;
+      animation: fadeUp 0.42s var(--ease) both;
     }
 
     .container {
-      width: min(1240px, 100% - 28px);
+      width: min(1260px, 100% - 28px);
       margin: 0 auto;
       position: relative;
       z-index: 1;
@@ -96,7 +91,7 @@
       top: 0;
       z-index: 40;
       backdrop-filter: blur(16px);
-      background: rgba(7, 11, 20, 0.78);
+      background: rgba(7, 11, 20, 0.8);
       border-bottom: 1px solid var(--border);
     }
 
@@ -136,7 +131,7 @@
     }
 
     .brand-title {
-      font-weight: 800;
+      font-weight: 850;
       letter-spacing: 0.05em;
       font-size: 1.05rem;
     }
@@ -247,6 +242,12 @@
       border-radius: 8px;
     }
 
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+    }
+
     /* Tabs */
     .workspace-bar {
       display: flex;
@@ -317,6 +318,7 @@
     .b-sky { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
     .b-violet { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
     .b-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .b-rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
 
     /* Hero */
     .hero {
@@ -463,7 +465,14 @@
     .two-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
+    }
+
+    .notion-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
     }
 
     .item-card {
@@ -532,6 +541,167 @@
     textarea {
       min-height: 74px;
       resize: vertical;
+    }
+
+    /* Notion-style Schedule Builder & Document Preview */
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day-pill {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.75);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+    }
+
+    .day-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--border-strong);
+      color: var(--emerald-bright);
+    }
+
+    .accent-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .accent-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease);
+    }
+
+    .accent-dot.active {
+      border-color: #fff;
+      transform: scale(1.12);
+    }
+
+    .block-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .notion-block-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 122px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(7, 11, 20, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .notion-block-row input,
+    .notion-block-row select {
+      padding: 7px 9px;
+      font-size: 0.82rem;
+    }
+
+    .notion-doc {
+      background: #0d1322;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+    }
+
+    .notion-cover {
+      height: 68px;
+      background: linear-gradient(120deg, #10b981, #38bdf8);
+      transition: background 0.25s var(--ease);
+    }
+
+    .notion-doc-body {
+      padding: 0 20px 22px;
+    }
+
+    .notion-icon-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: #131c31;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      margin-top: -25px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .notion-props {
+      display: grid;
+      gap: 6px;
+      padding: 10px 0;
+      margin: 10px 0 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.8rem;
+    }
+
+    .notion-prop-row {
+      display: grid;
+      grid-template-columns: 95px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .notion-preview-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      margin-bottom: 7px;
+      font-size: 0.83rem;
+    }
+
+    /* File Dropzone */
+    .file-dropzone {
+      border: 1.5px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(7, 11, 20, 0.65);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+    }
+
+    .file-dropzone:hover,
+    .file-dropzone.dragover {
+      border-color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .file-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      font-size: 0.82rem;
+      text-align: left;
     }
 
     /* Vault & Table */
@@ -687,7 +857,8 @@
     @media (max-width: 960px) {
       .hero-grid,
       .three-grid,
-      .two-grid {
+      .two-grid,
+      .notion-layout {
         grid-template-columns: 1fr;
       }
 
@@ -696,9 +867,10 @@
       }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .form-grid,
-      .vault-grid {
+      .vault-grid,
+      .notion-block-row {
         grid-template-columns: 1fr;
       }
 
@@ -718,7 +890,7 @@
         <div class="brand-mark">MG</div>
         <div>
           <div class="brand-title">MG</div>
-          <div class="brand-sub">Schedules • Marketplace • Owner Vault</div>
+          <div class="brand-sub">Notion Schedules • File Market • Owner Vault</div>
         </div>
       </div>
 
@@ -761,14 +933,14 @@
       <div class="hero">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">MG Platform • Connected to health-tracker</div>
-            <h1>Design daily schedules, build <span class="grad-text">sellable listings</span> &amp; manage your MG Vault.</h1>
+            <div class="eyebrow">MG Platform • Notion-Style Builder • File Uploads</div>
+            <h1>Build Notion-style schedules, <span class="grad-text">upload &amp; sell files</span> &amp; manage your MG Vault.</h1>
             <p class="hero-desc">
-              MG replaces clipping with a structured Schedule Designer, a Marketplace Listing Builder for selling routines, plans, and digital items, and an Owner Vault wired directly to MG and your health-tracker data.
+              Design clean block-based routines with live page previews, attach real files (PDFs, videos, ZIPs, templates) to marketplace listings, and sync MG directly with your health-tracker workspace.
             </p>
             <div class="hero-cta-row">
-              <button class="btn btn-sky" onclick="switchTab('schedules')">Design Schedule</button>
-              <button class="btn btn-primary" onclick="switchTab('marketplace')">Design Listing to Sell</button>
+              <button class="btn btn-sky" onclick="switchTab('schedules')">Open Schedule Designer</button>
+              <button class="btn btn-primary" onclick="switchTab('marketplace')">Upload &amp; Sell on Market</button>
               <button class="btn btn-violet" onclick="switchTab('vault')">Open Owner Vault</button>
             </div>
           </div>
@@ -797,133 +969,190 @@
         </div>
       </div>
 
-      <!-- How MG Works -->
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">How MG Works &amp; How to Use Each Section</div>
-            <div class="section-sub">Clear workflow from schedule design to marketplace sales and health-tracker sync.</div>
+            <div class="section-title">How MG Works</div>
+            <div class="section-sub">Three connected tools designed for speed, clean visuals, and real file delivery.</div>
           </div>
         </div>
 
         <div class="three-grid">
           <div class="item-card">
             <div>
-              <span class="badge b-sky">Schedule Designer</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Build &amp; Sync Schedules</h3>
+              <span class="badge b-sky">1. Notion Schedule Designer</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Block-Based Visual Planner</h3>
               <p class="small muted" style="margin-top:6px;">
-                Create time-blocked training, nutrition, or daily routines. You can push schedule blocks straight into <strong>health-tracker</strong> or turn a schedule into a sellable listing.
+                Pick a cover color, icon, active days, and add time blocks with tags. Preview the Notion-style page live, sync to <strong>health-tracker</strong>, or publish straight to the market.
               </p>
             </div>
-            <button class="btn btn-sm btn-sky" onclick="switchTab('schedules')">Go to Schedule Designer</button>
+            <button class="btn btn-sm btn-sky" onclick="switchTab('schedules')">Design Schedule</button>
           </div>
 
           <div class="item-card">
             <div>
-              <span class="badge b-emerald">Sell on Market</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Design Items for Sale</h3>
+              <span class="badge b-emerald">2. File Upload Marketplace</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Upload &amp; Sell Digital Files</h3>
               <p class="small muted" style="margin-top:6px;">
-                Design the product card you sell on the marketplace—set title, category (Schedule Plan, Digital Pack, Course), price, and delivery notes, then publish to your live catalog.
+                Drag and drop PDFs, videos, ZIP packs, or spreadsheets onto your listing card. Files upload to Supabase Storage (bucket <span class="mono">mg-assets</span>) or attach locally so buyers can open/download them.
               </p>
             </div>
-            <button class="btn btn-sm btn-primary" onclick="switchTab('marketplace')">Go to Sell on Market</button>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('marketplace')">Sell on Market</button>
           </div>
 
           <div class="item-card">
             <div>
-              <span class="badge b-violet">Owner Vault</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">MG + health-tracker Bridge</h3>
+              <span class="badge b-violet">3. MG Owner Vault</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">MG × health-tracker Bridge</h3>
               <p class="small muted" style="margin-top:6px;">
-                Tracks sales recorded in the MG Owner Vault, lets you log or settle payouts, and syncs directly with <strong>health-tracker</strong> storage keys and Supabase.
+                Tracks sales revenue, settlements, and syncs schedules and habit metrics between <strong>MG</strong> and <strong>health-tracker</strong>.
               </p>
             </div>
-            <button class="btn btn-sm btn-violet" onclick="switchTab('vault')">Go to Owner Vault</button>
+            <button class="btn btn-sm btn-violet" onclick="switchTab('vault')">Open Owner Vault</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: SCHEDULE DESIGNER -->
+    <!-- TAB 2: NOTION-STYLE SCHEDULE DESIGNER -->
     <section id="tab-schedules" class="tab-panel hidden anim-in">
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">Schedule Designer</div>
-            <div class="section-sub">Design structured schedules (time window, day/frequency, focus) and sync with health-tracker or list on the market.</div>
+            <div class="section-title">Notion-Style Schedule Designer</div>
+            <div class="section-sub">Build clean visual routines with time blocks, tags, and live page preview—then sync to health-tracker or sell on MG Market.</div>
           </div>
-          <button class="btn btn-sm btn-sky" onclick="syncSchedulesToHealthTracker()">Sync All to health-tracker</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="applyQuickTemplate('training')">+ Training Template</button>
+            <button class="btn btn-sm" onclick="applyQuickTemplate('daily')">+ Deep Work &amp; Habit Template</button>
+            <button class="btn btn-sm btn-sky" onclick="syncSchedulesToHealthTracker()">Sync to health-tracker</button>
+          </div>
         </div>
 
-        <form id="scheduleForm" class="form-grid" onsubmit="handleCreateSchedule(event)">
-          <div class="field">
-            <label for="schedTitle">Schedule Name</label>
-            <input id="schedTitle" type="text" placeholder="e.g., Morning Conditioning & Habit Block" required />
+        <div class="notion-layout">
+          <!-- Left: Block Editor -->
+          <form id="scheduleForm" class="form-grid" onsubmit="handleCreateSchedule(event)">
+            <div class="field" style="grid-column: span 1;">
+              <label for="schedIcon">Page Icon</label>
+              <select id="schedIcon" onchange="renderNotionPreview()">
+                <option value="🗓️">🗓️ Calendar</option>
+                <option value="⚡">⚡ High Energy</option>
+                <option value="🏋️">🏋️ Training</option>
+                <option value="🧠">🧠 Deep Focus</option>
+                <option value="🥗">🥗 Nutrition</option>
+                <option value="🌙">🌙 Recovery</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Cover Accent</label>
+              <div class="accent-dots" id="accentDots">
+                <button type="button" class="accent-dot active" data-grad="linear-gradient(120deg, #10b981, #38bdf8)" style="background:linear-gradient(120deg, #10b981, #38bdf8);" onclick="selectCoverAccent(this)"></button>
+                <button type="button" class="accent-dot" data-grad="linear-gradient(120deg, #6366f1, #ec4899)" style="background:linear-gradient(120deg, #6366f1, #ec4899);" onclick="selectCoverAccent(this)"></button>
+                <button type="button" class="accent-dot" data-grad="linear-gradient(120deg, #f59e0b, #ef4444)" style="background:linear-gradient(120deg, #f59e0b, #ef4444);" onclick="selectCoverAccent(this)"></button>
+                <button type="button" class="accent-dot" data-grad="linear-gradient(120deg, #14b8a6, #a78bfa)" style="background:linear-gradient(120deg, #14b8a6, #a78bfa);" onclick="selectCoverAccent(this)"></button>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="schedTitle">Page Title</label>
+              <input id="schedTitle" type="text" placeholder="Untitled Schedule (e.g., 6AM Athlete & Focus Routine)" oninput="renderNotionPreview()" required />
+            </div>
+
+            <div class="field full">
+              <label for="schedSubtitle">Subtitle / Goal Note</label>
+              <input id="schedSubtitle" type="text" placeholder="Short description shown under the Notion page title..." oninput="renderNotionPreview()" />
+            </div>
+
+            <div class="field full">
+              <label>Active Days</label>
+              <div class="day-pills" id="dayPills">
+                <button type="button" class="day-pill active" data-day="Mon" onclick="toggleDayPill(this)">Mon</button>
+                <button type="button" class="day-pill active" data-day="Tue" onclick="toggleDayPill(this)">Tue</button>
+                <button type="button" class="day-pill active" data-day="Wed" onclick="toggleDayPill(this)">Wed</button>
+                <button type="button" class="day-pill active" data-day="Thu" onclick="toggleDayPill(this)">Thu</button>
+                <button type="button" class="day-pill active" data-day="Fri" onclick="toggleDayPill(this)">Fri</button>
+                <button type="button" class="day-pill" data-day="Sat" onclick="toggleDayPill(this)">Sat</button>
+                <button type="button" class="day-pill" data-day="Sun" onclick="toggleDayPill(this)">Sun</button>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>Schedule Time Blocks</label>
+                <button type="button" class="btn btn-xs btn-sky" onclick="addScheduleBlock()">+ Add Block</button>
+              </div>
+              <div id="builderBlocksList" class="block-list"></div>
+            </div>
+
+            <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:4px;">
+              <button type="submit" class="btn btn-primary">Save Notion Schedule</button>
+            </div>
+          </form>
+
+          <!-- Right: Live Notion Page Preview -->
+          <div class="notion-doc">
+            <div id="previewNotionCover" class="notion-cover"></div>
+            <div class="notion-doc-body">
+              <div id="previewNotionIcon" class="notion-icon-badge">🗓️</div>
+              <h3 id="previewNotionTitle" style="font-size:1.3rem; font-weight:850;">Untitled Schedule</h3>
+              <p id="previewNotionSubtitle" class="small muted" style="margin-top:3px;">Add a short subtitle or goal note...</p>
+
+              <div class="notion-props">
+                <div class="notion-prop-row">
+                  <span class="muted">Days</span>
+                  <span id="previewNotionDays" style="font-weight:600;">Mon, Tue, Wed, Thu, Fri</span>
+                </div>
+                <div class="notion-prop-row">
+                  <span class="muted">Blocks</span>
+                  <span id="previewNotionCount">0 time blocks</span>
+                </div>
+                <div class="notion-prop-row">
+                  <span class="muted">Sync Target</span>
+                  <span style="color:var(--emerald-bright); font-weight:600;">MG + health-tracker</span>
+                </div>
+              </div>
+
+              <div id="previewNotionBlocks"></div>
+            </div>
           </div>
-          <div class="field">
-            <label for="schedCategory">Schedule Type</label>
-            <select id="schedCategory">
-              <option value="Workout Routine">Workout Routine</option>
-              <option value="Daily Habit Plan">Daily Habit Plan</option>
-              <option value="Study / Work Sprint">Study / Work Sprint</option>
-              <option value="Recovery & Sleep">Recovery &amp; Sleep</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="schedTimeSlot">Time Slot</label>
-            <input id="schedTimeSlot" type="text" placeholder="e.g., 06:00 - 07:30" required />
-          </div>
-          <div class="field">
-            <label for="schedFrequency">Frequency</label>
-            <select id="schedFrequency">
-              <option value="Daily">Daily</option>
-              <option value="Mon / Wed / Fri">Mon / Wed / Fri</option>
-              <option value="Tue / Thu / Sat">Tue / Thu / Sat</option>
-              <option value="Weekly">Weekly</option>
-            </select>
-          </div>
-          <div class="field full">
-            <label for="schedSteps">Schedule Steps / Checklist</label>
-            <textarea id="schedSteps" placeholder="List step-by-step blocks or habits to include..."></textarea>
-          </div>
-          <div class="field full" style="align-items:flex-end;">
-            <button type="submit" class="btn btn-primary">Save Schedule</button>
-          </div>
-        </form>
+        </div>
       </div>
 
+      <!-- Saved Schedules -->
       <div class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">Saved Schedules</div>
-            <div class="section-sub">Push any schedule into health-tracker or send it straight into the Marketplace Designer.</div>
+            <div class="section-sub">Load back into the editor, sync with health-tracker, or sell as a Schedule Pack on MG Market.</div>
           </div>
         </div>
         <div id="scheduleListGrid" class="two-grid"></div>
       </div>
     </section>
 
-    <!-- TAB 3: MARKETPLACE DESIGNER (SELL ON MARKET) -->
+    <!-- TAB 3: SELL ON MARKET (WITH REAL FILE UPLOAD) -->
     <section id="tab-marketplace" class="tab-panel hidden anim-in">
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">Marketplace Listing Designer</div>
-            <div class="section-sub">Design the exact item card you sell on the marketplace—price, format, summary, and delivery link/note.</div>
+            <div class="section-title">Design Listing &amp; Upload File to Sell</div>
+            <div class="section-sub">Upload a real file (PDF, video, ZIP, image, spreadsheet) or attach a link, set your price, and publish to the MG Marketplace.</div>
           </div>
         </div>
 
         <form id="listingForm" class="form-grid" onsubmit="handleCreateListing(event)">
           <div class="field">
-            <label for="listTitle">Listing Title</label>
-            <input id="listTitle" type="text" placeholder="e.g., 30-Day Habit & Training Schedule" required />
+            <label for="listTitle">Product / Listing Title</label>
+            <input id="listTitle" type="text" placeholder="e.g., Notion 30-Day Habit & Workout System" required />
           </div>
           <div class="field">
-            <label for="listFormat">Item Format</label>
+            <label for="listFormat">Category / Format</label>
             <select id="listFormat">
               <option value="Schedule Pack">Schedule Pack</option>
-              <option value="Digital Guide">Digital Guide</option>
-              <option value="Mini Course">Mini Course</option>
-              <option value="Template / Sheet">Template / Sheet</option>
+              <option value="PDF Guide">PDF Guide</option>
+              <option value="Video Course">Video Course</option>
+              <option value="Template / ZIP">Template / ZIP</option>
             </select>
           </div>
           <div class="field">
@@ -931,15 +1160,33 @@
             <input id="listPrice" type="number" min="0" step="0.5" value="10" required />
           </div>
           <div class="field">
-            <label for="listDelivery">Delivery Link / Access Note</label>
-            <input id="listDelivery" type="text" placeholder="Drive link, Notion URL, or instant unlock note" required />
+            <label for="listExternalUrl">Optional External Link (Drive / Notion / Video)</label>
+            <input id="listExternalUrl" type="url" placeholder="https://... (optional if uploading a file)" />
           </div>
+
+          <!-- File Upload Dropzone -->
           <div class="field full">
-            <label for="listDesc">Listing Description (What buyers get)</label>
-            <textarea id="listDesc" placeholder="Describe deliverables, who it is for, and how it connects to health-tracker..."></textarea>
+            <label>Upload Product File (PDF, MP4, MOV, ZIP, PNG, JPG, XLSX, DOCX)</label>
+            <div id="fileDropzone" class="file-dropzone" onclick="document.getElementById('listFileInput').click()" ondragover="handleFileDragOver(event)" ondragleave="handleFileDragLeave(event)" ondrop="handleFileDrop(event)">
+              <div style="font-weight:700; font-size:0.9rem;">Click to upload file or drag &amp; drop here</div>
+              <div class="small muted" style="margin-top:3px;">Uploads to Supabase Storage (<span class="mono">mg-assets</span>) when connected, or attaches locally for instant download</div>
+              <input id="listFileInput" type="file" class="hidden" onchange="handleFilePicked(this.files[0])" />
+              <div id="selectedFileChip" class="file-chip hidden" onclick="event.stopPropagation()">
+                <div>
+                  <strong id="selectedFileName">file.pdf</strong>
+                  <span class="small muted" id="selectedFileSize"> (0 KB)</span>
+                </div>
+                <button type="button" class="btn btn-xs" onclick="clearSelectedFile()">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="listDesc">Description (What the buyer receives)</label>
+            <textarea id="listDesc" placeholder="Explain what is inside your uploaded file or schedule pack..."></textarea>
           </div>
           <div class="field full" style="align-items:flex-end;">
-            <button type="submit" class="btn btn-primary">Publish to Marketplace</button>
+            <button type="submit" class="btn btn-primary" id="publishListingBtn">Upload &amp; Publish to Market</button>
           </div>
         </form>
       </div>
@@ -947,8 +1194,8 @@
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">Marketplace Storefront Items</div>
-            <div class="section-sub">Each sale logged here credits directly into the MG Owner Vault.</div>
+            <div class="section-title">Marketplace Storefront Listings</div>
+            <div class="section-sub">Buyers can preview/download attached files, and every recorded sale goes straight to your MG Owner Vault.</div>
           </div>
         </div>
         <div id="marketplaceGrid" class="two-grid"></div>
@@ -998,7 +1245,7 @@
               <div class="small muted">Connected Ecosystem</div>
               <h4 style="margin-top:4px; font-weight:800;">MG × health-tracker Bridge</h4>
               <p class="small muted" style="margin-top:4px;">
-                Reads and shares schedule blocks and progress state with <span class="mono">health-tracker</span> in browser storage and syncs records when Supabase is connected.
+                Shares your Notion-style schedules with <span class="mono">health-tracker</span> in browser storage and syncs records when Supabase is connected.
               </p>
               <div class="small mono" style="margin-top:8px; color:var(--emerald-bright);" id="bridgeLogText">
                 Bridge ready: MG ↔ health-tracker
@@ -1014,7 +1261,7 @@
               <div class="small muted">Payout Destination</div>
               <h4 style="margin-top:4px; font-weight:800;" id="vaultOwnerDisplay">MG Owner Account</h4>
               <p class="small muted" style="margin-top:4px;" id="vaultDestinationDetail">
-                Configure your payout handle, PayPal, or parent-assisted payment details in Payout &amp; Bridge Settings.
+                Set your payout handle, PayPal, or bank QR details in Payout &amp; Bridge Settings.
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1131,16 +1378,17 @@
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
-    const MG_STORAGE_KEY = "MG_PLATFORM_STATE_V1";
+    const MG_STORAGE_KEY = "MG_PLATFORM_STATE_V2";
     const SB_CONFIG_KEY = "MG_SB_CONFIG_V1";
 
     const SCHEMA_SQL = `create table if not exists public.mg_schedules (
   id uuid primary key default gen_random_uuid(),
   title text not null,
-  category text not null default 'Daily Habit Plan',
-  time_slot text not null,
-  frequency text not null default 'Daily',
-  steps text,
+  subtitle text,
+  icon text default '🗓️',
+  cover_gradient text,
+  days jsonb not null default '[]'::jsonb,
+  blocks jsonb not null default '[]'::jsonb,
   synced_health_tracker boolean not null default false,
   created_at timestamptz not null default now()
 );
@@ -1150,7 +1398,10 @@ create table if not exists public.mg_listings (
   title text not null,
   format text not null default 'Schedule Pack',
   price numeric(10,2) not null default 0,
-  delivery_info text,
+  file_name text,
+  file_size text,
+  file_url text,
+  external_url text,
   description text,
   sales_count integer not null default 0,
   created_at timestamptz not null default now()
@@ -1159,12 +1410,17 @@ create table if not exists public.mg_listings (
 create table if not exists public.mg_vault_entries (
   id uuid primary key default gen_random_uuid(),
   label text not null,
-  entry_type text not null default 'sale',
+  entry_type text not null default 'Sale',
   source text not null default 'MG Market',
   amount numeric(10,2) not null default 0,
-  status text not null default 'Settled',
+  status text not null default 'In Vault',
   created_at timestamptz not null default now()
-);`;
+);
+
+-- Optional Storage bucket for uploaded files:
+insert into storage.buckets (id, name, public)
+values ('mg-assets', 'mg-assets', true)
+on conflict (id) do nothing;`;
 
     const EMPTY_MG_STATE = {
       owner: {
@@ -1187,6 +1443,13 @@ create table if not exists public.mg_vault_entries (
 
     let state = loadState();
     let sbClient = null;
+    let draftBlocks = [
+      { time: "06:30", task: "Morning Hydration & Mobility", tag: "Habit" },
+      { time: "07:30", task: "Strength / Conditioning Session", tag: "Workout" },
+      { time: "09:30", task: "Deep Focus Work Block", tag: "Focus" }
+    ];
+    let selectedCoverGradient = "linear-gradient(120deg, #10b981, #38bdf8)";
+    let pendingUploadFile = null;
 
     function loadState() {
       try {
@@ -1208,7 +1471,11 @@ create table if not exists public.mg_vault_entries (
     }
 
     function saveState() {
-      localStorage.setItem(MG_STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(MG_STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast("Browser storage limit reached—connect Supabase for larger files.");
+      }
     }
 
     function showToast(msg) {
@@ -1227,6 +1494,372 @@ create table if not exists public.mg_vault_entries (
       });
     }
 
+    function fmtBytes(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    /* Notion-style Schedule Builder */
+    function renderBuilderBlocks() {
+      const container = document.getElementById("builderBlocksList");
+      if (!draftBlocks.length) {
+        container.innerHTML = `<div class="small muted">No time blocks yet. Click <strong>+ Add Block</strong> above.</div>`;
+        renderNotionPreview();
+        return;
+      }
+
+      container.innerHTML = draftBlocks.map((b, idx) => `
+        <div class="notion-block-row">
+          <input type="text" value="${escapeAttr(b.time)}" placeholder="07:00" oninput="updateDraftBlock(${idx}, 'time', this.value)" />
+          <input type="text" value="${escapeAttr(b.task)}" placeholder="Activity or routine step..." oninput="updateDraftBlock(${idx}, 'task', this.value)" />
+          <select onchange="updateDraftBlock(${idx}, 'tag', this.value)">
+            <option value="Habit" ${b.tag === "Habit" ? "selected" : ""}>Habit</option>
+            <option value="Workout" ${b.tag === "Workout" ? "selected" : ""}>Workout</option>
+            <option value="Focus" ${b.tag === "Focus" ? "selected" : ""}>Focus</option>
+            <option value="Meal" ${b.tag === "Meal" ? "selected" : ""}>Meal</option>
+            <option value="Rest" ${b.tag === "Rest" ? "selected" : ""}>Rest</option>
+          </select>
+          <div style="display:flex; gap:4px; justify-content:flex-end;">
+            <button type="button" class="btn btn-xs" onclick="moveDraftBlock(${idx}, -1)" title="Move up">↑</button>
+            <button type="button" class="btn btn-xs" onclick="moveDraftBlock(${idx}, 1)" title="Move down">↓</button>
+            <button type="button" class="btn btn-xs" onclick="removeDraftBlock(${idx})" title="Remove">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      renderNotionPreview();
+    }
+
+    function addScheduleBlock() {
+      draftBlocks.push({ time: "12:00", task: "New Schedule Block", tag: "Focus" });
+      renderBuilderBlocks();
+    }
+
+    function updateDraftBlock(idx, key, val) {
+      if (!draftBlocks[idx]) return;
+      draftBlocks[idx][key] = val;
+      renderNotionPreview();
+    }
+
+    function moveDraftBlock(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= draftBlocks.length) return;
+      const tmp = draftBlocks[idx];
+      draftBlocks[idx] = draftBlocks[target];
+      draftBlocks[target] = tmp;
+      renderBuilderBlocks();
+    }
+
+    function removeDraftBlock(idx) {
+      draftBlocks.splice(idx, 1);
+      renderBuilderBlocks();
+    }
+
+    function toggleDayPill(btn) {
+      btn.classList.toggle("active");
+      renderNotionPreview();
+    }
+
+    function getSelectedDays() {
+      return Array.from(document.querySelectorAll("#dayPills .day-pill.active")).map((b) => b.dataset.day);
+    }
+
+    function selectCoverAccent(btn) {
+      document.querySelectorAll("#accentDots .accent-dot").forEach((d) => d.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCoverGradient = btn.dataset.grad;
+      renderNotionPreview();
+    }
+
+    function applyQuickTemplate(kind) {
+      if (kind === "training") {
+        document.getElementById("schedIcon").value = "🏋️";
+        document.getElementById("schedTitle").value = "Athletic Conditioning & Recovery Split";
+        document.getElementById("schedSubtitle").value = "Structured daily routine synced with health-tracker XP.";
+        draftBlocks = [
+          { time: "06:30", task: "500ml Water + 10m Mobility", tag: "Habit" },
+          { time: "07:00", task: "Compound Strength & Core (45m)", tag: "Workout" },
+          { time: "08:15", task: "High-Protein Post-Workout Meal", tag: "Meal" },
+          { time: "21:30", task: "Screen Off & Sleep Prep", tag: "Rest" }
+        ];
+      } else {
+        document.getElementById("schedIcon").value = "⚡";
+        document.getElementById("schedTitle").value = "Creator Deep Work & Habit System";
+        document.getElementById("schedSubtitle").value = "High-output daily schedule for building and execution.";
+        draftBlocks = [
+          { time: "07:00", task: "Morning Routine & Daily Plan", tag: "Habit" },
+          { time: "08:00", task: "Deep Work Sprint #1 (90m)", tag: "Focus" },
+          { time: "12:30", task: "Lunch & Walk Reset", tag: "Meal" },
+          { time: "17:00", task: "Training / Cardio Session", tag: "Workout" }
+        ];
+      }
+      renderBuilderBlocks();
+      showToast("Loaded Notion schedule template.");
+    }
+
+    function tagBadgeClass(tag) {
+      const map = {
+        Habit: "b-emerald",
+        Workout: "b-sky",
+        Focus: "b-violet",
+        Meal: "b-amber",
+        Rest: "b-rose"
+      };
+      return map[tag] || "b-sky";
+    }
+
+    function renderNotionPreview() {
+      const icon = document.getElementById("schedIcon").value;
+      const title = document.getElementById("schedTitle").value.trim() || "Untitled Schedule";
+      const subtitle = document.getElementById("schedSubtitle").value.trim() || "Add a short subtitle or goal note...";
+      const days = getSelectedDays();
+
+      document.getElementById("previewNotionCover").style.background = selectedCoverGradient;
+      document.getElementById("previewNotionIcon").textContent = icon;
+      document.getElementById("previewNotionTitle").textContent = title;
+      document.getElementById("previewNotionSubtitle").textContent = subtitle;
+      document.getElementById("previewNotionDays").textContent = days.length ? days.join(", ") : "Flexible";
+      document.getElementById("previewNotionCount").textContent = `${draftBlocks.length} time block(s)`;
+
+      const list = document.getElementById("previewNotionBlocks");
+      if (!draftBlocks.length) {
+        list.innerHTML = `<div class="small muted">No blocks added yet.</div>`;
+        return;
+      }
+      list.innerHTML = draftBlocks.map((b) => `
+        <div class="notion-preview-item">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="mono" style="color:var(--emerald-bright); font-weight:700;">${escapeHtml(b.time || "—")}</span>
+            <span>${escapeHtml(b.task || "Untitled block")}</span>
+          </div>
+          <span class="badge ${tagBadgeClass(b.tag)}">${escapeHtml(b.tag)}</span>
+        </div>
+      `).join("");
+    }
+
+    async function handleCreateSchedule(e) {
+      e.preventDefault();
+      const item = {
+        id: "sched-" + Date.now(),
+        title: document.getElementById("schedTitle").value.trim(),
+        subtitle: document.getElementById("schedSubtitle").value.trim(),
+        icon: document.getElementById("schedIcon").value,
+        cover_gradient: selectedCoverGradient,
+        days: getSelectedDays(),
+        blocks: structuredClone(draftBlocks),
+        synced_health_tracker: false
+      };
+
+      state.schedules.unshift(item);
+      saveState();
+
+      if (sbClient) {
+        try { await sbClient.from("mg_schedules").insert([item]); } catch {}
+      }
+
+      renderAll();
+      showToast("Saved Notion-style schedule.");
+    }
+
+    function loadScheduleIntoBuilder(schedId) {
+      const s = state.schedules.find((x) => x.id === schedId);
+      if (!s) return;
+      document.getElementById("schedIcon").value = s.icon || "🗓️";
+      document.getElementById("schedTitle").value = s.title || "";
+      document.getElementById("schedSubtitle").value = s.subtitle || "";
+      selectedCoverGradient = s.cover_gradient || selectedCoverGradient;
+      const activeDays = new Set(s.days || []);
+      document.querySelectorAll("#dayPills .day-pill").forEach((pill) => {
+        pill.classList.toggle("active", activeDays.has(pill.dataset.day));
+      });
+      draftBlocks = structuredClone(s.blocks || []);
+      renderBuilderBlocks();
+      document.getElementById("scheduleForm").scrollIntoView({ behavior: "smooth" });
+      showToast("Loaded schedule into editor.");
+    }
+
+    function turnScheduleIntoListing(schedId) {
+      const s = state.schedules.find((x) => x.id === schedId);
+      if (!s) return;
+      switchTab("marketplace");
+      document.getElementById("listTitle").value = `${s.icon || "🗓️"} ${s.title}`;
+      document.getElementById("listFormat").value = "Schedule Pack";
+      const summary = (s.blocks || []).map((b) => `${b.time} ${b.task} [${b.tag}]`).join(" | ");
+      document.getElementById("listDesc").value = `${s.subtitle ? s.subtitle + " — " : ""}Days: ${(s.days || []).join(", ")}. Blocks: ${summary}`;
+      showToast("Loaded Notion schedule into Sell on Market.");
+    }
+
+    function deleteSchedule(schedId) {
+      state.schedules = state.schedules.filter((x) => x.id !== schedId);
+      saveState();
+      renderAll();
+      showToast("Removed schedule.");
+    }
+
+    /* File Upload & Marketplace Actions */
+    function handleFileDragOver(e) {
+      e.preventDefault();
+      document.getElementById("fileDropzone").classList.add("dragover");
+    }
+
+    function handleFileDragLeave(e) {
+      e.preventDefault();
+      document.getElementById("fileDropzone").classList.remove("dragover");
+    }
+
+    function handleFileDrop(e) {
+      e.preventDefault();
+      document.getElementById("fileDropzone").classList.remove("dragover");
+      if (e.dataTransfer?.files?.length) {
+        handleFilePicked(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleFilePicked(file) {
+      if (!file) return;
+      pendingUploadFile = file;
+      document.getElementById("selectedFileName").textContent = file.name;
+      document.getElementById("selectedFileSize").textContent = ` (${fmtBytes(file.size)})`;
+      document.getElementById("selectedFileChip").classList.remove("hidden");
+      showToast(`Attached file: ${file.name}`);
+    }
+
+    function clearSelectedFile() {
+      pendingUploadFile = null;
+      document.getElementById("listFileInput").value = "";
+      document.getElementById("selectedFileChip").classList.add("hidden");
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCreateListing(e) {
+      e.preventDefault();
+      const btn = document.getElementById("publishListingBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading & Publishing...";
+
+      let fileName = "";
+      let fileSize = "";
+      let fileUrl = "";
+      const externalUrl = document.getElementById("listExternalUrl").value.trim();
+
+      if (pendingUploadFile) {
+        fileName = pendingUploadFile.name;
+        fileSize = fmtBytes(pendingUploadFile.size);
+
+        if (sbClient) {
+          try {
+            const path = `uploads/${Date.now()}-${pendingUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const { error: upErr } = await sbClient.storage.from("mg-assets").upload(path, pendingUploadFile, { upsert: true });
+            if (!upErr) {
+              const { data: pub } = sbClient.storage.from("mg-assets").getPublicUrl(path);
+              if (pub?.publicUrl) fileUrl = pub.publicUrl;
+            }
+          } catch {}
+        }
+
+        if (!fileUrl && pendingUploadFile.size <= 1.8 * 1024 * 1024) {
+          fileUrl = await readFileAsDataUrl(pendingUploadFile);
+        } else if (!fileUrl) {
+          fileUrl = URL.createObjectURL(pendingUploadFile);
+        }
+      }
+
+      const listing = {
+        id: "list-" + Date.now(),
+        title: document.getElementById("listTitle").value.trim(),
+        format: document.getElementById("listFormat").value,
+        price: Number(document.getElementById("listPrice").value || 0),
+        file_name: fileName,
+        file_size: fileSize,
+        file_url: fileUrl,
+        external_url: externalUrl,
+        description: document.getElementById("listDesc").value.trim(),
+        sales_count: 0
+      };
+
+      state.listings.unshift(listing);
+      saveState();
+
+      if (sbClient) {
+        try {
+          await sbClient.from("mg_listings").insert([{
+            title: listing.title,
+            format: listing.format,
+            price: listing.price,
+            file_name: listing.file_name,
+            file_size: listing.file_size,
+            file_url: listing.file_url.startsWith("data:") ? "" : listing.file_url,
+            external_url: listing.external_url,
+            description: listing.description,
+            sales_count: 0
+          }]);
+        } catch {}
+      }
+
+      document.getElementById("listingForm").reset();
+      clearSelectedFile();
+      btn.disabled = false;
+      btn.textContent = "Upload & Publish to Market";
+      renderAll();
+      showToast("Published listing with file to MG Market.");
+    }
+
+    async function sellListingToVault(listingId) {
+      const item = state.listings.find((x) => x.id === listingId);
+      if (!item) return;
+      const amt = Number(item.price || 0);
+      item.sales_count = Number(item.sales_count || 0) + 1;
+      state.vault.grossSales = Number((Number(state.vault.grossSales || 0) + amt).toFixed(2));
+
+      const entry = {
+        id: "tx-" + Date.now(),
+        label: item.title,
+        entry_type: "Sale",
+        source: "MG Market × health-tracker",
+        amount: amt,
+        status: "In Vault"
+      };
+      state.ledger.unshift(entry);
+      saveState();
+
+      if (sbClient) {
+        try {
+          await sbClient.from("mg_vault_entries").insert([entry]);
+        } catch {}
+      }
+
+      renderAll();
+      showToast(`Sold "${item.title}" for ${fmtMoney(amt)} -> added to MG Vault.`);
+    }
+
+    function recordVaultWithdrawal() {
+      const available = Math.max(0, Number(state.vault.grossSales || 0) - Number(state.vault.withdrawn || 0));
+      if (available <= 0) {
+        return showToast("No available balance in MG Vault yet.");
+      }
+      state.vault.withdrawn = Number((Number(state.vault.withdrawn || 0) + available).toFixed(2));
+      state.ledger.unshift({
+        id: "tx-" + Date.now(),
+        label: "Owner Payout Settlement",
+        entry_type: "Withdrawal",
+        source: state.vault.payoutTarget || "MG Vault",
+        amount: -available,
+        status: "Settled"
+      });
+      saveState();
+      renderAll();
+      showToast(`Recorded withdrawal of ${fmtMoney(available)}.`);
+    }
+
     /* health-tracker Bridge */
     function readHealthTrackerData() {
       const key = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
@@ -1238,11 +1871,11 @@ create table if not exists public.mg_vault_entries (
             const parsed = JSON.parse(raw);
             const habitsCount = Array.isArray(parsed.habits) ? parsed.habits.length : (parsed.habitsCount || 0);
             const xp = Number(parsed.xp || parsed.points || 0);
-            return { found: true, key: k, habitsCount, xp, rawObj: parsed };
+            return { found: true, key: k, habitsCount, xp };
           }
         } catch {}
       }
-      return { found: false, key, habitsCount: 0, xp: 0, rawObj: null };
+      return { found: false, key, habitsCount: 0, xp: 0 };
     }
 
     function syncSchedulesToHealthTracker() {
@@ -1357,7 +1990,7 @@ create table if not exists public.mg_vault_entries (
 
     function copySchemaSql() {
       navigator.clipboard?.writeText(SCHEMA_SQL);
-      showToast("Copied MG SQL schema.");
+      showToast("Copied MG SQL + Storage bucket schema.");
     }
 
     async function testSupabaseTables() {
@@ -1440,7 +2073,7 @@ create table if not exists public.mg_vault_entries (
       saveState();
       renderAll();
       closeModal("payoutModal");
-      showToast("Saved Owner Vault & health-tracker bridge settings.");
+      showToast("Saved Owner Vault & health-tracker settings.");
     }
 
     function closeModal(id) {
@@ -1451,116 +2084,7 @@ create table if not exists public.mg_vault_entries (
       if (e.target.id === id) closeModal(id);
     }
 
-    /* Schedule Actions */
-    async function handleCreateSchedule(e) {
-      e.preventDefault();
-      const item = {
-        id: "sched-" + Date.now(),
-        title: document.getElementById("schedTitle").value.trim(),
-        category: document.getElementById("schedCategory").value,
-        time_slot: document.getElementById("schedTimeSlot").value.trim(),
-        frequency: document.getElementById("schedFrequency").value,
-        steps: document.getElementById("schedSteps").value.trim(),
-        synced_health_tracker: false
-      };
-      state.schedules.unshift(item);
-      saveState();
-      if (sbClient) {
-        try { await sbClient.from("mg_schedules").insert([item]); } catch {}
-      }
-      document.getElementById("scheduleForm").reset();
-      renderAll();
-      showToast("Saved schedule.");
-    }
-
-    function turnScheduleIntoListing(schedId) {
-      const s = state.schedules.find((x) => x.id === schedId);
-      if (!s) return;
-      switchTab("marketplace");
-      document.getElementById("listTitle").value = s.title;
-      document.getElementById("listFormat").value = "Schedule Pack";
-      document.getElementById("listDesc").value = `${s.category} (${s.frequency}, ${s.time_slot}) — ${s.steps || ""}`.trim();
-      showToast("Loaded schedule into Marketplace Designer.");
-    }
-
-    function deleteSchedule(schedId) {
-      state.schedules = state.schedules.filter((x) => x.id !== schedId);
-      saveState();
-      renderAll();
-      showToast("Removed schedule.");
-    }
-
-    /* Marketplace Actions */
-    async function handleCreateListing(e) {
-      e.preventDefault();
-      const listing = {
-        id: "list-" + Date.now(),
-        title: document.getElementById("listTitle").value.trim(),
-        format: document.getElementById("listFormat").value,
-        price: Number(document.getElementById("listPrice").value || 0),
-        delivery_info: document.getElementById("listDelivery").value.trim(),
-        description: document.getElementById("listDesc").value.trim(),
-        sales_count: 0
-      };
-      state.listings.unshift(listing);
-      saveState();
-      if (sbClient) {
-        try { await sbClient.from("mg_listings").insert([listing]); } catch {}
-      }
-      document.getElementById("listingForm").reset();
-      renderAll();
-      showToast("Published listing to marketplace.");
-    }
-
-    async function sellListingToVault(listingId) {
-      const item = state.listings.find((x) => x.id === listingId);
-      if (!item) return;
-      const amt = Number(item.price || 0);
-      item.sales_count = Number(item.sales_count || 0) + 1;
-      state.vault.grossSales = Number((Number(state.vault.grossSales || 0) + amt).toFixed(2));
-
-      const entry = {
-        id: "tx-" + Date.now(),
-        label: item.title,
-        entry_type: "Sale",
-        source: "MG Market × health-tracker",
-        amount: amt,
-        status: "In Vault"
-      };
-      state.ledger.unshift(entry);
-      saveState();
-
-      if (sbClient) {
-        try {
-          await sbClient.from("mg_listings").update({ sales_count: item.sales_count }).eq("id", listingId);
-          await sbClient.from("mg_vault_entries").insert([entry]);
-        } catch {}
-      }
-
-      renderAll();
-      showToast(`Sold "${item.title}" for ${fmtMoney(amt)} -> added to MG Vault.`);
-    }
-
-    function recordVaultWithdrawal() {
-      const available = Math.max(0, Number(state.vault.grossSales || 0) - Number(state.vault.withdrawn || 0));
-      if (available <= 0) {
-        return showToast("No available balance in MG Vault yet.");
-      }
-      state.vault.withdrawn = Number((Number(state.vault.withdrawn || 0) + available).toFixed(2));
-      state.ledger.unshift({
-        id: "tx-" + Date.now(),
-        label: "Owner Payout Settlement",
-        entry_type: "Withdrawal",
-        source: state.vault.payoutTarget || "MG Vault",
-        amount: -available,
-        status: "Settled"
-      });
-      saveState();
-      renderAll();
-      showToast(`Recorded withdrawal of ${fmtMoney(available)}.`);
-    }
-
-    /* Render */
+    /* Render All */
     function renderAll() {
       const ht = readHealthTrackerData();
       const gross = Number(state.vault.grossSales || 0);
@@ -1577,38 +2101,48 @@ create table if not exists public.mg_vault_entries (
       document.getElementById("snapScheduleCount").textContent = String(state.schedules.length);
       document.getElementById("snapHtHabits").textContent = String(ht.habitsCount);
 
-      // Schedules
+      // Saved Schedules
       const sGrid = document.getElementById("scheduleListGrid");
       if (!state.schedules.length) {
-        sGrid.innerHTML = `<div class="empty-state">No schedules designed yet. Use the form above to build your first schedule.</div>`;
+        sGrid.innerHTML = `<div class="empty-state">No schedules saved yet. Build one in the Notion-style editor above.</div>`;
       } else {
         sGrid.innerHTML = state.schedules.map((s) => `
-          <div class="item-card">
-            <div>
+          <div class="item-card" style="padding:0; overflow:hidden;">
+            <div style="height:26px; background:${escapeAttr(s.cover_gradient || "linear-gradient(120deg, #10b981, #38bdf8)")};"></div>
+            <div style="padding:14px 16px 16px;">
               <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
-                <span class="badge b-sky">${escapeHtml(s.category)}</span>
-                <span class="small muted">${escapeHtml(s.frequency)} • ${escapeHtml(s.time_slot)}</span>
+                <span style="font-size:1.25rem;">${escapeHtml(s.icon || "🗓️")}</span>
+                <span class="small muted">${escapeHtml((s.days || []).join(", ") || "Daily")} • ${(s.blocks || []).length} blocks</span>
               </div>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">${escapeHtml(s.title)}</h3>
-              <p class="small muted" style="margin-top:4px;">${escapeHtml(s.steps || "")}</p>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-              <span class="small mono" style="color:${s.synced_health_tracker ? "var(--emerald-bright)" : "var(--muted)"}">
-                ${s.synced_health_tracker ? "✓ Synced health-tracker" : "Not synced yet"}
-              </span>
-              <div style="display:flex; gap:6px;">
-                <button class="btn btn-sm btn-primary" onclick="turnScheduleIntoListing('${escapeAttr(s.id)}')">Sell Schedule</button>
-                <button class="btn btn-sm" onclick="deleteSchedule('${escapeAttr(s.id)}')">Delete</button>
+              <h3 style="margin-top:6px; font-size:1rem; font-weight:800;">${escapeHtml(s.title)}</h3>
+              <p class="small muted" style="margin-top:3px;">${escapeHtml(s.subtitle || "")}</p>
+              <div style="margin-top:10px; display:grid; gap:5px;">
+                ${(s.blocks || []).slice(0, 3).map((b) => `
+                  <div class="small" style="display:flex; justify-content:space-between; background:rgba(255,255,255,0.03); padding:5px 8px; border-radius:8px;">
+                    <span><strong class="mono" style="color:var(--emerald-bright);">${escapeHtml(b.time)}</strong> ${escapeHtml(b.task)}</span>
+                    <span class="badge ${tagBadgeClass(b.tag)}">${escapeHtml(b.tag)}</span>
+                  </div>
+                `).join("")}
+              </div>
+              <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
+                <span class="small mono" style="color:${s.synced_health_tracker ? "var(--emerald-bright)" : "var(--muted)"}">
+                  ${s.synced_health_tracker ? "✓ Synced health-tracker" : "Draft"}
+                </span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-xs" onclick="loadScheduleIntoBuilder('${escapeAttr(s.id)}')">Edit</button>
+                  <button class="btn btn-xs btn-primary" onclick="turnScheduleIntoListing('${escapeAttr(s.id)}')">Sell on Market</button>
+                  <button class="btn btn-xs" onclick="deleteSchedule('${escapeAttr(s.id)}')">✕</button>
+                </div>
               </div>
             </div>
           </div>
         `).join("");
       }
 
-      // Marketplace
+      // Marketplace Listings
       const mGrid = document.getElementById("marketplaceGrid");
       if (!state.listings.length) {
-        mGrid.innerHTML = `<div class="empty-state">No marketplace listings yet. Design your first item above to put it up for sale.</div>`;
+        mGrid.innerHTML = `<div class="empty-state">No listings published yet. Upload a file or link above to start selling on MG.</div>`;
       } else {
         mGrid.innerHTML = state.listings.map((item) => `
           <div class="item-card">
@@ -1619,9 +2153,25 @@ create table if not exists public.mg_vault_entries (
               </div>
               <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">${escapeHtml(item.title)}</h3>
               <p class="small muted" style="margin-top:4px;">${escapeHtml(item.description || "")}</p>
-              <div class="small mono muted" style="margin-top:6px;">Delivery: ${escapeHtml(item.delivery_info || "—")}</div>
+
+              ${item.file_name ? `
+                <div class="file-chip" style="margin-top:10px;">
+                  <div>
+                    <strong>📎 ${escapeHtml(item.file_name)}</strong>
+                    <span class="small muted"> (${escapeHtml(item.file_size || "")})</span>
+                  </div>
+                  ${item.file_url ? `<a class="btn btn-xs btn-sky" href="${escapeAttr(item.file_url)}" download="${escapeAttr(item.file_name)}" target="_blank" rel="noopener">Download ↗</a>` : ""}
+                </div>
+              ` : ""}
+
+              ${item.external_url ? `
+                <div class="small" style="margin-top:8px;">
+                  <a href="${escapeAttr(item.external_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">External Resource Link ↗</a>
+                </div>
+              ` : ""}
             </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
               <span class="small muted">Sold: <strong>${Number(item.sales_count || 0)}</strong></span>
               <button class="btn btn-sm btn-primary" onclick="sellListingToVault('${escapeAttr(item.id)}')">Record Sale to Vault</button>
             </div>
@@ -1629,7 +2179,7 @@ create table if not exists public.mg_vault_entries (
         `).join("");
       }
 
-      // Vault
+      // Owner Vault
       const totalSalesCount = state.listings.reduce((a, b) => a + Number(b.sales_count || 0), 0);
       document.getElementById("vaultAvailable").textContent = fmtMoney(available);
       document.getElementById("vaultGrossSales").textContent = fmtMoney(gross);
@@ -1675,6 +2225,7 @@ create table if not exists public.mg_vault_entries (
       return escapeHtml(str).replace(/'/g, "&#39;");
     }
 
+    renderBuilderBlocks();
     renderAll();
     initSupabaseFromStorage();
   </script>
