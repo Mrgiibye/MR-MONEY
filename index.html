@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MR MONEY — Clipping Campaigns, Transparent Payouts & Creator Mini-Web</title>
+  <title>MG — Schedule Designer, Marketplace Builder & Owner Vault</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -18,10 +18,8 @@
       --muted: #94a3b8;
       --emerald: #10b981;
       --emerald-bright: #34d399;
-      --emerald-dark: #042f24;
       --sky: #38bdf8;
       --amber: #f59e0b;
-      --rose: #f43f5e;
       --violet: #a78bfa;
       --radius-lg: 20px;
       --radius-md: 14px;
@@ -92,7 +90,7 @@
       z-index: 1;
     }
 
-    /* Top Navigation */
+    /* Topbar */
     header.topbar {
       position: sticky;
       top: 0;
@@ -139,7 +137,7 @@
 
     .brand-title {
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       font-size: 1.05rem;
     }
 
@@ -249,7 +247,7 @@
       border-radius: 8px;
     }
 
-    /* Workspace Tabs */
+    /* Tabs */
     .workspace-bar {
       display: flex;
       align-items: center;
@@ -306,7 +304,7 @@
       white-space: nowrap;
     }
 
-    .tier-badge {
+    .badge {
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.72rem;
@@ -315,11 +313,12 @@
       letter-spacing: 0.04em;
     }
 
-    .tier-clipper { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .tier-clip_host { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-    .tier-creator_suite { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .b-emerald { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .b-sky { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .b-violet { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
 
-    /* Hero & Pricing */
+    /* Hero */
     .hero {
       background: linear-gradient(145deg, rgba(17, 26, 46, 0.94), rgba(9, 15, 28, 0.92));
       border: 1px solid var(--border);
@@ -353,7 +352,7 @@
     }
 
     h1 {
-      font-size: clamp(1.75rem, 3.5vw, 2.55rem);
+      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
       line-height: 1.15;
       font-weight: 850;
       letter-spacing: -0.02em;
@@ -368,7 +367,7 @@
 
     .hero-desc {
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       max-width: 62ch;
       margin-bottom: 18px;
     }
@@ -425,95 +424,7 @@
       margin-top: 2px;
     }
 
-    /* Tier Cards */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .tier-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.25s var(--ease), border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
-
-    .tier-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(148, 163, 184, 0.35);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-    }
-
-    .tier-card.featured {
-      border-color: var(--border-strong);
-      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.12);
-    }
-
-    .tier-price {
-      font-size: 2rem;
-      font-weight: 850;
-      margin: 8px 0 4px;
-    }
-
-    .tier-price span {
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .feature-list {
-      list-style: none;
-      display: grid;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 0.86rem;
-      color: #cbd5e1;
-    }
-
-    .feature-list li::before {
-      content: "✓ ";
-      color: var(--emerald-bright);
-      font-weight: 700;
-    }
-
-    /* Guide Cards */
-    .guide-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .guide-box {
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px;
-    }
-
-    .guide-box h4 {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-      color: var(--emerald-bright);
-    }
-
-    .guide-list {
-      list-style: decimal;
-      padding-left: 18px;
-      display: grid;
-      gap: 6px;
-      font-size: 0.83rem;
-      color: #cbd5e1;
-    }
-
-    /* Sections & Cards */
+    /* Sections & Grids */
     .section-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -543,164 +454,40 @@
       margin-top: 2px;
     }
 
-    /* 4 Transparent Earning Buckets */
-    .buckets-grid {
+    .three-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
     }
 
-    .bucket-card {
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 15px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.22s var(--ease), border-color 0.22s var(--ease);
-    }
-
-    .bucket-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .bucket-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 3px;
-    }
-
-    .b-pending::before { background: var(--amber); }
-    .b-approved::before { background: var(--sky); }
-    .b-paid::before { background: var(--emerald); }
-    .b-rejected::before { background: var(--rose); }
-
-    .bucket-amount {
-      font-size: 1.4rem;
-      font-weight: 850;
-      margin: 6px 0 3px;
-    }
-
-    .bucket-meta {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-
-    /* Whop-style Campaign Cards & Progress */
-    .campaigns-grid {
+    .two-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
 
-    .campaign-card {
+    .item-card {
       background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
-      transition: all 0.24s var(--ease);
+      gap: 12px;
+      transition: all 0.22s var(--ease);
     }
 
-    .campaign-card:hover {
-      border-color: rgba(56, 189, 248, 0.4);
+    .item-card:hover {
+      border-color: rgba(56, 189, 248, 0.38);
       transform: translateY(-2px);
     }
 
-    .campaign-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .rate-pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+    .price-tag {
+      font-size: 1.2rem;
+      font-weight: 850;
       color: var(--emerald-bright);
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
     }
-
-    .progress-wrap {
-      background: rgba(7, 11, 20, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-      border-radius: 999px;
-      height: 10px;
-      overflow: hidden;
-      margin: 8px 0 6px;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, var(--emerald), var(--sky));
-      border-radius: 999px;
-      transition: width 0.45s var(--ease);
-    }
-
-    .budget-stats {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Tables & Compact Review List */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-    }
-
-    th, td {
-      padding: 11px 13px;
-      text-align: left;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
-      vertical-align: middle;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      background: rgba(7, 11, 20, 0.55);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .st-pending_review { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
-    .st-approved_unpaid { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .st-paid_out { background: rgba(16, 185, 129, 0.17); color: #6ee7b7; }
-    .st-needs_revision { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; }
-    .st-rejected { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
 
     /* Forms */
     .form-grid {
@@ -747,106 +534,71 @@
       resize: vertical;
     }
 
-    /* Compact Whop-style Queue Rows */
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .chip-filter {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card-solid);
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s var(--ease);
-    }
-
-    .chip-filter.active {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--border-strong);
-      color: var(--emerald-bright);
-    }
-
-    .queue-item {
+    /* Vault & Table */
+    .vault-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 1.2fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      align-items: center;
-      padding: 13px 15px;
-      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .vault-stat {
       background: var(--card-solid);
       border: 1px solid var(--border);
-      margin-bottom: 10px;
-      transition: border-color 0.2s var(--ease);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .queue-item:hover {
-      border-color: rgba(148, 163, 184, 0.32);
+    .vault-stat::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
     }
 
-    /* Mini-Web Builder & Preview */
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-      align-items: start;
+    .v-em::before { background: var(--emerald); }
+    .v-sky::before { background: var(--sky); }
+    .v-vio::before { background: var(--violet); }
+    .v-amb::before { background: var(--amber); }
+
+    .vault-val {
+      font-size: 1.4rem;
+      font-weight: 850;
+      margin: 6px 0 3px;
     }
 
-    .color-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .color-chip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(7, 11, 20, 0.75);
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      font-size: 0.78rem;
+      background: var(--card-solid);
     }
 
-    .color-chip input[type="color"] {
-      width: 30px;
-      height: 26px;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
     }
 
-    .phone-frame {
-      background: #050811;
-      border: 2px solid rgba(148, 163, 184, 0.24);
-      border-radius: 28px;
-      padding: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      max-width: 420px;
-      margin: 0 auto;
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      vertical-align: middle;
     }
 
-    .miniweb-preview {
-      border-radius: 20px;
-      padding: 20px 16px;
-      transition: all 0.25s var(--ease);
-      min-height: 440px;
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(7, 11, 20, 0.55);
     }
 
-    .miniweb-block {
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    tr:last-child td {
+      border-bottom: none;
     }
 
     .empty-state {
@@ -858,7 +610,7 @@
       font-size: 0.85rem;
     }
 
-    /* Modal & Toast */
+    /* Modals & Toast */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -934,23 +686,19 @@
 
     @media (max-width: 960px) {
       .hero-grid,
-      .pricing-grid,
-      .guide-grid,
-      .campaigns-grid,
-      .studio-grid,
-      .queue-item {
+      .three-grid,
+      .two-grid {
         grid-template-columns: 1fr;
       }
 
-      .buckets-grid {
+      .vault-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 600px) {
       .form-grid,
-      .buckets-grid,
-      .color-grid {
+      .vault-grid {
         grid-template-columns: 1fr;
       }
 
@@ -967,10 +715,10 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand" onclick="switchTab('overview')">
-        <div class="brand-mark">MR</div>
+        <div class="brand-mark">MG</div>
         <div>
-          <div class="brand-title">MR MONEY</div>
-          <div class="brand-sub">Clipping • Payouts • Mini-Web</div>
+          <div class="brand-title">MG</div>
+          <div class="brand-sub">Schedules • Marketplace • Owner Vault</div>
         </div>
       </div>
 
@@ -984,7 +732,7 @@
           <button class="btn btn-sm btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
         </div>
         <div id="authUserButtons" class="hidden" style="display:flex; align-items:center; gap:8px;">
-          <button class="btn btn-sm" onclick="openAuthModal('upgrade')">Switch Plan</button>
+          <button class="btn btn-sm" onclick="openAuthModal('upgrade')">Switch Role</button>
           <button class="btn btn-sm" onclick="signOutUser()">Sign Out</button>
         </div>
       </div>
@@ -992,178 +740,286 @@
   </header>
 
   <main class="container">
-    <!-- Role Workspace Switcher -->
+    <!-- Workspace Navigation -->
     <div class="workspace-bar anim-in">
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview &amp; Plans</button>
-        <button class="tab-btn" data-tab="clipper" onclick="switchTab('clipper')">Clipper ($0/mo)</button>
-        <button class="tab-btn" data-tab="host" onclick="switchTab('host')">Clip Host ($6/mo)</button>
-        <button class="tab-btn" data-tab="miniweb" onclick="switchTab('miniweb')">Mini-Web ($10/mo)</button>
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+        <button class="tab-btn" data-tab="schedules" onclick="switchTab('schedules')">Schedule Designer</button>
+        <button class="tab-btn" data-tab="marketplace" onclick="switchTab('marketplace')">Sell on Market</button>
+        <button class="tab-btn" data-tab="vault" onclick="switchTab('vault')">Owner Vault</button>
       </div>
 
       <div id="activeUserChip" class="active-user-chip">
-        <span class="muted">Active role:</span>
-        <strong id="chipUserName">Workspace</strong>
-        <span id="chipTierBadge" class="tier-badge tier-clipper">Clipper $0</span>
+        <span class="muted">MG Hub:</span>
+        <strong id="chipUserName">MG Owner</strong>
+        <span id="chipLinkBadge" class="badge b-sky">health-tracker: Ready</span>
       </div>
     </div>
 
-    <!-- TAB 1: OVERVIEW & PLANS -->
+    <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="tab-panel anim-in">
       <div class="hero">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">Clean Start • Transparent Ledger • Creator Mini-Web</div>
-            <h1>Launch clip campaigns, track payouts &amp; <span class="grad-text">build your mini-web</span>.</h1>
+            <div class="eyebrow">MG Platform • Connected to health-tracker</div>
+            <h1>Design daily schedules, build <span class="grad-text">sellable listings</span> &amp; manage your MG Vault.</h1>
             <p class="hero-desc">
-              MR MONEY starts with zero seeded clutter so your real campaigns, clip submissions, and creator mini-web stay clean from day one. Connect Supabase for multi-user cloud storage or test directly in your browser.
+              MG replaces clipping with a structured Schedule Designer, a Marketplace Listing Builder for selling routines, plans, and digital items, and an Owner Vault wired directly to MG and your health-tracker data.
             </p>
             <div class="hero-cta-row">
-              <button class="btn btn-primary" onclick="switchTab('clipper')">Open Clipper ($0/mo)</button>
-              <button class="btn btn-sky" onclick="switchTab('host')">Create Campaign ($6/mo)</button>
-              <button class="btn btn-violet" onclick="switchTab('miniweb')">Build Mini-Web ($10/mo)</button>
+              <button class="btn btn-sky" onclick="switchTab('schedules')">Design Schedule</button>
+              <button class="btn btn-primary" onclick="switchTab('marketplace')">Design Listing to Sell</button>
+              <button class="btn btn-violet" onclick="switchTab('vault')">Open Owner Vault</button>
             </div>
           </div>
 
           <div class="snapshot-box">
-            <div class="snapshot-title">Live Workspace Totals</div>
+            <div class="snapshot-title">MG Live Summary</div>
             <div class="kpi-grid">
               <div class="kpi-mini">
-                <div class="kpi-label">Campaign Pool</div>
-                <div class="kpi-val" id="snapTotalPool">$0.00</div>
+                <div class="kpi-label">Vault Balance</div>
+                <div class="kpi-val" id="snapVaultBalance">$0.00</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Clipper Paid Out</div>
-                <div class="kpi-val" id="snapPaidOut">$0.00</div>
+                <div class="kpi-label">Market Listings</div>
+                <div class="kpi-val" id="snapListingCount">0</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Active Campaigns</div>
-                <div class="kpi-val" id="snapCampaignCount">0</div>
+                <div class="kpi-label">Schedules Built</div>
+                <div class="kpi-val" id="snapScheduleCount">0</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Mini-Web Sales</div>
-                <div class="kpi-val" id="snapMiniWebRev">$0.00</div>
+                <div class="kpi-label">health-tracker Habits</div>
+                <div class="kpi-val" id="snapHtHabits">0</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 3 Tiers -->
-      <div class="pricing-grid">
-        <div class="tier-card">
-          <div>
-            <span class="tier-badge tier-clipper">Free Starter</span>
-            <div class="tier-price">$0 <span>/ month</span></div>
-            <p class="muted small">Browse live clip campaigns, submit post links, and track every dollar across 4 transparent buckets.</p>
-            <ul class="feature-list">
-              <li>Join open CPM &amp; flat-bounty clip campaigns</li>
-              <li>Real-time payout calculator before submitting</li>
-              <li>4-bucket earnings breakdown + itemized ledger</li>
-            </ul>
-          </div>
-          <button class="btn" onclick="selectTierAndOpen('clipper')">Use Clipper ($0)</button>
-        </div>
-
-        <div class="tier-card featured">
-          <div>
-            <span class="tier-badge tier-clip_host">Campaign Host</span>
-            <div class="tier-price">$6 <span>/ month</span></div>
-            <p class="muted small">Publish clip campaigns with budget caps, source assets, and streamlined review controls.</p>
-            <ul class="feature-list">
-              <li>Create CPM ($/1K views) or Flat Bounty campaigns</li>
-              <li>Live budget spent vs. remaining progress bars</li>
-              <li>Filter submissions by status &amp; add review notes</li>
-            </ul>
-          </div>
-          <button class="btn btn-primary" onclick="selectTierAndOpen('clip_host')">Use Clip Host ($6/mo)</button>
-        </div>
-
-        <div class="tier-card">
-          <div>
-            <span class="tier-badge tier-creator_suite">Creator Suite</span>
-            <div class="tier-price">$10 <span>/ month</span></div>
-            <p class="muted small">Customize a Beacons-style mini-web with brand colors, showcase clips, courses, digital products &amp; widgets.</p>
-            <ul class="feature-list">
-              <li>Full color palette &amp; slug customizer with live preview</li>
-              <li>Digital products, courses &amp; tip widget</li>
-              <li>Mini-Web revenue tracked separately from Clipping</li>
-            </ul>
-          </div>
-          <button class="btn btn-violet" onclick="selectTierAndOpen('creator_suite')">Use Creator Suite ($10/mo)</button>
-        </div>
-      </div>
-
-      <!-- How It Works & Feature Guide -->
+      <!-- How MG Works -->
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">How MR MONEY Works &amp; Feature Guide</div>
-            <div class="section-sub">How each workflow connects so you know what to set up first and how statuses/revenue behave.</div>
+            <div class="section-title">How MG Works &amp; How to Use Each Section</div>
+            <div class="section-sub">Clear workflow from schedule design to marketplace sales and health-tracker sync.</div>
           </div>
         </div>
 
-        <div class="guide-grid">
-          <div class="guide-box">
-            <h4>1. How the System Runs</h4>
-            <ol class="guide-list">
-              <li><strong>Storage mode:</strong> Click <strong>DB</strong> in the top bar to link Supabase (URL + Anon Key) for shared cloud persistence, or work locally in browser storage.</li>
-              <li><strong>Host sets rules &amp; budget:</strong> A <strong>Clip Host ($6/mo)</strong> creates a campaign with a CPM rate (per 1,000 views) or Flat Bounty (per clip) and total budget.</li>
-              <li><strong>Clipper submits &amp; tracks:</strong> A <strong>Clipper ($0/mo)</strong> picks a campaign, enters views and clip URL, and sees payout math before submitting.</li>
-            </ol>
+        <div class="three-grid">
+          <div class="item-card">
+            <div>
+              <span class="badge b-sky">Schedule Designer</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Build &amp; Sync Schedules</h3>
+              <p class="small muted" style="margin-top:6px;">
+                Create time-blocked training, nutrition, or daily routines. You can push schedule blocks straight into <strong>health-tracker</strong> or turn a schedule into a sellable listing.
+              </p>
+            </div>
+            <button class="btn btn-sm btn-sky" onclick="switchTab('schedules')">Go to Schedule Designer</button>
           </div>
 
-          <div class="guide-box">
-            <h4>2. How to Use Each Feature</h4>
-            <ol class="guide-list">
-              <li><strong>Create Campaigns (Host):</strong> Fill title, source footage link, payout rate, budget, view cap, and rules, then click <strong>Publish Campaign</strong>.</li>
-              <li><strong>Review Clips (Host):</strong> Filter submissions by status, choose the next status in the dropdown, and write a short note—campaign budget progress updates automatically.</li>
-              <li><strong>Build Mini-Web (Creator):</strong> Edit handle, headline, bio, digital product, course, and colors on the left; inspect the live mobile preview on the right.</li>
-            </ol>
+          <div class="item-card">
+            <div>
+              <span class="badge b-emerald">Sell on Market</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Design Items for Sale</h3>
+              <p class="small muted" style="margin-top:6px;">
+                Design the product card you sell on the marketplace—set title, category (Schedule Plan, Digital Pack, Course), price, and delivery notes, then publish to your live catalog.
+              </p>
+            </div>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('marketplace')">Go to Sell on Market</button>
           </div>
 
-          <div class="guide-box">
-            <h4>3. Understanding Buckets &amp; Revenue</h4>
-            <ol class="guide-list">
-              <li><strong>Pending Review:</strong> Newly submitted clips waiting for the host to check views and rules.</li>
-              <li><strong>Approved / Unpaid vs. Paid Out:</strong> Cleared clips committed against campaign budget; switching to <strong>Paid Out</strong> marks settlement complete.</li>
-              <li><strong>Separated Mini-Web Sales:</strong> Product, course, and tip sales belong strictly to the <strong>$10/mo Mini-Web</strong> and never mix into clip campaign budgets.</li>
-            </ol>
+          <div class="item-card">
+            <div>
+              <span class="badge b-violet">Owner Vault</span>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">MG + health-tracker Bridge</h3>
+              <p class="small muted" style="margin-top:6px;">
+                Tracks sales recorded in the MG Owner Vault, lets you log or settle payouts, and syncs directly with <strong>health-tracker</strong> storage keys and Supabase.
+              </p>
+            </div>
+            <button class="btn btn-sm btn-violet" onclick="switchTab('vault')">Go to Owner Vault</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: CLIPPER ($0/mo) -->
-    <section id="tab-clipper" class="tab-panel hidden anim-in">
+    <!-- TAB 2: SCHEDULE DESIGNER -->
+    <section id="tab-schedules" class="tab-panel hidden anim-in">
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">Transparent Clipper Earnings</div>
-            <div class="section-sub">Four clear buckets + itemized ledger so clippers always see pending, approved/unpaid, paid out, and revision/rejected amounts.</div>
+            <div class="section-title">Schedule Designer</div>
+            <div class="section-sub">Design structured schedules (time window, day/frequency, focus) and sync with health-tracker or list on the market.</div>
+          </div>
+          <button class="btn btn-sm btn-sky" onclick="syncSchedulesToHealthTracker()">Sync All to health-tracker</button>
+        </div>
+
+        <form id="scheduleForm" class="form-grid" onsubmit="handleCreateSchedule(event)">
+          <div class="field">
+            <label for="schedTitle">Schedule Name</label>
+            <input id="schedTitle" type="text" placeholder="e.g., Morning Conditioning & Habit Block" required />
+          </div>
+          <div class="field">
+            <label for="schedCategory">Schedule Type</label>
+            <select id="schedCategory">
+              <option value="Workout Routine">Workout Routine</option>
+              <option value="Daily Habit Plan">Daily Habit Plan</option>
+              <option value="Study / Work Sprint">Study / Work Sprint</option>
+              <option value="Recovery & Sleep">Recovery &amp; Sleep</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="schedTimeSlot">Time Slot</label>
+            <input id="schedTimeSlot" type="text" placeholder="e.g., 06:00 - 07:30" required />
+          </div>
+          <div class="field">
+            <label for="schedFrequency">Frequency</label>
+            <select id="schedFrequency">
+              <option value="Daily">Daily</option>
+              <option value="Mon / Wed / Fri">Mon / Wed / Fri</option>
+              <option value="Tue / Thu / Sat">Tue / Thu / Sat</option>
+              <option value="Weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="schedSteps">Schedule Steps / Checklist</label>
+            <textarea id="schedSteps" placeholder="List step-by-step blocks or habits to include..."></textarea>
+          </div>
+          <div class="field full" style="align-items:flex-end;">
+            <button type="submit" class="btn btn-primary">Save Schedule</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Saved Schedules</div>
+            <div class="section-sub">Push any schedule into health-tracker or send it straight into the Marketplace Designer.</div>
+          </div>
+        </div>
+        <div id="scheduleListGrid" class="two-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MARKETPLACE DESIGNER (SELL ON MARKET) -->
+    <section id="tab-marketplace" class="tab-panel hidden anim-in">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Marketplace Listing Designer</div>
+            <div class="section-sub">Design the exact item card you sell on the marketplace—price, format, summary, and delivery link/note.</div>
           </div>
         </div>
 
-        <div class="buckets-grid">
-          <div class="bucket-card b-pending">
-            <div class="kpi-label">Pending Review</div>
-            <div class="bucket-amount" id="bucketPending">$0.00</div>
-            <div class="bucket-meta" id="bucketPendingCount">0 clips awaiting host review</div>
+        <form id="listingForm" class="form-grid" onsubmit="handleCreateListing(event)">
+          <div class="field">
+            <label for="listTitle">Listing Title</label>
+            <input id="listTitle" type="text" placeholder="e.g., 30-Day Habit & Training Schedule" required />
           </div>
-          <div class="bucket-card b-approved">
-            <div class="kpi-label">Approved / Unpaid</div>
-            <div class="bucket-amount" id="bucketApproved">$0.00</div>
-            <div class="bucket-meta" id="bucketApprovedCount">0 clips cleared for payout</div>
+          <div class="field">
+            <label for="listFormat">Item Format</label>
+            <select id="listFormat">
+              <option value="Schedule Pack">Schedule Pack</option>
+              <option value="Digital Guide">Digital Guide</option>
+              <option value="Mini Course">Mini Course</option>
+              <option value="Template / Sheet">Template / Sheet</option>
+            </select>
           </div>
-          <div class="bucket-card b-paid">
-            <div class="kpi-label">Paid Out</div>
-            <div class="bucket-amount" id="bucketPaid">$0.00</div>
-            <div class="bucket-meta" id="bucketPaidCount">0 clips settled</div>
+          <div class="field">
+            <label for="listPrice">Sale Price ($ USD)</label>
+            <input id="listPrice" type="number" min="0" step="0.5" value="10" required />
           </div>
-          <div class="bucket-card b-rejected">
-            <div class="kpi-label">Rejected / Revision</div>
-            <div class="bucket-amount" id="bucketRejected">$0.00</div>
-            <div class="bucket-meta" id="bucketRejectedCount">0 clips flagged</div>
+          <div class="field">
+            <label for="listDelivery">Delivery Link / Access Note</label>
+            <input id="listDelivery" type="text" placeholder="Drive link, Notion URL, or instant unlock note" required />
+          </div>
+          <div class="field full">
+            <label for="listDesc">Listing Description (What buyers get)</label>
+            <textarea id="listDesc" placeholder="Describe deliverables, who it is for, and how it connects to health-tracker..."></textarea>
+          </div>
+          <div class="field full" style="align-items:flex-end;">
+            <button type="submit" class="btn btn-primary">Publish to Marketplace</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Marketplace Storefront Items</div>
+            <div class="section-sub">Each sale logged here credits directly into the MG Owner Vault.</div>
+          </div>
+        </div>
+        <div id="marketplaceGrid" class="two-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OWNER VAULT (MG + HEALTH-TRACKER) -->
+    <section id="tab-vault" class="tab-panel hidden anim-in">
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">MG Owner Vault</div>
+            <div class="section-sub">Connected to MG marketplace sales and health-tracker workspace data.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-sky" onclick="inspectHealthTrackerBridge()">Sync health-tracker Now</button>
+            <button class="btn btn-sm" onclick="openPayoutSetupModal()">Payout &amp; Bridge Settings</button>
+          </div>
+        </div>
+
+        <div class="vault-grid">
+          <div class="vault-stat v-em">
+            <div class="kpi-label">Available in Vault</div>
+            <div class="vault-val" id="vaultAvailable">$0.00</div>
+            <div class="small muted">Net marketplace earnings</div>
+          </div>
+          <div class="vault-stat v-sky">
+            <div class="kpi-label">Gross Market Sales</div>
+            <div class="vault-val" id="vaultGrossSales">$0.00</div>
+            <div class="small muted" id="vaultOrderCount">0 completed sales</div>
+          </div>
+          <div class="vault-stat v-vio">
+            <div class="kpi-label">Withdrawn / Settled</div>
+            <div class="vault-val" id="vaultWithdrawn">$0.00</div>
+            <div class="small muted" id="vaultPayoutMethod">Payout: Not set</div>
+          </div>
+          <div class="vault-stat v-amb">
+            <div class="kpi-label">health-tracker Link</div>
+            <div class="vault-val" id="vaultHtStatus">Connected</div>
+            <div class="small muted" id="vaultHtDetail">0 habits / XP synced</div>
+          </div>
+        </div>
+
+        <div class="two-grid" style="margin-bottom:18px;">
+          <div class="item-card">
+            <div>
+              <div class="small muted">Connected Ecosystem</div>
+              <h4 style="margin-top:4px; font-weight:800;">MG × health-tracker Bridge</h4>
+              <p class="small muted" style="margin-top:4px;">
+                Reads and shares schedule blocks and progress state with <span class="mono">health-tracker</span> in browser storage and syncs records when Supabase is connected.
+              </p>
+              <div class="small mono" style="margin-top:8px; color:var(--emerald-bright);" id="bridgeLogText">
+                Bridge ready: MG ↔ health-tracker
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-primary" onclick="recordVaultWithdrawal()">Withdraw Available Balance</button>
+            </div>
+          </div>
+
+          <div class="item-card">
+            <div>
+              <div class="small muted">Payout Destination</div>
+              <h4 style="margin-top:4px; font-weight:800;" id="vaultOwnerDisplay">MG Owner Account</h4>
+              <p class="small muted" style="margin-top:4px;" id="vaultDestinationDetail">
+                Configure your payout handle, PayPal, or parent-assisted payment details in Payout &amp; Bridge Settings.
+              </p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="openPayoutSetupModal()">Edit Payout Target</button>
+            </div>
           </div>
         </div>
 
@@ -1171,350 +1027,85 @@
           <table>
             <thead>
               <tr>
-                <th>Campaign</th>
-                <th>Clip Link</th>
-                <th>Views</th>
-                <th>Est. Payout</th>
+                <th>Event / Item</th>
+                <th>Type</th>
+                <th>Source</th>
+                <th>Amount</th>
                 <th>Status</th>
-                <th>Host Note</th>
               </tr>
             </thead>
-            <tbody id="clipperLedgerBody"></tbody>
+            <tbody id="vaultLedgerBody"></tbody>
           </table>
-        </div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Submit a Clip to an Active Campaign</div>
-            <div class="section-sub">Create a campaign in Clip Host ($6/mo) first if the campaign dropdown is empty.</div>
-          </div>
-        </div>
-
-        <form id="submitClipForm" class="form-grid" onsubmit="handleClipSubmit(event)">
-          <div class="field">
-            <label for="subCampaignSelect">Target Campaign</label>
-            <select id="subCampaignSelect" required onchange="updateEstimatedPayout()"></select>
-          </div>
-          <div class="field">
-            <label for="subClipperHandle">Clipper Handle</label>
-            <input id="subClipperHandle" type="text" placeholder="@your_handle" required />
-          </div>
-          <div class="field">
-            <label for="subClipUrl">Published Clip URL (TikTok / Shorts / Reels)</label>
-            <input id="subClipUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." required />
-          </div>
-          <div class="field">
-            <label for="subViews">Reported Views</label>
-            <input id="subViews" type="number" min="0" step="1" value="0" required oninput="updateEstimatedPayout()" />
-          </div>
-          <div class="field full">
-            <label for="subPayoutInfo">Payout Destination (Email / Handle / Payment Tag)</label>
-            <input id="subPayoutInfo" type="text" placeholder="Where the host sends your payout" required />
-          </div>
-          <div class="field full" style="flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-            <div class="small">
-              Estimated payout: <strong id="subEstimatePreview" style="color:var(--emerald-bright); font-size:1rem;">$0.00</strong>
-            </div>
-            <button type="submit" class="btn btn-primary" id="submitClipBtn">Submit Clip</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Live Clipping Campaigns</div>
-            <div class="section-sub">Check remaining budget and payout rate before cutting clips.</div>
-          </div>
-        </div>
-        <div id="clipperCampaignGrid" class="campaigns-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: CLIP HOST ($6/mo) -->
-    <section id="tab-host" class="tab-panel hidden anim-in">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Create Clipping Campaign ($6/mo Host)</div>
-            <div class="section-sub">Set payout model (CPM per 1K views or flat bounty), total budget cap, and clip rules.</div>
-          </div>
-        </div>
-
-        <form id="createCampaignForm" class="form-grid" onsubmit="handleCreateCampaign(event)">
-          <div class="field">
-            <label for="campTitle">Campaign Title</label>
-            <input id="campTitle" type="text" placeholder="Enter campaign title" required />
-          </div>
-          <div class="field">
-            <label for="campSourceUrl">Source Footage / Drive / Video Link</label>
-            <input id="campSourceUrl" type="url" placeholder="https://..." required />
-          </div>
-          <div class="field">
-            <label for="campModel">Payout Model</label>
-            <select id="campModel" onchange="updateRateLabel()">
-              <option value="cpm">CPM ($ per 1,000 views)</option>
-              <option value="flat">Flat Bounty ($ per approved clip)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label id="campRateLabel" for="campRate">CPM Rate ($ per 1K views)</label>
-            <input id="campRate" type="number" min="0.1" step="0.1" value="1.50" required />
-          </div>
-          <div class="field">
-            <label for="campBudget">Total Campaign Budget ($ USD)</label>
-            <input id="campBudget" type="number" min="10" step="10" value="500" required />
-          </div>
-          <div class="field">
-            <label for="campCap">Max Payable Views per Clip</label>
-            <input id="campCap" type="number" min="1000" step="1000" value="100000" required />
-          </div>
-          <div class="field full">
-            <label for="campRules">Clip Rules &amp; Requirements</label>
-            <textarea id="campRules" placeholder="Format, length, captions, and posting rules..."></textarea>
-          </div>
-          <div class="field full" style="align-items:flex-end;">
-            <button type="submit" class="btn btn-primary">Publish Campaign</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Campaign Budgets &amp; Utilization</div>
-            <div class="section-sub">Progress bars show approved/paid payouts against each campaign budget.</div>
-          </div>
-        </div>
-        <div id="hostCampaignGrid" class="campaigns-grid"></div>
-      </div>
-
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Submission Review Queue</div>
-            <div class="section-sub">Filter submissions, select a status, and add a concise review note.</div>
-          </div>
-        </div>
-
-        <div id="hostFilterRow" class="filter-row">
-          <button class="chip-filter active" data-filter="all" onclick="setHostFilter('all')">All</button>
-          <button class="chip-filter" data-filter="pending_review" onclick="setHostFilter('pending_review')">Pending Review</button>
-          <button class="chip-filter" data-filter="approved_unpaid" onclick="setHostFilter('approved_unpaid')">Approved / Unpaid</button>
-          <button class="chip-filter" data-filter="paid_out" onclick="setHostFilter('paid_out')">Paid Out</button>
-          <button class="chip-filter" data-filter="needs_revision" onclick="setHostFilter('needs_revision')">Needs Revision</button>
-          <button class="chip-filter" data-filter="rejected" onclick="setHostFilter('rejected')">Rejected</button>
-        </div>
-
-        <div id="hostQueueList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 4: MINI-WEB STUDIO ($10/mo) -->
-    <section id="tab-miniweb" class="tab-panel hidden anim-in">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Creator Mini-Web Studio ($10/mo)</div>
-            <div class="section-sub">Customize your mini-web and track digital product, course, and tip sales separately from Clipping.</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" onclick="recordMiniWebSale('digital')">+ Record Product Sale</button>
-            <button class="btn btn-sm btn-violet" onclick="recordMiniWebSale('course')">+ Record Course Sale</button>
-            <button class="btn btn-sm btn-sky" onclick="recordMiniWebSale('tip')">+ Record Tip ($10)</button>
-          </div>
-        </div>
-
-        <div class="buckets-grid">
-          <div class="bucket-card b-paid">
-            <div class="kpi-label">Mini-Web Total Sales</div>
-            <div class="bucket-amount" id="mwTotalSales">$0.00</div>
-            <div class="bucket-meta">Separate from Clipping pool</div>
-          </div>
-          <div class="bucket-card b-approved">
-            <div class="kpi-label">Digital Products</div>
-            <div class="bucket-amount" id="mwDigitalSales">$0.00</div>
-            <div class="bucket-meta" id="mwDigitalCount">0 products configured</div>
-          </div>
-          <div class="bucket-card b-pending">
-            <div class="kpi-label">Courses &amp; Coaching</div>
-            <div class="bucket-amount" id="mwCourseSales">$0.00</div>
-            <div class="bucket-meta" id="mwCourseCount">0 courses configured</div>
-          </div>
-          <div class="bucket-card b-rejected">
-            <div class="kpi-label">Tips &amp; Widgets</div>
-            <div class="bucket-amount" id="mwTipSales">$0.00</div>
-            <div class="bucket-meta">Direct supporter widget</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="studio-grid">
-        <div class="section-card">
-          <div class="section-head">
-            <div>
-              <div class="section-title">Customize Mini-Web</div>
-              <div class="section-sub">Edit your page details, offers, and color palette with live preview.</div>
-            </div>
-          </div>
-
-          <form id="miniWebForm" class="form-grid" onsubmit="handleSaveMiniWeb(event)">
-            <div class="field">
-              <label for="mwSlug">Handle / Slug</label>
-              <input id="mwSlug" type="text" placeholder="yourhandle" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwHeadline">Headline</label>
-              <input id="mwHeadline" type="text" placeholder="Your main headline" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field full">
-              <label for="mwBio">Bio</label>
-              <textarea id="mwBio" placeholder="Short bio for visitors..." oninput="syncMiniWebFromForm()"></textarea>
-            </div>
-            <div class="field">
-              <label for="mwShowcaseTitle">Showcase Clip Title</label>
-              <input id="mwShowcaseTitle" type="text" placeholder="Featured clip title" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwShowcaseUrl">Showcase Video Link</label>
-              <input id="mwShowcaseUrl" type="url" placeholder="https://..." oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwProductName">Digital Product Name</label>
-              <input id="mwProductName" type="text" placeholder="Template / pack name" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwProductPrice">Digital Product Price ($)</label>
-              <input id="mwProductPrice" type="number" min="0" step="1" value="0" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwCourseName">Course Name</label>
-              <input id="mwCourseName" type="text" placeholder="Course title" oninput="syncMiniWebFromForm()" />
-            </div>
-            <div class="field">
-              <label for="mwCoursePrice">Course Price ($)</label>
-              <input id="mwCoursePrice" type="number" min="0" step="1" value="0" oninput="syncMiniWebFromForm()" />
-            </div>
-
-            <div class="field full">
-              <label>Brand Colors</label>
-              <div class="color-grid">
-                <div class="color-chip">
-                  <span>Page BG</span>
-                  <input id="colPageBg" type="color" value="#090d16" oninput="syncMiniWebFromForm()" />
-                </div>
-                <div class="color-chip">
-                  <span>Card BG</span>
-                  <input id="colCardBg" type="color" value="#111827" oninput="syncMiniWebFromForm()" />
-                </div>
-                <div class="color-chip">
-                  <span>Text</span>
-                  <input id="colText" type="color" value="#f8fafc" oninput="syncMiniWebFromForm()" />
-                </div>
-                <div class="color-chip">
-                  <span>Button BG</span>
-                  <input id="colBtnBg" type="color" value="#10b981" oninput="syncMiniWebFromForm()" />
-                </div>
-                <div class="color-chip">
-                  <span>Button Text</span>
-                  <input id="colBtnText" type="color" value="#04130d" oninput="syncMiniWebFromForm()" />
-                </div>
-                <div class="color-chip">
-                  <span>Accent</span>
-                  <input id="colAccent" type="color" value="#38bdf8" oninput="syncMiniWebFromForm()" />
-                </div>
-              </div>
-            </div>
-
-            <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-              <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
-                <input id="mwTipWidget" type="checkbox" checked style="width:auto;" onchange="syncMiniWebFromForm()" />
-                <span>Enable Tip Widget</span>
-              </label>
-              <button type="submit" class="btn btn-primary">Save Mini-Web</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="phone-frame">
-          <div id="miniWebPreview" class="miniweb-preview">
-            <div class="small mono" style="opacity:0.75;" id="prevHandle">creator.mrmoney.app</div>
-            <h3 style="margin-top:6px; font-size:1.3rem; font-weight:800;" id="prevHeadline">Creator Mini-Web</h3>
-            <p class="small" style="opacity:0.85; margin-top:4px;" id="prevBio"></p>
-
-            <div id="prevShowcaseBox" class="miniweb-block">
-              <div class="small" style="opacity:0.7;">▶ Featured Clip</div>
-              <div style="font-weight:700; margin-top:2px;" id="prevShowcaseTitle">—</div>
-            </div>
-
-            <div id="prevProductBox" class="miniweb-block">
-              <div class="small" style="opacity:0.7;">Digital Product</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px;">
-                <span style="font-weight:700;" id="prevProductName">—</span>
-                <button type="button" class="btn-sm" id="prevProductBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('digital')">Buy $0</button>
-              </div>
-            </div>
-
-            <div id="prevCourseBox" class="miniweb-block">
-              <div class="small" style="opacity:0.7;">Course</div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px;">
-                <span style="font-weight:700;" id="prevCourseName">—</span>
-                <button type="button" class="btn-sm" id="prevCourseBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('course')">Enroll $0</button>
-              </div>
-            </div>
-
-            <div id="prevTipBox" class="miniweb-block">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <span class="small" style="font-weight:600;">⚡ Tip Jar</span>
-                <button type="button" class="btn-sm" id="prevTipBtn" style="border:none; font-weight:700; cursor:pointer;" onclick="recordMiniWebSale('tip')">Tip $10</button>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Auth / Tier Modal -->
+  <!-- Auth / Role Modal -->
   <div id="authModal" class="modal-backdrop" onclick="backdropClose(event, 'authModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="authModalTitle">Sign In to MR MONEY</h3>
+        <h3 id="authModalTitle">MG Account &amp; Role</h3>
         <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
       </div>
 
       <form id="authForm" class="form-grid" onsubmit="handleAuthSubmit(event)">
         <div class="field full">
-          <label for="authEmail">Email</label>
-          <input id="authEmail" type="email" placeholder="you@domain.com" required />
-        </div>
-        <div class="field full" id="authPasswordField">
-          <label for="authPassword">Password</label>
-          <input id="authPassword" type="password" placeholder="At least 6 characters" />
+          <label for="authEmail">Email or Handle</label>
+          <input id="authEmail" type="text" placeholder="owner@mg.app" required />
         </div>
         <div class="field full">
-          <label for="authTier">Workspace Plan</label>
-          <select id="authTier">
-            <option value="clipper">Clipper ($0/mo — Free)</option>
-            <option value="clip_host">Clip Host ($6/mo)</option>
-            <option value="creator_suite">Creator Suite ($10/mo)</option>
+          <label for="authPassword">Password (optional for local role switch)</label>
+          <input id="authPassword" type="password" placeholder="At least 6 characters for Supabase Auth" />
+        </div>
+        <div class="field full">
+          <label for="authRole">Active MG Role</label>
+          <select id="authRole">
+            <option value="mg_owner">MG Owner &amp; Creator</option>
+            <option value="schedule_designer">Schedule Designer</option>
+            <option value="market_seller">Marketplace Seller</option>
           </select>
         </div>
-        <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; margin-top:6px;">
-          <span class="small muted">Uses Supabase Auth when connected, or local workspace session.</span>
-          <button type="submit" class="btn btn-primary">Continue</button>
+        <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="submit" class="btn btn-primary">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Supabase Setup Modal -->
+  <!-- Vault Payout & Bridge Modal -->
+  <div id="payoutModal" class="modal-backdrop" onclick="backdropClose(event, 'payoutModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Owner Vault — Payout &amp; health-tracker Bridge</h3>
+        <button class="btn btn-sm" onclick="closeModal('payoutModal')">✕</button>
+      </div>
+
+      <form class="form-grid" onsubmit="handleSaveVaultConfig(event)">
+        <div class="field full">
+          <label for="vaultOwnerName">MG Owner / Brand Name</label>
+          <input id="vaultOwnerName" type="text" placeholder="MG" required />
+        </div>
+        <div class="field full">
+          <label for="vaultPayoutTarget">Payout Account / QR / PayPal Note</label>
+          <input id="vaultPayoutTarget" type="text" placeholder="e.g., PayPal / Bank QR / Owner Handle" required />
+        </div>
+        <div class="field full">
+          <label for="htStorageKey">health-tracker LocalStorage Key</label>
+          <input id="htStorageKey" type="text" placeholder="HEALTH_TRACKER_STATE" />
+        </div>
+        <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="submit" class="btn btn-primary">Save Vault Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Modal -->
   <div id="supabaseModal" class="modal-backdrop" onclick="backdropClose(event, 'supabaseModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Supabase Connection</h3>
+        <h3>Supabase Connection (MG + health-tracker)</h3>
         <button class="btn btn-sm" onclick="closeModal('supabaseModal')">✕</button>
       </div>
 
@@ -1531,7 +1122,7 @@
           <button type="submit" class="btn btn-primary">Connect &amp; Sync</button>
           <button type="button" class="btn" onclick="copySchemaSql()">Copy SQL Schema</button>
           <button type="button" class="btn" onclick="testSupabaseTables()">Check Tables</button>
-          <button type="button" class="btn" onclick="clearAllWorkspaceData()">Clear All Data</button>
+          <button type="button" class="btn" onclick="clearAllMgData()">Clear MG Data</button>
         </div>
       </form>
     </div>
@@ -1540,130 +1131,84 @@
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
-    const STORAGE_KEY = "MR_MONEY_STATE_V2";
-    const SB_CONFIG_KEY = "MR_MONEY_SB_CONFIG_V1";
+    const MG_STORAGE_KEY = "MG_PLATFORM_STATE_V1";
+    const SB_CONFIG_KEY = "MG_SB_CONFIG_V1";
 
-    const SCHEMA_SQL = `create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  email text not null unique,
-  display_name text,
-  plan_tier text not null default 'clipper' check (plan_tier in ('clipper', 'clip_host', 'creator_suite')),
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.clip_campaigns (
+    const SCHEMA_SQL = `create table if not exists public.mg_schedules (
   id uuid primary key default gen_random_uuid(),
-  host_id uuid references public.profiles(id) on delete set null,
   title text not null,
-  source_url text not null,
-  payout_model text not null default 'cpm' check (payout_model in ('cpm', 'flat')),
-  rate_amount numeric(10,2) not null default 1.50,
-  view_cap integer not null default 100000,
-  total_budget numeric(10,2) not null default 500,
-  spent_budget numeric(10,2) not null default 0,
-  rules text,
-  status text not null default 'active',
+  category text not null default 'Daily Habit Plan',
+  time_slot text not null,
+  frequency text not null default 'Daily',
+  steps text,
+  synced_health_tracker boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.clip_submissions (
+create table if not exists public.mg_listings (
   id uuid primary key default gen_random_uuid(),
-  campaign_id uuid not null references public.clip_campaigns(id) on delete cascade,
-  clipper_handle text not null,
-  clip_url text not null,
-  reported_views integer not null default 0,
-  calculated_payout numeric(10,2) not null default 0,
-  payout_destination text,
-  status text not null default 'pending_review',
-  host_note text,
+  title text not null,
+  format text not null default 'Schedule Pack',
+  price numeric(10,2) not null default 0,
+  delivery_info text,
+  description text,
+  sales_count integer not null default 0,
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.mini_web_pages (
+create table if not exists public.mg_vault_entries (
   id uuid primary key default gen_random_uuid(),
-  slug text not null unique,
-  headline text not null,
-  bio text,
-  showcase_title text,
-  showcase_url text,
-  product_name text,
-  product_price numeric(10,2) not null default 0,
-  course_name text,
-  course_price numeric(10,2) not null default 0,
-  tip_enabled boolean not null default true,
-  theme_colors jsonb not null default '{}'::jsonb,
-  revenue_digital numeric(10,2) not null default 0,
-  revenue_course numeric(10,2) not null default 0,
-  revenue_tip numeric(10,2) not null default 0,
-  updated_at timestamptz not null default now()
+  label text not null,
+  entry_type text not null default 'sale',
+  source text not null default 'MG Market',
+  amount numeric(10,2) not null default 0,
+  status text not null default 'Settled',
+  created_at timestamptz not null default now()
 );`;
 
-    const EMPTY_STATE = {
-      user: {
+    const EMPTY_MG_STATE = {
+      owner: {
+        name: "MG",
         email: "",
-        name: "Workspace",
-        tier: "clipper",
+        role: "mg_owner",
         signedIn: false
       },
-      campaigns: [],
-      submissions: [],
-      miniWeb: {
-        slug: "creator",
-        headline: "Creator Mini-Web",
-        bio: "",
-        showcase_title: "",
-        showcase_url: "",
-        product_name: "",
-        product_price: 0,
-        course_name: "",
-        course_price: 0,
-        tip_enabled: true,
-        theme_colors: {
-          pageBg: "#090d16",
-          cardBg: "#111827",
-          textColor: "#f8fafc",
-          buttonBg: "#10b981",
-          buttonText: "#04130d",
-          accent: "#38bdf8"
-        },
-        revenue_digital: 0,
-        revenue_course: 0,
-        revenue_tip: 0
-      }
+      vault: {
+        grossSales: 0,
+        withdrawn: 0,
+        payoutTarget: "",
+        htStorageKey: "HEALTH_TRACKER_STATE",
+        lastSyncedAt: ""
+      },
+      schedules: [],
+      listings: [],
+      ledger: []
     };
 
     let state = loadState();
     let sbClient = null;
-    let hostFilter = "all";
-    let authMode = "signin";
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(EMPTY_STATE);
+        const raw = localStorage.getItem(MG_STORAGE_KEY);
+        if (!raw) return structuredClone(EMPTY_MG_STATE);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(EMPTY_STATE),
+          ...structuredClone(EMPTY_MG_STATE),
           ...parsed,
-          user: { ...EMPTY_STATE.user, ...(parsed.user || {}) },
-          campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
-          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
-          miniWeb: {
-            ...EMPTY_STATE.miniWeb,
-            ...(parsed.miniWeb || {}),
-            theme_colors: {
-              ...EMPTY_STATE.miniWeb.theme_colors,
-              ...((parsed.miniWeb && parsed.miniWeb.theme_colors) || {})
-            }
-          }
+          owner: { ...EMPTY_MG_STATE.owner, ...(parsed.owner || {}) },
+          vault: { ...EMPTY_MG_STATE.vault, ...(parsed.vault || {}) },
+          schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+          listings: Array.isArray(parsed.listings) ? parsed.listings : [],
+          ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
         };
       } catch {
-        return structuredClone(EMPTY_STATE);
+        return structuredClone(EMPTY_MG_STATE);
       }
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(MG_STORAGE_KEY, JSON.stringify(state));
     }
 
     function showToast(msg) {
@@ -1682,27 +1227,56 @@ create table if not exists public.mini_web_pages (
       });
     }
 
-    function statusLabel(st) {
-      const map = {
-        pending_review: "Pending Review",
-        approved_unpaid: "Approved / Unpaid",
-        paid_out: "Paid Out",
-        needs_revision: "Needs Revision",
-        rejected: "Rejected"
-      };
-      return map[st] || st;
+    /* health-tracker Bridge */
+    function readHealthTrackerData() {
+      const key = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
+      const candidates = [key, "health_tracker_state", "health-tracker-state", "ht_state"];
+      for (const k of candidates) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const habitsCount = Array.isArray(parsed.habits) ? parsed.habits.length : (parsed.habitsCount || 0);
+            const xp = Number(parsed.xp || parsed.points || 0);
+            return { found: true, key: k, habitsCount, xp, rawObj: parsed };
+          }
+        } catch {}
+      }
+      return { found: false, key, habitsCount: 0, xp: 0, rawObj: null };
     }
 
-    function tierLabel(tier) {
-      const map = {
-        clipper: "Clipper $0",
-        clip_host: "Clip Host $6/mo",
-        creator_suite: "Creator Suite $10/mo"
-      };
-      return map[tier] || "Clipper $0";
+    function syncSchedulesToHealthTracker() {
+      const bridgeKey = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
+      let existing = {};
+      try {
+        existing = JSON.parse(localStorage.getItem(bridgeKey) || "{}");
+      } catch {
+        existing = {};
+      }
+      existing.mgSyncedSchedules = state.schedules;
+      existing.mgSyncedAt = new Date().toISOString();
+      localStorage.setItem(bridgeKey, JSON.stringify(existing));
+
+      state.schedules.forEach((s) => { s.synced_health_tracker = true; });
+      state.vault.lastSyncedAt = new Date().toLocaleTimeString();
+      saveState();
+      renderAll();
+      showToast(`Synced ${state.schedules.length} schedule(s) to health-tracker.`);
     }
 
-    /* Supabase Integration */
+    function inspectHealthTrackerBridge() {
+      const info = readHealthTrackerData();
+      state.vault.lastSyncedAt = new Date().toLocaleTimeString();
+      saveState();
+      renderAll();
+      showToast(
+        info.found
+          ? `Linked with health-tracker (${info.key}): ${info.habitsCount} habits, ${info.xp} XP.`
+          : `MG Vault ready for health-tracker (${info.key}).`
+      );
+    }
+
+    /* Supabase */
     async function initSupabaseFromStorage() {
       try {
         const raw = localStorage.getItem(SB_CONFIG_KEY);
@@ -1732,34 +1306,14 @@ create table if not exists public.mini_web_pages (
 
     async function syncFromSupabase() {
       if (!sbClient) return;
-      const [{ data: camps }, { data: subs }, { data: pages }] = await Promise.all([
-        sbClient.from("clip_campaigns").select("*").order("created_at", { ascending: false }),
-        sbClient.from("clip_submissions").select("*").order("created_at", { ascending: false }),
-        sbClient.from("mini_web_pages").select("*").limit(1)
+      const [{ data: scheds }, { data: lists }, { data: entries }] = await Promise.all([
+        sbClient.from("mg_schedules").select("*").order("created_at", { ascending: false }),
+        sbClient.from("mg_listings").select("*").order("created_at", { ascending: false }),
+        sbClient.from("mg_vault_entries").select("*").order("created_at", { ascending: false })
       ]);
-
-      state.campaigns = camps || [];
-      state.submissions = subs || [];
-      if (pages && pages.length) {
-        const p = pages[0];
-        state.miniWeb = {
-          ...state.miniWeb,
-          slug: p.slug || state.miniWeb.slug,
-          headline: p.headline || state.miniWeb.headline,
-          bio: p.bio || "",
-          showcase_title: p.showcase_title || "",
-          showcase_url: p.showcase_url || "",
-          product_name: p.product_name || "",
-          product_price: Number(p.product_price ?? 0),
-          course_name: p.course_name || "",
-          course_price: Number(p.course_price ?? 0),
-          tip_enabled: p.tip_enabled ?? true,
-          theme_colors: { ...state.miniWeb.theme_colors, ...(p.theme_colors || {}) },
-          revenue_digital: Number(p.revenue_digital ?? 0),
-          revenue_course: Number(p.revenue_course ?? 0),
-          revenue_tip: Number(p.revenue_tip ?? 0)
-        };
-      }
+      if (scheds) state.schedules = scheds;
+      if (lists) state.listings = lists;
+      if (entries) state.ledger = entries;
       saveState();
       renderAll();
     }
@@ -1793,39 +1347,33 @@ create table if not exists public.mini_web_pages (
         localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
         await syncFromSupabase();
         updateDbBadge(true);
-        showToast("Connected to Supabase.");
+        showToast("Connected MG to Supabase.");
         closeModal("supabaseModal");
       } catch (err) {
         updateDbBadge(false);
-        showToast("Connection failed: " + (err.message || "Check URL/Key"));
+        showToast("Supabase error: " + (err.message || "Check URL/Key"));
       }
     }
 
     function copySchemaSql() {
       navigator.clipboard?.writeText(SCHEMA_SQL);
-      showToast("Copied MR MONEY SQL schema.");
+      showToast("Copied MG SQL schema.");
     }
 
     async function testSupabaseTables() {
-      if (!sbClient) {
-        return showToast("Connect Supabase URL & Key first.");
-      }
-      const { error } = await sbClient.from("clip_campaigns").select("id").limit(1);
-      if (error) {
-        showToast("Table check error: " + error.message);
-      } else {
-        showToast("Supabase tables reachable.");
-      }
+      if (!sbClient) return showToast("Connect Supabase first.");
+      const { error } = await sbClient.from("mg_listings").select("id").limit(1);
+      showToast(error ? "Table error: " + error.message : "MG Supabase tables connected.");
     }
 
-    function clearAllWorkspaceData() {
-      state = structuredClone(EMPTY_STATE);
+    function clearAllMgData() {
+      state = structuredClone(EMPTY_MG_STATE);
       saveState();
       renderAll();
-      showToast("Cleared all local workspace data.");
+      showToast("Cleared MG workspace data.");
     }
 
-    /* Navigation & Auth */
+    /* Navigation & Modals */
     function switchTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tabName);
@@ -1836,29 +1384,11 @@ create table if not exists public.mini_web_pages (
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function selectTierAndOpen(tier) {
-      state.user.tier = tier;
-      saveState();
-      renderUserChip();
-      const tabMap = {
-        clipper: "clipper",
-        clip_host: "host",
-        creator_suite: "miniweb"
-      };
-      switchTab(tabMap[tier] || "overview");
-      showToast("Switched to " + tierLabel(tier));
-    }
-
     function openAuthModal(mode) {
-      authMode = mode;
       document.getElementById("authModalTitle").textContent =
-        mode === "signup"
-          ? "Create MR MONEY Account"
-          : mode === "upgrade"
-          ? "Switch Workspace Plan"
-          : "Sign In to MR MONEY";
-      document.getElementById("authEmail").value = state.user.email || "";
-      document.getElementById("authTier").value = state.user.tier || "clipper";
+        mode === "signup" ? "Create MG Account" : mode === "upgrade" ? "Switch MG Role" : "Sign In to MG";
+      document.getElementById("authEmail").value = state.owner.email || "";
+      document.getElementById("authRole").value = state.owner.role || "mg_owner";
       document.getElementById("authModal").classList.add("open");
     }
 
@@ -1866,39 +1396,51 @@ create table if not exists public.mini_web_pages (
       e.preventDefault();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      const tier = document.getElementById("authTier").value;
+      const role = document.getElementById("authRole").value;
 
-      if (sbClient && password && password.length >= 6 && authMode !== "upgrade") {
-        try {
-          if (authMode === "signup") {
-            await sbClient.auth.signUp({ email, password });
-          } else {
-            await sbClient.auth.signInWithPassword({ email, password });
-          }
-        } catch {}
+      if (sbClient && password && password.length >= 6 && email.includes("@")) {
+        try { await sbClient.auth.signInWithPassword({ email, password }); } catch {}
       }
 
-      state.user = {
+      state.owner = {
         email,
-        name: email.split("@")[0] || "Workspace",
-        tier,
+        name: email.split("@")[0] || "MG",
+        role,
         signedIn: true
       };
       saveState();
-      renderUserChip();
+      renderAll();
       closeModal("authModal");
-      showToast(`Active as ${state.user.name} (${tierLabel(tier)})`);
+      showToast(`Signed in as ${state.owner.name}`);
     }
 
     async function signOutUser() {
       if (sbClient) {
         try { await sbClient.auth.signOut(); } catch {}
       }
-      state.user.signedIn = false;
-      state.user.name = "Workspace";
+      state.owner.signedIn = false;
+      state.owner.name = "MG";
       saveState();
-      renderUserChip();
+      renderAll();
       showToast("Signed out.");
+    }
+
+    function openPayoutSetupModal() {
+      document.getElementById("vaultOwnerName").value = state.owner.name || "MG";
+      document.getElementById("vaultPayoutTarget").value = state.vault.payoutTarget || "";
+      document.getElementById("htStorageKey").value = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
+      document.getElementById("payoutModal").classList.add("open");
+    }
+
+    function handleSaveVaultConfig(e) {
+      e.preventDefault();
+      state.owner.name = document.getElementById("vaultOwnerName").value.trim() || "MG";
+      state.vault.payoutTarget = document.getElementById("vaultPayoutTarget").value.trim();
+      state.vault.htStorageKey = document.getElementById("htStorageKey").value.trim() || "HEALTH_TRACKER_STATE";
+      saveState();
+      renderAll();
+      closeModal("payoutModal");
+      showToast("Saved Owner Vault & health-tracker bridge settings.");
     }
 
     function closeModal(id) {
@@ -1909,478 +1451,216 @@ create table if not exists public.mini_web_pages (
       if (e.target.id === id) closeModal(id);
     }
 
-    /* Payout Math */
-    function computePayout(campaign, views) {
-      if (!campaign) return 0;
-      const cappedViews = Math.max(0, Math.min(Number(views || 0), Number(campaign.view_cap || 100000)));
-      if (campaign.payout_model === "flat") {
-        return Number(campaign.rate_amount || 0);
-      }
-      return Number(((cappedViews / 1000) * Number(campaign.rate_amount || 0)).toFixed(2));
-    }
-
-    function updateRateLabel() {
-      const model = document.getElementById("campModel").value;
-      document.getElementById("campRateLabel").textContent =
-        model === "flat" ? "Flat Bounty ($ per approved clip)" : "CPM Rate ($ per 1K views)";
-    }
-
-    function updateEstimatedPayout() {
-      const campId = document.getElementById("subCampaignSelect").value;
-      const views = Number(document.getElementById("subViews").value || 0);
-      const camp = state.campaigns.find((c) => c.id === campId);
-      const est = computePayout(camp, views);
-      document.getElementById("subEstimatePreview").textContent = fmtMoney(est);
-    }
-
-    /* Clip Submission & Campaign Actions */
-    async function handleClipSubmit(e) {
+    /* Schedule Actions */
+    async function handleCreateSchedule(e) {
       e.preventDefault();
-      const campaign_id = document.getElementById("subCampaignSelect").value;
-      if (!campaign_id) {
-        return showToast("Create a campaign in Clip Host ($6/mo) first.");
-      }
-      const clipper_handle = document.getElementById("subClipperHandle").value.trim();
-      const clip_url = document.getElementById("subClipUrl").value.trim();
-      const reported_views = Number(document.getElementById("subViews").value || 0);
-      const payout_destination = document.getElementById("subPayoutInfo").value.trim();
-      const camp = state.campaigns.find((c) => c.id === campaign_id);
-      const calculated_payout = computePayout(camp, reported_views);
-
-      const newSub = {
-        id: "sub-" + Date.now(),
-        campaign_id,
-        clipper_handle,
-        clip_url,
-        reported_views,
-        calculated_payout,
-        payout_destination,
-        status: "pending_review",
-        host_note: ""
+      const item = {
+        id: "sched-" + Date.now(),
+        title: document.getElementById("schedTitle").value.trim(),
+        category: document.getElementById("schedCategory").value,
+        time_slot: document.getElementById("schedTimeSlot").value.trim(),
+        frequency: document.getElementById("schedFrequency").value,
+        steps: document.getElementById("schedSteps").value.trim(),
+        synced_health_tracker: false
       };
-
-      state.submissions.unshift(newSub);
+      state.schedules.unshift(item);
       saveState();
-
       if (sbClient) {
-        try {
-          await sbClient.from("clip_submissions").insert([newSub]);
-        } catch {}
+        try { await sbClient.from("mg_schedules").insert([item]); } catch {}
       }
-
-      document.getElementById("subClipUrl").value = "";
+      document.getElementById("scheduleForm").reset();
       renderAll();
-      showToast(`Submitted clip (${fmtMoney(calculated_payout)} est. payout).`);
+      showToast("Saved schedule.");
     }
 
-    async function handleCreateCampaign(e) {
+    function turnScheduleIntoListing(schedId) {
+      const s = state.schedules.find((x) => x.id === schedId);
+      if (!s) return;
+      switchTab("marketplace");
+      document.getElementById("listTitle").value = s.title;
+      document.getElementById("listFormat").value = "Schedule Pack";
+      document.getElementById("listDesc").value = `${s.category} (${s.frequency}, ${s.time_slot}) — ${s.steps || ""}`.trim();
+      showToast("Loaded schedule into Marketplace Designer.");
+    }
+
+    function deleteSchedule(schedId) {
+      state.schedules = state.schedules.filter((x) => x.id !== schedId);
+      saveState();
+      renderAll();
+      showToast("Removed schedule.");
+    }
+
+    /* Marketplace Actions */
+    async function handleCreateListing(e) {
       e.preventDefault();
-      const camp = {
-        id: "camp-" + Date.now(),
-        title: document.getElementById("campTitle").value.trim(),
-        source_url: document.getElementById("campSourceUrl").value.trim(),
-        payout_model: document.getElementById("campModel").value,
-        rate_amount: Number(document.getElementById("campRate").value || 1.5),
-        total_budget: Number(document.getElementById("campBudget").value || 500),
-        spent_budget: 0,
-        view_cap: Number(document.getElementById("campCap").value || 100000),
-        rules: document.getElementById("campRules").value.trim(),
-        status: "active"
+      const listing = {
+        id: "list-" + Date.now(),
+        title: document.getElementById("listTitle").value.trim(),
+        format: document.getElementById("listFormat").value,
+        price: Number(document.getElementById("listPrice").value || 0),
+        delivery_info: document.getElementById("listDelivery").value.trim(),
+        description: document.getElementById("listDesc").value.trim(),
+        sales_count: 0
       };
-
-      state.campaigns.unshift(camp);
+      state.listings.unshift(listing);
       saveState();
-
       if (sbClient) {
-        try {
-          await sbClient.from("clip_campaigns").insert([camp]);
-        } catch {}
+        try { await sbClient.from("mg_listings").insert([listing]); } catch {}
       }
-
-      document.getElementById("createCampaignForm").reset();
-      updateRateLabel();
+      document.getElementById("listingForm").reset();
       renderAll();
-      showToast("Published new campaign.");
+      showToast("Published listing to marketplace.");
     }
 
-    function setHostFilter(filter) {
-      hostFilter = filter;
-      document.querySelectorAll("#hostFilterRow .chip-filter").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.filter === filter);
-      });
-      renderHostQueue();
-    }
+    async function sellListingToVault(listingId) {
+      const item = state.listings.find((x) => x.id === listingId);
+      if (!item) return;
+      const amt = Number(item.price || 0);
+      item.sales_count = Number(item.sales_count || 0) + 1;
+      state.vault.grossSales = Number((Number(state.vault.grossSales || 0) + amt).toFixed(2));
 
-    async function updateSubmissionReview(subId, newStatus, newNote) {
-      const sub = state.submissions.find((s) => s.id === subId);
-      if (!sub) return;
-      sub.status = newStatus;
-      if (typeof newNote === "string") sub.host_note = newNote;
-
-      recalculateCampaignSpends();
+      const entry = {
+        id: "tx-" + Date.now(),
+        label: item.title,
+        entry_type: "Sale",
+        source: "MG Market × health-tracker",
+        amount: amt,
+        status: "In Vault"
+      };
+      state.ledger.unshift(entry);
       saveState();
 
       if (sbClient) {
         try {
-          await sbClient
-            .from("clip_submissions")
-            .update({ status: sub.status, host_note: sub.host_note })
-            .eq("id", subId);
+          await sbClient.from("mg_listings").update({ sales_count: item.sales_count }).eq("id", listingId);
+          await sbClient.from("mg_vault_entries").insert([entry]);
         } catch {}
       }
 
       renderAll();
-      showToast("Updated status: " + statusLabel(newStatus));
+      showToast(`Sold "${item.title}" for ${fmtMoney(amt)} -> added to MG Vault.`);
     }
 
-    function recalculateCampaignSpends() {
-      state.campaigns.forEach((c) => {
-        const committed = state.submissions
-          .filter((s) => s.campaign_id === c.id && (s.status === "approved_unpaid" || s.status === "paid_out"))
-          .reduce((acc, s) => acc + Number(s.calculated_payout || 0), 0);
-        c.spent_budget = Number(committed.toFixed(2));
+    function recordVaultWithdrawal() {
+      const available = Math.max(0, Number(state.vault.grossSales || 0) - Number(state.vault.withdrawn || 0));
+      if (available <= 0) {
+        return showToast("No available balance in MG Vault yet.");
+      }
+      state.vault.withdrawn = Number((Number(state.vault.withdrawn || 0) + available).toFixed(2));
+      state.ledger.unshift({
+        id: "tx-" + Date.now(),
+        label: "Owner Payout Settlement",
+        entry_type: "Withdrawal",
+        source: state.vault.payoutTarget || "MG Vault",
+        amount: -available,
+        status: "Settled"
       });
-    }
-
-    /* Mini-Web Builder & Revenue */
-    function populateMiniWebForm() {
-      const mw = state.miniWeb;
-      document.getElementById("mwSlug").value = mw.slug;
-      document.getElementById("mwHeadline").value = mw.headline;
-      document.getElementById("mwBio").value = mw.bio;
-      document.getElementById("mwShowcaseTitle").value = mw.showcase_title;
-      document.getElementById("mwShowcaseUrl").value = mw.showcase_url;
-      document.getElementById("mwProductName").value = mw.product_name;
-      document.getElementById("mwProductPrice").value = mw.product_price;
-      document.getElementById("mwCourseName").value = mw.course_name;
-      document.getElementById("mwCoursePrice").value = mw.course_price;
-      document.getElementById("mwTipWidget").checked = Boolean(mw.tip_enabled);
-
-      const tc = mw.theme_colors;
-      document.getElementById("colPageBg").value = tc.pageBg;
-      document.getElementById("colCardBg").value = tc.cardBg;
-      document.getElementById("colText").value = tc.textColor;
-      document.getElementById("colBtnBg").value = tc.buttonBg;
-      document.getElementById("colBtnText").value = tc.buttonText;
-      document.getElementById("colAccent").value = tc.accent;
-    }
-
-    function syncMiniWebFromForm() {
-      state.miniWeb = {
-        ...state.miniWeb,
-        slug: document.getElementById("mwSlug").value.trim() || "creator",
-        headline: document.getElementById("mwHeadline").value,
-        bio: document.getElementById("mwBio").value,
-        showcase_title: document.getElementById("mwShowcaseTitle").value,
-        showcase_url: document.getElementById("mwShowcaseUrl").value,
-        product_name: document.getElementById("mwProductName").value,
-        product_price: Number(document.getElementById("mwProductPrice").value || 0),
-        course_name: document.getElementById("mwCourseName").value,
-        course_price: Number(document.getElementById("mwCoursePrice").value || 0),
-        tip_enabled: document.getElementById("mwTipWidget").checked,
-        theme_colors: {
-          pageBg: document.getElementById("colPageBg").value,
-          cardBg: document.getElementById("colCardBg").value,
-          textColor: document.getElementById("colText").value,
-          buttonBg: document.getElementById("colBtnBg").value,
-          buttonText: document.getElementById("colBtnText").value,
-          accent: document.getElementById("colAccent").value
-        }
-      };
-      renderMiniWebPreview();
-      renderMiniWebStats();
-    }
-
-    async function handleSaveMiniWeb(e) {
-      e.preventDefault();
-      syncMiniWebFromForm();
       saveState();
-      if (sbClient) {
-        try {
-          await sbClient.from("mini_web_pages").upsert([{
-            slug: state.miniWeb.slug,
-            headline: state.miniWeb.headline,
-            bio: state.miniWeb.bio,
-            showcase_title: state.miniWeb.showcase_title,
-            showcase_url: state.miniWeb.showcase_url,
-            product_name: state.miniWeb.product_name,
-            product_price: state.miniWeb.product_price,
-            course_name: state.miniWeb.course_name,
-            course_price: state.miniWeb.course_price,
-            tip_enabled: state.miniWeb.tip_enabled,
-            theme_colors: state.miniWeb.theme_colors,
-            revenue_digital: state.miniWeb.revenue_digital,
-            revenue_course: state.miniWeb.revenue_course,
-            revenue_tip: state.miniWeb.revenue_tip
-          }], { onConflict: "slug" });
-        } catch {}
-      }
-      showToast("Saved Mini-Web settings.");
+      renderAll();
+      showToast(`Recorded withdrawal of ${fmtMoney(available)}.`);
     }
 
-    function recordMiniWebSale(kind) {
-      const mw = state.miniWeb;
-      if (kind === "digital") {
-        const amt = Number(mw.product_price || 0);
-        mw.revenue_digital = Number((mw.revenue_digital + amt).toFixed(2));
-        showToast(`Recorded product sale: ${fmtMoney(amt)}`);
-      } else if (kind === "course") {
-        const amt = Number(mw.course_price || 0);
-        mw.revenue_course = Number((mw.revenue_course + amt).toFixed(2));
-        showToast(`Recorded course sale: ${fmtMoney(amt)}`);
+    /* Render */
+    function renderAll() {
+      const ht = readHealthTrackerData();
+      const gross = Number(state.vault.grossSales || 0);
+      const withdrawn = Number(state.vault.withdrawn || 0);
+      const available = Math.max(0, gross - withdrawn);
+
+      document.getElementById("chipUserName").textContent = state.owner.name || "MG";
+      document.getElementById("chipLinkBadge").textContent = ht.found
+        ? `health-tracker: ${ht.habitsCount} habits`
+        : "health-tracker: Linked";
+
+      document.getElementById("snapVaultBalance").textContent = fmtMoney(available);
+      document.getElementById("snapListingCount").textContent = String(state.listings.length);
+      document.getElementById("snapScheduleCount").textContent = String(state.schedules.length);
+      document.getElementById("snapHtHabits").textContent = String(ht.habitsCount);
+
+      // Schedules
+      const sGrid = document.getElementById("scheduleListGrid");
+      if (!state.schedules.length) {
+        sGrid.innerHTML = `<div class="empty-state">No schedules designed yet. Use the form above to build your first schedule.</div>`;
       } else {
-        mw.revenue_tip = Number((mw.revenue_tip + 10).toFixed(2));
-        showToast("Recorded tip: $10.00");
-      }
-      saveState();
-      renderMiniWebStats();
-      renderSnapshot();
-    }
-
-    function renderMiniWebPreview() {
-      const mw = state.miniWeb;
-      const tc = mw.theme_colors;
-      const box = document.getElementById("miniWebPreview");
-      box.style.background = tc.pageBg;
-      box.style.color = tc.textColor;
-
-      document.getElementById("prevHandle").textContent = `${mw.slug}.mrmoney.app`;
-      document.getElementById("prevHandle").style.color = tc.accent;
-      document.getElementById("prevHeadline").textContent = mw.headline || "Creator Mini-Web";
-      document.getElementById("prevBio").textContent = mw.bio || "";
-
-      ["prevShowcaseBox", "prevProductBox", "prevCourseBox", "prevTipBox"].forEach((id) => {
-        document.getElementById(id).style.background = tc.cardBg;
-      });
-
-      document.getElementById("prevShowcaseTitle").textContent = mw.showcase_title || "—";
-      document.getElementById("prevProductName").textContent = mw.product_name || "—";
-      document.getElementById("prevCourseName").textContent = mw.course_name || "—";
-
-      ["prevProductBtn", "prevCourseBtn", "prevTipBtn"].forEach((id) => {
-        const btn = document.getElementById(id);
-        btn.style.background = tc.buttonBg;
-        btn.style.color = tc.buttonText;
-      });
-
-      document.getElementById("prevProductBtn").textContent = `Buy $${Number(mw.product_price || 0)}`;
-      document.getElementById("prevCourseBtn").textContent = `Enroll $${Number(mw.course_price || 0)}`;
-      document.getElementById("prevTipBox").classList.toggle("hidden", !mw.tip_enabled);
-    }
-
-    function renderMiniWebStats() {
-      const mw = state.miniWeb;
-      const total = Number(mw.revenue_digital || 0) + Number(mw.revenue_course || 0) + Number(mw.revenue_tip || 0);
-      document.getElementById("mwTotalSales").textContent = fmtMoney(total);
-      document.getElementById("mwDigitalSales").textContent = fmtMoney(mw.revenue_digital);
-      document.getElementById("mwCourseSales").textContent = fmtMoney(mw.revenue_course);
-      document.getElementById("mwTipSales").textContent = fmtMoney(mw.revenue_tip);
-      document.getElementById("mwDigitalCount").textContent = mw.product_name ? "1 product configured" : "0 products configured";
-      document.getElementById("mwCourseCount").textContent = mw.course_name ? "1 course configured" : "0 courses configured";
-    }
-
-    /* Rendering */
-    function renderUserChip() {
-      const u = state.user;
-      document.getElementById("chipUserName").textContent = u.signedIn ? u.name : "Workspace";
-      const badge = document.getElementById("chipTierBadge");
-      badge.textContent = tierLabel(u.tier);
-      badge.className = "tier-badge tier-" + (u.tier || "clipper");
-
-      const signedIn = Boolean(u.signedIn);
-      document.getElementById("authGuestButtons").classList.toggle("hidden", signedIn);
-      document.getElementById("authUserButtons").classList.toggle("hidden", !signedIn);
-    }
-
-    function renderSnapshot() {
-      const totalPool = state.campaigns.reduce((acc, c) => acc + Number(c.total_budget || 0), 0);
-      const paidOut = state.submissions
-        .filter((s) => s.status === "paid_out")
-        .reduce((acc, s) => acc + Number(s.calculated_payout || 0), 0);
-      const mwTotal =
-        Number(state.miniWeb.revenue_digital || 0) +
-        Number(state.miniWeb.revenue_course || 0) +
-        Number(state.miniWeb.revenue_tip || 0);
-
-      document.getElementById("snapTotalPool").textContent = fmtMoney(totalPool);
-      document.getElementById("snapPaidOut").textContent = fmtMoney(paidOut);
-      document.getElementById("snapCampaignCount").textContent = String(state.campaigns.length);
-      document.getElementById("snapMiniWebRev").textContent = fmtMoney(mwTotal);
-    }
-
-    function renderClipperSection() {
-      const buckets = {
-        pending_review: { sum: 0, count: 0 },
-        approved_unpaid: { sum: 0, count: 0 },
-        paid_out: { sum: 0, count: 0 },
-        rejected_rev: { sum: 0, count: 0 }
-      };
-
-      state.submissions.forEach((s) => {
-        const amt = Number(s.calculated_payout || 0);
-        if (s.status === "pending_review") {
-          buckets.pending_review.sum += amt;
-          buckets.pending_review.count += 1;
-        } else if (s.status === "approved_unpaid") {
-          buckets.approved_unpaid.sum += amt;
-          buckets.approved_unpaid.count += 1;
-        } else if (s.status === "paid_out") {
-          buckets.paid_out.sum += amt;
-          buckets.paid_out.count += 1;
-        } else {
-          buckets.rejected_rev.sum += amt;
-          buckets.rejected_rev.count += 1;
-        }
-      });
-
-      document.getElementById("bucketPending").textContent = fmtMoney(buckets.pending_review.sum);
-      document.getElementById("bucketPendingCount").textContent = `${buckets.pending_review.count} clips awaiting review`;
-      document.getElementById("bucketApproved").textContent = fmtMoney(buckets.approved_unpaid.sum);
-      document.getElementById("bucketApprovedCount").textContent = `${buckets.approved_unpaid.count} clips approved / unpaid`;
-      document.getElementById("bucketPaid").textContent = fmtMoney(buckets.paid_out.sum);
-      document.getElementById("bucketPaidCount").textContent = `${buckets.paid_out.count} clips paid out`;
-      document.getElementById("bucketRejected").textContent = fmtMoney(buckets.rejected_rev.sum);
-      document.getElementById("bucketRejectedCount").textContent = `${buckets.rejected_rev.count} clips rejected / revision`;
-
-      const tbody = document.getElementById("clipperLedgerBody");
-      if (!state.submissions.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No clip submissions yet.</td></tr>`;
-      } else {
-        tbody.innerHTML = state.submissions.map((s) => {
-          const camp = state.campaigns.find((c) => c.id === s.campaign_id);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(camp ? camp.title : "Campaign")}</strong><div class="small muted">${escapeHtml(s.clipper_handle)}</div></td>
-              <td><a href="${escapeAttr(s.clip_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">Open Clip ↗</a></td>
-              <td>${Number(s.reported_views || 0).toLocaleString("en-US")}</td>
-              <td><strong>${fmtMoney(s.calculated_payout)}</strong></td>
-              <td><span class="status-pill st-${escapeAttr(s.status)}">${escapeHtml(statusLabel(s.status))}</span></td>
-              <td class="small muted">${escapeHtml(s.host_note || "—")}</td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      const select = document.getElementById("subCampaignSelect");
-      const submitBtn = document.getElementById("submitClipBtn");
-      if (!state.campaigns.length) {
-        select.innerHTML = `<option value="">No campaigns yet — create one in Clip Host ($6/mo)</option>`;
-        submitBtn.disabled = true;
-      } else {
-        submitBtn.disabled = false;
-        const currentVal = select.value;
-        select.innerHTML = state.campaigns.map((c) => {
-          const rateText = c.payout_model === "flat" ? `$${c.rate_amount} flat` : `$${c.rate_amount}/1K views`;
-          return `<option value="${escapeAttr(c.id)}">${escapeHtml(c.title)} (${rateText})</option>`;
-        }).join("");
-        if (currentVal && state.campaigns.some((c) => c.id === currentVal)) {
-          select.value = currentVal;
-        }
-      }
-      updateEstimatedPayout();
-
-      document.getElementById("clipperCampaignGrid").innerHTML = renderCampaignCardsHTML(false);
-    }
-
-    function renderCampaignCardsHTML(isHostView) {
-      if (!state.campaigns.length) {
-        return `<div class="empty-state">No campaigns published yet. Go to <strong>Clip Host ($6/mo)</strong> to create your first campaign.</div>`;
-      }
-      return state.campaigns.map((c) => {
-        const total = Math.max(1, Number(c.total_budget || 0));
-        const spent = Math.min(total, Number(c.spent_budget || 0));
-        const remaining = Math.max(0, total - spent);
-        const pct = Math.min(100, Math.round((spent / total) * 100));
-        const rateBadge = c.payout_model === "flat"
-          ? `$${Number(c.rate_amount).toFixed(2)} / clip`
-          : `$${Number(c.rate_amount).toFixed(2)} / 1K views`;
-
-        return `
-          <div class="campaign-card">
+        sGrid.innerHTML = state.schedules.map((s) => `
+          <div class="item-card">
             <div>
-              <div class="campaign-top">
-                <div>
-                  <div style="font-weight:800; font-size:1rem;">${escapeHtml(c.title)}</div>
-                  <div class="small muted" style="margin-top:3px;">${escapeHtml(c.rules || "")}</div>
-                </div>
-                <span class="rate-pill">${escapeHtml(rateBadge)}</span>
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                <span class="badge b-sky">${escapeHtml(s.category)}</span>
+                <span class="small muted">${escapeHtml(s.frequency)} • ${escapeHtml(s.time_slot)}</span>
               </div>
-
-              <div class="progress-wrap">
-                <div class="progress-bar" style="width:${pct}%;"></div>
-              </div>
-              <div class="budget-stats">
-                <span>Allocated: <strong>${fmtMoney(spent)}</strong> / ${fmtMoney(total)} (${pct}%)</span>
-                <span>Remaining: <strong style="color:var(--emerald-bright);">${fmtMoney(remaining)}</strong></span>
-              </div>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">${escapeHtml(s.title)}</h3>
+              <p class="small muted" style="margin-top:4px;">${escapeHtml(s.steps || "")}</p>
             </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="small muted">Cap: ${Number(c.view_cap || 100000).toLocaleString("en-US")} views/clip</span>
-              ${
-                isHostView
-                  ? `<a class="btn btn-sm" href="${escapeAttr(c.source_url)}" target="_blank" rel="noopener">Source Assets ↗</a>`
-                  : `<button class="btn btn-sm btn-primary" onclick="pickCampaignForSubmit('${escapeAttr(c.id)}')">Clip Campaign</button>`
-              }
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+              <span class="small mono" style="color:${s.synced_health_tracker ? "var(--emerald-bright)" : "var(--muted)"}">
+                ${s.synced_health_tracker ? "✓ Synced health-tracker" : "Not synced yet"}
+              </span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-primary" onclick="turnScheduleIntoListing('${escapeAttr(s.id)}')">Sell Schedule</button>
+                <button class="btn btn-sm" onclick="deleteSchedule('${escapeAttr(s.id)}')">Delete</button>
+              </div>
             </div>
           </div>
-        `;
-      }).join("");
-    }
-
-    function pickCampaignForSubmit(campId) {
-      document.getElementById("subCampaignSelect").value = campId;
-      updateEstimatedPayout();
-      document.getElementById("submitClipForm").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    function renderHostQueue() {
-      document.getElementById("hostCampaignGrid").innerHTML = renderCampaignCardsHTML(true);
-
-      const list = document.getElementById("hostQueueList");
-      const filtered = state.submissions.filter((s) => hostFilter === "all" || s.status === hostFilter);
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="empty-state">No submissions in this filter yet.</div>`;
-        return;
+        `).join("");
       }
 
-      list.innerHTML = filtered.map((s) => {
-        const camp = state.campaigns.find((c) => c.id === s.campaign_id);
-        return `
-          <div class="queue-item">
+      // Marketplace
+      const mGrid = document.getElementById("marketplaceGrid");
+      if (!state.listings.length) {
+        mGrid.innerHTML = `<div class="empty-state">No marketplace listings yet. Design your first item above to put it up for sale.</div>`;
+      } else {
+        mGrid.innerHTML = state.listings.map((item) => `
+          <div class="item-card">
             <div>
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong>${escapeHtml(s.clipper_handle)}</strong>
-                <span class="status-pill st-${escapeAttr(s.status)}">${escapeHtml(statusLabel(s.status))}</span>
+              <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                <span class="badge b-emerald">${escapeHtml(item.format)}</span>
+                <span class="price-tag">${fmtMoney(item.price)}</span>
               </div>
-              <div class="small muted" style="margin-top:3px;">
-                ${escapeHtml(camp ? camp.title : "Campaign")} • ${Number(s.reported_views || 0).toLocaleString("en-US")} views • <strong style="color:var(--emerald-bright);">${fmtMoney(s.calculated_payout)}</strong>
-              </div>
-              <div class="small" style="margin-top:2px;">
-                <a href="${escapeAttr(s.clip_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">Clip Link ↗</a>
-                <span class="muted"> • Payout: ${escapeHtml(s.payout_destination || "—")}</span>
-              </div>
+              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">${escapeHtml(item.title)}</h3>
+              <p class="small muted" style="margin-top:4px;">${escapeHtml(item.description || "")}</p>
+              <div class="small mono muted" style="margin-top:6px;">Delivery: ${escapeHtml(item.delivery_info || "—")}</div>
             </div>
-
-            <div>
-              <label class="small muted">Status</label>
-              <select onchange="updateSubmissionReview('${escapeAttr(s.id)}', this.value, document.getElementById('note-${escapeAttr(s.id)}').value)">
-                <option value="pending_review" ${s.status === "pending_review" ? "selected" : ""}>Pending Review</option>
-                <option value="approved_unpaid" ${s.status === "approved_unpaid" ? "selected" : ""}>Approved / Unpaid</option>
-                <option value="paid_out" ${s.status === "paid_out" ? "selected" : ""}>Paid Out</option>
-                <option value="needs_revision" ${s.status === "needs_revision" ? "selected" : ""}>Needs Revision</option>
-                <option value="rejected" ${s.status === "rejected" ? "selected" : ""}>Rejected</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="small muted">Host Note</label>
-              <input id="note-${escapeAttr(s.id)}" type="text" value="${escapeAttr(s.host_note || "")}" placeholder="Feedback note..." onchange="updateSubmissionReview('${escapeAttr(s.id)}', '${escapeAttr(s.status)}', this.value)" />
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="small muted">Sold: <strong>${Number(item.sales_count || 0)}</strong></span>
+              <button class="btn btn-sm btn-primary" onclick="sellListingToVault('${escapeAttr(item.id)}')">Record Sale to Vault</button>
             </div>
           </div>
-        `;
-      }).join("");
+        `).join("");
+      }
+
+      // Vault
+      const totalSalesCount = state.listings.reduce((a, b) => a + Number(b.sales_count || 0), 0);
+      document.getElementById("vaultAvailable").textContent = fmtMoney(available);
+      document.getElementById("vaultGrossSales").textContent = fmtMoney(gross);
+      document.getElementById("vaultOrderCount").textContent = `${totalSalesCount} sale(s) recorded`;
+      document.getElementById("vaultWithdrawn").textContent = fmtMoney(withdrawn);
+      document.getElementById("vaultPayoutMethod").textContent = state.vault.payoutTarget
+        ? `Target: ${state.vault.payoutTarget}`
+        : "Payout target: Not set";
+      document.getElementById("vaultHtStatus").textContent = ht.found ? "Linked" : "Ready";
+      document.getElementById("vaultHtDetail").textContent = `${ht.habitsCount} habits • ${ht.xp} XP`;
+      document.getElementById("vaultOwnerDisplay").textContent = `${state.owner.name || "MG"} Vault`;
+      document.getElementById("vaultDestinationDetail").textContent = state.vault.payoutTarget
+        ? `Payout destination: ${state.vault.payoutTarget}`
+        : "Set your payout destination or health-tracker key.";
+      document.getElementById("bridgeLogText").textContent =
+        `Bridge key: ${state.vault.htStorageKey} ${state.vault.lastSyncedAt ? "• Last check: " + state.vault.lastSyncedAt : ""}`;
+
+      const tbody = document.getElementById("vaultLedgerBody");
+      if (!state.ledger.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No MG Vault transactions yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.ledger.map((tx) => `
+          <tr>
+            <td><strong>${escapeHtml(tx.label)}</strong></td>
+            <td>${escapeHtml(tx.entry_type)}</td>
+            <td class="small muted">${escapeHtml(tx.source)}</td>
+            <td><strong>${tx.amount < 0 ? "-" + fmtMoney(Math.abs(tx.amount)) : fmtMoney(tx.amount)}</strong></td>
+            <td><span class="badge b-emerald">${escapeHtml(tx.status)}</span></td>
+          </tr>
+        `).join("");
+      }
     }
 
     function escapeHtml(str) {
@@ -2393,17 +1673,6 @@ create table if not exists public.mini_web_pages (
 
     function escapeAttr(str) {
       return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    function renderAll() {
-      recalculateCampaignSpends();
-      renderUserChip();
-      renderSnapshot();
-      renderClipperSection();
-      renderHostQueue();
-      populateMiniWebForm();
-      renderMiniWebPreview();
-      renderMiniWebStats();
     }
 
     renderAll();
