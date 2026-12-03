@@ -1,87 +1,137 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MG — Notion-Style Calendar, File Marketplace & Owner Vault</title>
+  <title>MG — Digital Product Market, Link &amp; Web Studio &amp; Owner Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070b14;
-      --card: rgba(15, 23, 42, 0.9);
-      --card-solid: #111a2e;
-      --card-hover: #16223d;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(16, 185, 129, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --sky: #38bdf8;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --violet: #a78bfa;
-      --radius-lg: 20px;
+      /* High-Contrast Black & White Luxury Editorial Default Tokens */
+      --bg: #050505;
+      --bg-secondary: #0c0c0c;
+      --card: rgba(14, 14, 14, 0.94);
+      --card-solid: #111111;
+      --card-hover: #191919;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --text: #ffffff;
+      --text-inverse: #050505;
+      --muted: #a3a3a3;
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.1);
+      --grid-color: rgba(255, 255, 255, 0.055);
+      --grid-opacity: 0.72;
+      --radius-lg: 22px;
       --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.13), transparent 40%),
-        radial-gradient(circle at 50% 95%, rgba(167, 139, 250, 0.08), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
-      overflow-x: hidden;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .grid-bg {
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+    }
+
+    /* Configurable Background Texture Layer */
+    .bg-texture-layer {
       position: fixed;
       inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 38px 38px;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 88%);
       pointer-events: none;
       z-index: 0;
+      opacity: var(--grid-opacity);
+      transition: opacity 0.25s var(--ease), background-image 0.25s var(--ease), background-size 0.25s var(--ease);
+    }
+
+    .bg-texture-layer.tex-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(circle at 50% 20%, black 38%, transparent 92%);
+    }
+
+    .bg-texture-layer.tex-dots {
+      background-image: radial-gradient(var(--grid-color) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+      mask-image: radial-gradient(circle at 50% 25%, black 42%, transparent 95%);
+    }
+
+    .bg-texture-layer.tex-lines {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--grid-color),
+        var(--grid-color) 1px,
+        transparent 1px,
+        transparent 18px
+      );
+      mask-image: radial-gradient(circle at 50% 30%, black 45%, transparent 95%);
+    }
+
+    .bg-texture-layer.tex-none {
+      background-image: none;
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.65; }
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.65;
+      }
     }
 
-    .anim-in { animation: fadeUp 0.4s var(--ease) both; }
+    .anim-in {
+      animation: fadeUp 0.35s var(--ease) both;
+    }
 
     .container {
-      width: min(1280px, 100% - 28px);
+      width: min(1240px, 100% - 28px);
       margin: 0 auto;
       position: relative;
       z-index: 1;
     }
 
-    /* Topbar */
+    /* Sticky Editorial Header */
     header.topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      backdrop-filter: blur(16px);
-      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(18px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
       border-bottom: 1px solid var(--border);
     }
 
@@ -97,86 +147,144 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       cursor: pointer;
       user-select: none;
     }
 
     .brand-mark {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--emerald), var(--sky));
-      color: #031311;
+      background: var(--text);
+      color: var(--text-inverse);
+      border: 1px solid var(--border-strong);
       font-weight: 900;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
       display: grid;
       place-items: center;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
-      transition: transform 0.25s var(--ease);
+      transition: transform 0.22s var(--ease);
     }
 
-    .brand:hover .brand-mark { transform: rotate(-5deg) scale(1.05); }
-    .brand-title { font-weight: 850; letter-spacing: 0.05em; font-size: 1.05rem; }
-    .brand-sub { font-size: 0.72rem; color: var(--muted); }
+    .brand:hover .brand-mark {
+      transform: translateY(-1px) scale(1.03);
+    }
 
-    .db-pill {
+    .brand-title {
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--card-solid);
       color: var(--text);
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       transition: all 0.2s var(--ease);
     }
 
-    .db-pill:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); animation: pulseDot 2s infinite; }
-    .dot.live { background: var(--emerald); }
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
 
-    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    button, input, select, textarea { font-family: inherit; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: pulseDot 2.2s infinite;
+    }
+
+    .dot.live {
+      background: var(--text);
+      box-shadow: 0 0 8px var(--text);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--card-solid);
       color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.22s var(--ease);
+      transition: all 0.2s var(--ease);
       text-decoration: none;
     }
 
-    .btn:hover { background: var(--card-hover); border-color: rgba(148, 163, 184, 0.35); transform: translateY(-1px); }
-    .btn:active { transform: translateY(0) scale(0.98); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      border-color: transparent;
-      color: #03150f;
-      font-weight: 700;
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.25);
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
     }
 
-    .btn-primary:hover { background: linear-gradient(135deg, var(--emerald-bright), var(--emerald)); }
-    .btn-sky { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #bae6fd; }
-    .btn-violet { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.35); color: #ddd6fe; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-    .btn-xs { padding: 4px 8px; font-size: 0.74rem; border-radius: 7px; }
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
 
-    /* Tabs */
+    .btn-primary {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--text-inverse);
+      font-weight: 800;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--text);
+      border-color: var(--text);
+    }
+
+    .btn-outline-strong {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.73rem;
+      border-radius: 7px;
+    }
+
+    /* Workspace Navigation Bar */
     .workspace-bar {
       display: flex;
       align-items: center;
@@ -185,65 +293,69 @@
       margin: 18px 0 22px;
       padding: 6px;
       border-radius: 16px;
-      background: rgba(15, 23, 42, 0.72);
+      background: var(--card);
       border: 1px solid var(--border);
       overflow-x: auto;
     }
 
-    .tabs { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
 
     .tab-btn {
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: 11px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.22s var(--ease);
-    }
-
-    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
-    .tab-btn.active {
-      background: var(--card-solid);
-      color: var(--text);
-      border-color: var(--border-strong);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-    }
-
-    .active-user-chip {
-      display: flex;
+      transition: all 0.2s var(--ease);
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 11px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      font-size: 0.8rem;
-      white-space: nowrap;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      border-color: var(--text);
     }
 
     .badge {
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--text);
     }
 
-    .b-emerald { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-    .b-sky { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
-    .b-violet { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
-    .b-amber { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-    .b-rose { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .badge-solid {
+      background: var(--text);
+      color: var(--text-inverse);
+      border-color: var(--text);
+    }
 
-    /* Hero */
+    /* Hero & Editorial Sections */
     .hero {
-      background: linear-gradient(145deg, rgba(17, 26, 46, 0.94), rgba(9, 15, 28, 0.92));
-      border: 1px solid var(--border);
+      background: linear-gradient(170deg, var(--card-solid), var(--bg-secondary));
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 28px;
       box-shadow: var(--shadow);
@@ -261,56 +373,92 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.73rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--emerald-bright);
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      padding: 5px 11px;
+      letter-spacing: 0.1em;
+      color: var(--text);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      padding: 5px 12px;
       border-radius: 999px;
       margin-bottom: 12px;
     }
 
     h1 {
-      font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-      line-height: 1.15;
-      font-weight: 850;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: -0.03em;
       margin-bottom: 12px;
     }
 
-    .grad-text {
-      background: linear-gradient(120deg, var(--emerald-bright), var(--sky), var(--violet));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .hero-underline {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
     }
 
-    .hero-desc { color: var(--muted); font-size: 0.95rem; max-width: 62ch; margin-bottom: 18px; }
-    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 62ch;
+      margin-bottom: 18px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .snapshot-box {
-      background: rgba(7, 11, 20, 0.75);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 18px;
     }
 
-    .snapshot-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 12px; font-weight: 700; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .kpi-mini { background: var(--card-solid); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi-label { font-size: 0.74rem; color: var(--muted); }
-    .kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+    .snapshot-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 800;
+    }
 
-    /* Sections */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-mini {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .kpi-val {
+      font-size: 1.25rem;
+      font-weight: 850;
+      margin-top: 2px;
+    }
+
     .section-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 22px;
       margin-bottom: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--shadow);
     }
 
     .section-head {
@@ -322,11 +470,35 @@
       flex-wrap: wrap;
     }
 
-    .section-title { font-size: 1.15rem; font-weight: 800; }
-    .section-sub { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 850;
+      letter-spacing: -0.015em;
+    }
 
-    .three-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .two-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .section-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .three-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .two-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
 
     .item-card {
       background: var(--card-solid);
@@ -337,221 +509,106 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: all 0.22s var(--ease);
+      transition: all 0.2s var(--ease);
     }
 
-    .item-card:hover { border-color: rgba(56, 189, 248, 0.38); transform: translateY(-2px); }
-    .price-tag { font-size: 1.2rem; font-weight: 850; color: var(--emerald-bright); }
-
-    /* Notion Calendar UI */
-    .cal-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(7, 11, 20, 0.72);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+    .item-card:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+      transform: translateY(-2px);
     }
 
-    .cal-nav { display: flex; align-items: center; gap: 8px; }
-    .cal-month-title { font-size: 1.05rem; font-weight: 800; min-width: 155px; text-align: center; }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--card-solid);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .seg-btn {
-      padding: 5px 11px;
-      border-radius: 7px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: rgba(16, 185, 129, 0.18);
-      color: var(--emerald-bright);
-    }
-
-    /* Month Grid */
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 6px;
-      text-align: center;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    .cal-month-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .cal-day-cell {
-      min-height: 112px;
-      background: rgba(11, 18, 34, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.18s var(--ease);
-      position: relative;
-    }
-
-    .cal-day-cell:hover {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: rgba(17, 27, 49, 0.96);
-    }
-
-    .cal-day-cell.other-month { opacity: 0.42; }
-    .cal-day-cell.today { border-color: var(--sky); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35); }
-
-    .cal-day-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .cal-day-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      display: grid;
-      place-items: center;
-    }
-
-    .cal-day-cell.today .cal-day-num {
-      background: var(--sky);
-      color: #03131d;
-    }
-
-    .cal-add-hint {
-      opacity: 0;
-      font-size: 0.74rem;
-      color: var(--emerald-bright);
-      font-weight: 800;
-      transition: opacity 0.15s;
-    }
-
-    .cal-day-cell:hover .cal-add-hint { opacity: 1; }
-
-    .cal-event-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      padding: 4px 7px;
-      border-radius: 7px;
-      font-size: 0.73rem;
-      font-weight: 600;
-      line-height: 1.25;
-      border-left: 3px solid var(--emerald);
-      background: rgba(255, 255, 255, 0.05);
+    .price-tag {
+      font-size: 1.22rem;
+      font-weight: 900;
       color: var(--text);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      transition: transform 0.15s var(--ease), background 0.15s;
+      letter-spacing: -0.02em;
     }
 
-    .cal-event-pill:hover {
-      transform: translateX(2px);
-      background: rgba(255, 255, 255, 0.1);
+    /* Creator Upgrade Callout Banner */
+    .creator-gate-banner {
+      background: linear-gradient(160deg, var(--card-solid), var(--bg));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
 
-    .cal-event-pill.done {
-      opacity: 0.55;
-      text-decoration: line-through;
-    }
-
-    .ev-Workout { border-left-color: var(--sky); background: rgba(56, 189, 248, 0.13); }
-    .ev-Habit { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.14); }
-    .ev-Focus { border-left-color: var(--violet); background: rgba(167, 139, 250, 0.14); }
-    .ev-Meal { border-left-color: var(--amber); background: rgba(245, 158, 11, 0.14); }
-    .ev-Rest { border-left-color: var(--rose); background: rgba(244, 63, 94, 0.14); }
-
-    /* Week Column Grid */
-    .cal-week-grid {
+    /* Storefront Filter Bar */
+    .filter-bar {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: 1.2fr 1fr 1fr 1.4fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
     }
 
-    .cal-week-col {
-      min-height: 280px;
-      background: rgba(11, 18, 34, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 14px;
-      padding: 10px 8px;
+    /* Forms & File Upload Dropzone */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 5px;
     }
 
-    .cal-week-col.today { border-color: var(--sky); }
+    .field.full {
+      grid-column: 1 / -1;
+    }
 
-    /* Forms */
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field.full { grid-column: 1 / -1; }
-    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
 
     input, select, textarea {
       width: 100%;
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(7, 11, 20, 0.78);
+      background: var(--bg);
       color: var(--text);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    textarea { min-height: 74px; resize: vertical; }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
 
-    /* File Dropzone */
     .file-dropzone {
-      border: 1.5px dashed rgba(56, 189, 248, 0.45);
-      background: rgba(7, 11, 20, 0.65);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg);
       border-radius: 14px;
       padding: 16px;
       text-align: center;
       cursor: pointer;
-      transition: all 0.22s var(--ease);
+      transition: all 0.2s var(--ease);
     }
 
     .file-dropzone:hover, .file-dropzone.dragover {
-      border-color: var(--emerald-bright);
-      background: rgba(16, 185, 129, 0.08);
+      border-color: var(--text);
+      background: var(--accent-soft);
     }
 
     .file-chip {
@@ -562,63 +619,246 @@
       margin-top: 10px;
       padding: 9px 12px;
       border-radius: 10px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.32);
+      background: var(--card-solid);
+      border: 1px solid var(--border-strong);
       font-size: 0.82rem;
       text-align: left;
     }
 
-    /* Vault & Table */
+    /* Link & Web Studio */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .palette-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .palette-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .palette-chip:hover, .palette-chip.active {
+      border-color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .link-builder-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr auto;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preview-shell {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-frame {
+      border-radius: 18px;
+      padding: 24px 18px;
+      min-height: 430px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.25s var(--ease);
+    }
+
+    .preview-frame.mobile-mode {
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    @keyframes bioFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes bioPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+
+    @keyframes bioFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bio-enter-fade { animation: bioFadeIn 0.45s var(--ease) both; }
+    .bio-enter-float { animation: bioFadeIn 0.45s var(--ease) both, bioFloat 3.6s ease-in-out infinite; }
+    .bio-enter-pulse { animation: bioFadeIn 0.45s var(--ease) both, bioPulse 2.8s ease-in-out infinite; }
+
+    .bio-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--bio-radius, 12px);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.86rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), opacity 0.2s var(--ease);
+    }
+
+    .bio-hover-lift:hover { transform: translateY(-3px); }
+    .bio-hover-scale:hover { transform: scale(1.025); }
+    .bio-hover-glow:hover { box-shadow: 0 0 22px rgba(255, 255, 255, 0.24); }
+
+    /* Clean Owner Vault */
     .vault-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .vault-stat {
       background: var(--card-solid);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 15px;
-      position: relative;
-      overflow: hidden;
+      padding: 16px;
     }
 
-    .vault-stat::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; }
-    .v-em::before { background: var(--emerald); }
-    .v-sky::before { background: var(--sky); }
-    .v-vio::before { background: var(--violet); }
-    .v-amb::before { background: var(--amber); }
-
-    .vault-val { font-size: 1.4rem; font-weight: 850; margin: 6px 0 3px; }
-
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--card-solid);
+    .vault-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin: 6px 0 3px;
+      letter-spacing: -0.02em;
     }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.1); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(7, 11, 20, 0.55); }
-    tr:last-child td { border-bottom: none; }
 
     .empty-state {
-      padding: 20px;
+      padding: 18px;
       border-radius: var(--radius-md);
-      border: 1px dashed rgba(148, 163, 184, 0.28);
-      background: rgba(7, 11, 20, 0.45);
+      border: 1px dashed var(--border-strong);
+      background: var(--bg);
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+    }
+
+    /* Background Presets & Guide Modal */
+    .bg-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bg-preset-card {
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .bg-preset-card:hover, .bg-preset-card.active {
+      border-color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .bg-swatches {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .bg-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .guide-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-tab-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--text);
+      color: var(--text-inverse);
+      border-color: var(--text);
+    }
+
+    .guide-step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .guide-step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--text);
+      color: var(--text-inverse);
+      font-size: 0.74rem;
+      font-weight: 900;
+      margin-right: 8px;
     }
 
     /* Modals & Toast */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 15, 0.76);
+      background: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(8px);
       display: none;
       align-items: center;
@@ -627,20 +867,33 @@
       z-index: 60;
     }
 
-    .modal-backdrop.open { display: flex; animation: fadeUp 0.2s var(--ease); }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeUp 0.2s var(--ease);
+    }
 
     .modal-box {
-      width: min(500px, 100%);
+      width: min(520px, 100%);
       max-height: 90vh;
       overflow-y: auto;
       background: var(--card-solid);
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 22px;
       box-shadow: var(--shadow);
     }
 
-    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .modal-box.wide {
+      width: min(640px, 100%);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
     .toast-stack {
       position: fixed;
@@ -655,116 +908,155 @@
     .toast {
       padding: 11px 14px;
       border-radius: 12px;
-      background: #0f1c33;
+      background: var(--card-solid);
       border: 1px solid var(--border-strong);
       color: var(--text);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      font-weight: 600;
       box-shadow: var(--shadow);
       animation: fadeUp 0.25s var(--ease);
     }
 
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); }
-    .small { font-size: 0.78rem; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.78rem; }
+    .hidden {
+      display: none !important;
+    }
 
-    @media (max-width: 960px) {
-      .hero-grid, .three-grid, .two-grid { grid-template-columns: 1fr; }
-      .vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cal-week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 0.78rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .three-grid,
+      .two-grid,
+      .store-grid,
+      .studio-grid,
+      .filter-bar,
+      .vault-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 640px) {
-      .form-grid, .vault-grid { grid-template-columns: 1fr; }
-      .cal-month-grid { gap: 4px; }
-      .cal-day-cell { min-height: 82px; padding: 5px; }
-      .cal-week-grid { grid-template-columns: 1fr; }
+      .form-grid,
+      .bg-preset-grid,
+      .link-builder-row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="grid-bg"></div>
+  <div id="bgTextureLayer" class="bg-texture-layer tex-grid"></div>
 
   <!-- Topbar -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand" onclick="switchTab('overview')">
+      <div class="brand" onclick="switchTab('storefront')">
         <div class="brand-mark">MG</div>
         <div>
           <div class="brand-title">MG</div>
-          <div class="brand-sub">Notion Calendar • File Market • Owner Vault</div>
+          <div class="brand-sub">Digital Product Market • Link &amp; Web Studio • Owner Vault</div>
         </div>
       </div>
 
       <div class="nav-actions">
-        <button class="db-pill" onclick="openSupabaseModal()" title="Configure Supabase connection">
+        <span id="headerAccountBadge" class="badge">Guest Buyer</span>
+
+        <button class="pill-btn" onclick="openBgSettingsModal()" title="Customize web background & theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Background</span>
+        </button>
+
+        <button class="pill-btn" onclick="openGuideModal('features')" title="Open MG Guide & $2/month Creator Premium">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>MG Guide</span>
+        </button>
+
+        <button class="pill-btn" onclick="openSupabaseModal()" title="Configure Supabase connection">
           <span id="dbStatusDot" class="dot"></span>
           <span id="dbStatusLabel">Local Mode</span>
         </button>
-        <div id="authGuestButtons" style="display:flex; gap:8px;">
-          <button class="btn btn-sm" onclick="openAuthModal('signin')">Sign In</button>
-          <button class="btn btn-sm btn-primary" onclick="openAuthModal('signup')">Sign Up</button>
+
+        <div id="authGuestButtons" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="openAuthModal('signin')">Sign In</button>
+          <button type="button" class="btn btn-sm btn-outline-strong" onclick="openAuthModal('signup-buyer')">Free Buyer Sign Up</button>
+          <button type="button" id="headerCreatorUpgradeBtn" class="btn btn-sm btn-primary" onclick="openGuideModal('premium')">Creator ($2/mo)</button>
         </div>
-        <div id="authUserButtons" class="hidden" style="display:flex; align-items:center; gap:8px;">
-          <button class="btn btn-sm" onclick="openAuthModal('upgrade')">Switch Role</button>
-          <button class="btn btn-sm" onclick="signOutUser()">Sign Out</button>
+
+        <div id="authUserButtons" class="hidden" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="headerUserUpgradeBtn" class="btn btn-sm btn-primary" onclick="openGuideModal('premium')">Creator ($2/mo)</button>
+          <button type="button" class="btn btn-sm" onclick="openAuthModal('account')">Account</button>
+          <button type="button" class="btn btn-sm" onclick="signOutUser()">Sign Out</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Workspace Navigation -->
-    <div class="workspace-bar anim-in">
+    <!-- Workspace Navigation Bar (Storefront is immediately accessible to free buyers; Creator tabs require $2/mo MG Premium) -->
+    <nav class="workspace-bar anim-in" aria-label="MG Workspaces">
       <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
-        <button class="tab-btn" data-tab="schedules" onclick="switchTab('schedules')">Notion Calendar</button>
-        <button class="tab-btn" data-tab="marketplace" onclick="switchTab('marketplace')">Sell on Market</button>
-        <button class="tab-btn" data-tab="vault" onclick="switchTab('vault')">Owner Vault</button>
+        <button type="button" class="tab-btn active" data-tab="storefront" onclick="switchTab('storefront')">Storefront (Free Buyer)</button>
+        <button type="button" class="tab-btn" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+        <button type="button" class="tab-btn" data-tab="marketplace" onclick="switchTab('marketplace')">Sell on Market <span class="badge">$2/mo</span></button>
+        <button type="button" class="tab-btn" data-tab="studio" onclick="switchTab('studio')">Link &amp; Web Studio <span class="badge">$2/mo</span></button>
+        <button type="button" class="tab-btn" data-tab="vault" onclick="switchTab('vault')">Owner Vault <span class="badge">$2/mo</span></button>
       </div>
+    </nav>
 
-      <div id="activeUserChip" class="active-user-chip">
-        <span class="muted">MG Hub:</span>
-        <strong id="chipUserName">MG Owner</strong>
-        <span id="chipLinkBadge" class="badge b-sky">health-tracker: Ready</span>
-      </div>
-    </div>
-
-    <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview" class="tab-panel anim-in">
-      <div class="hero">
+    <!-- TAB 1: DIGITAL PRODUCT STOREFRONT (Open & Free for Buyers to Register, Browse, Buy & Download) -->
+    <section id="tab-storefront" class="tab-panel anim-in">
+      <div class="hero" style="padding:22px; margin-bottom:18px;">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">MG Platform • Notion Calendar • File Uploads</div>
-            <h1>Plan directly on a <span class="grad-text">Notion-style calendar</span>, upload files to sell &amp; sync your Vault.</h1>
-            <p class="hero-desc">
-              Click any date cell on the calendar to schedule workouts, habits, or focus blocks in seconds—then sync straight to health-tracker or package your calendar &amp; files to sell on the MG Marketplace.
+            <div class="eyebrow">Free Buyer Registration • Instant Digital Delivery</div>
+            <h1 style="font-size:clamp(1.5rem, 3vw, 2.15rem); margin-bottom:8px;">
+              Discover &amp; buy <span class="hero-underline">digital products</span> on MG.
+            </h1>
+            <p class="hero-desc" style="margin-bottom:14px;">
+              Register as a <strong>Buyer for free</strong>—no membership fee required to browse the catalog, open product details, complete checkout, and unlock instant downloads. Creators who want to upload products, build link pages, or use the Owner Vault can upgrade to <strong>MG Premium ($2/month)</strong> anytime.
             </p>
             <div class="hero-cta-row">
-              <button class="btn btn-sky" onclick="switchTab('schedules')">Open Notion Calendar</button>
-              <button class="btn btn-primary" onclick="switchTab('marketplace')">Upload &amp; Sell on Market</button>
-              <button class="btn btn-violet" onclick="switchTab('vault')">Open Owner Vault</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAuthModal('signup-buyer')">Free Buyer Registration ($0)</button>
+              <button type="button" class="btn btn-outline-strong btn-sm" onclick="openGuideModal('premium')">Creator Plan ($2/mo)</button>
             </div>
           </div>
 
           <div class="snapshot-box">
-            <div class="snapshot-title">MG Live Summary</div>
+            <div class="snapshot-title">Buyer Access Status</div>
             <div class="kpi-grid">
               <div class="kpi-mini">
-                <div class="kpi-label">Vault Balance</div>
-                <div class="kpi-val" id="snapVaultBalance">$0.00</div>
+                <div class="kpi-label">Buyer Registration</div>
+                <div class="kpi-val">Free ($0)</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Market Listings</div>
-                <div class="kpi-val" id="snapListingCount">0</div>
+                <div class="kpi-label">Unlocked Items</div>
+                <div class="kpi-val" id="storeUnlockedCount">0</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">Calendar Events</div>
-                <div class="kpi-val" id="snapScheduleCount">0</div>
+                <div class="kpi-label">Storefront Catalog</div>
+                <div class="kpi-val" id="storeCatalogCount">0</div>
               </div>
               <div class="kpi-mini">
-                <div class="kpi-label">health-tracker Habits</div>
-                <div class="kpi-val" id="snapHtHabits">0</div>
+                <div class="kpi-label">Creator Plan</div>
+                <div class="kpi-val" id="storeCreatorStatus">$2/mo</div>
               </div>
             </div>
           </div>
@@ -774,360 +1066,667 @@
       <div class="section-card">
         <div class="section-head">
           <div>
-            <div class="section-title">How MG Works</div>
-            <div class="section-sub">Click-to-schedule calendar, direct file uploads, and unified Owner Vault.</div>
+            <div class="section-title">Digital Product Storefront</div>
+            <div class="section-sub" id="storefrontStatsSub">0 products • 0 unlocked</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="openAuthModal('signup-buyer')">Register Free Buyer</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select id="storeCategoryFilter" onchange="renderStorefront()" aria-label="Filter by category">
+            <option value="ALL">All Categories</option>
+            <option value="PDF Guide">PDF Guide</option>
+            <option value="Video Course">Video Course</option>
+            <option value="Preset / LUT">Preset / LUT</option>
+            <option value="Notion / Template">Notion / Template</option>
+            <option value="Audio / Beat">Audio / Beat</option>
+            <option value="E-book">E-book</option>
+            <option value="Digital Asset">Digital Asset</option>
+          </select>
+
+          <select id="storePriceFilter" onchange="renderStorefront()" aria-label="Filter by price">
+            <option value="ALL">All Prices</option>
+            <option value="FREE">$0 / Free</option>
+            <option value="UNDER_10">Under $10</option>
+            <option value="10_TO_25">$10 – $25</option>
+            <option value="OVER_25">$25+</option>
+          </select>
+
+          <select id="storeSortFilter" onchange="renderStorefront()" aria-label="Sort products">
+            <option value="NEWEST">Newest First</option>
+            <option value="PRICE_LOW">Price: Low to High</option>
+            <option value="PRICE_HIGH">Price: High to Low</option>
+            <option value="POPULAR">Most Sold</option>
+          </select>
+
+          <input id="storeSearchInput" type="search" placeholder="Search products or creators..." oninput="renderStorefront()" aria-label="Search products" />
+        </div>
+
+        <div id="storefrontGrid" class="store-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel hidden anim-in">
+      <div class="hero">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">MG Editorial Suite • Free Buyers • $2/mo Creators</div>
+            <h1>Buy digital products free, or upgrade to <span class="hero-underline">MG Premium ($2/mo)</span> to create.</h1>
+            <p class="hero-desc">
+              Free Buyer accounts can register, browse, inspect, buy, and download digital products at no membership cost. Upgrading to <strong>MG Premium ($2/month)</strong> unlocks Sell on Market uploads, Link &amp; Web Studio, and Owner Vault.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary" onclick="switchTab('storefront')">Browse Storefront (Free Buyer)</button>
+              <button type="button" class="btn btn-outline-strong" onclick="openAuthModal('signup-buyer')">Free Buyer Sign Up</button>
+              <button type="button" class="btn" onclick="openGuideModal('premium')">Upgrade to Creator ($2/mo)</button>
+            </div>
+          </div>
+
+          <div class="snapshot-box">
+            <div class="snapshot-title">MG Live Snapshot</div>
+            <div class="kpi-grid">
+              <div class="kpi-mini">
+                <div class="kpi-label">Available in Vault</div>
+                <div class="kpi-val" id="snapVaultBalance">$0.00</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-label">Digital Products</div>
+                <div class="kpi-val" id="snapListingCount">0</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-label">Saved Link Pages</div>
+                <div class="kpi-val" id="snapBioCount">0</div>
+              </div>
+              <div class="kpi-mini">
+                <div class="kpi-label">Total Sales</div>
+                <div class="kpi-val" id="snapTotalSales">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Role Access Summary</div>
+            <div class="section-sub">Free registration for Buyers; $2/month MG Premium for Creators.</div>
           </div>
         </div>
 
         <div class="three-grid">
           <div class="item-card">
             <div>
-              <span class="badge b-sky">1. Notion Calendar</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Click Any Day to Schedule</h3>
+              <span class="badge badge-solid">Buyer • Free ($0)</span>
+              <h3 style="margin-top:10px; font-size:1rem; font-weight:850;">Storefront &amp; Downloads</h3>
               <p class="small muted" style="margin-top:6px;">
-                Switch between <strong>Month Grid</strong> and <strong>Week Grid</strong>. Click any day box to pop open a quick event card, pick a time &amp; color tag, or click an event to edit/complete it.
+                Register for free as a Buyer (`role: 'buyer'`), search and filter digital products, view full item details, buy items, and download unlocked files immediately.
               </p>
             </div>
-            <button class="btn btn-sm btn-sky" onclick="switchTab('schedules')">Open Notion Calendar</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="switchTab('storefront')">Open Storefront</button>
           </div>
 
           <div class="item-card">
             <div>
-              <span class="badge b-emerald">2. File Upload Marketplace</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">Upload &amp; Sell Files</h3>
+              <span class="badge">Creator • $2/mo</span>
+              <h3 style="margin-top:10px; font-size:1rem; font-weight:850;">Sell on Market &amp; Web Studio</h3>
               <p class="small muted" style="margin-top:6px;">
-                Drag and drop PDFs, videos, ZIP packs, or templates onto a listing card, or export your current calendar week directly into a sellable pack.
+                Upload digital files to sell on the marketplace and build customized link-in-bio pages with palettes, motion controls, and standalone HTML export.
               </p>
             </div>
-            <button class="btn btn-sm btn-primary" onclick="switchTab('marketplace')">Sell on Market</button>
+            <button type="button" class="btn btn-sm btn-outline-strong" onclick="switchTab('marketplace')">Sell on Market ($2/mo)</button>
           </div>
 
           <div class="item-card">
             <div>
-              <span class="badge b-violet">3. MG Owner Vault</span>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">MG × health-tracker Bridge</h3>
+              <span class="badge">Creator • $2/mo</span>
+              <h3 style="margin-top:10px; font-size:1rem; font-weight:850;">Owner Vault &amp; Payouts</h3>
               <p class="small muted" style="margin-top:6px;">
-                Tracks sales revenue, settlements, and syncs calendar events and habit metrics between <strong>MG</strong> and <strong>health-tracker</strong>.
+                Track gross marketplace sales, configure your payout destination, and withdraw available funds with MG Premium ($2/month).
               </p>
             </div>
-            <button class="btn btn-sm btn-violet" onclick="switchTab('vault')">Open Owner Vault</button>
+            <button type="button" class="btn btn-sm" onclick="switchTab('vault')">Open Owner Vault ($2/mo)</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: NOTION-STYLE INTERACTIVE CALENDAR -->
-    <section id="tab-schedules" class="tab-panel hidden anim-in">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">MG Notion Calendar</div>
-            <div class="section-sub">Click any day cell to add an event, or click an existing pill to edit, check off, or delete.</div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-primary" onclick="openEventModal(todayIso())">+ New Event</button>
-            <button class="btn btn-sm btn-sky" onclick="syncSchedulesToHealthTracker()">Sync to health-tracker</button>
-            <button class="btn btn-sm btn-violet" onclick="sellCalendarOnMarket()">Sell This Calendar</button>
-          </div>
-        </div>
-
-        <!-- Notion Calendar Toolbar -->
-        <div class="cal-toolbar">
-          <div class="cal-nav">
-            <button class="btn btn-xs" onclick="shiftCalendar(-1)">‹ Prev</button>
-            <button class="btn btn-xs" onclick="goTodayCalendar()">Today</button>
-            <button class="btn btn-xs" onclick="shiftCalendar(1)">Next ›</button>
-            <div id="calHeadingTitle" class="cal-month-title">December 2026</div>
-          </div>
-
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <div class="segmented">
-              <button id="viewMonthBtn" class="seg-btn active" onclick="setCalendarView('month')">Month</button>
-              <button id="viewWeekBtn" class="seg-btn" onclick="setCalendarView('week')">Week</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Month View -->
-        <div id="monthCalendarContainer">
-          <div class="cal-weekdays">
-            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
-          </div>
-          <div id="calMonthGrid" class="cal-month-grid"></div>
-        </div>
-
-        <!-- Week View -->
-        <div id="weekCalendarContainer" class="hidden">
-          <div id="calWeekGrid" class="cal-week-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: SELL ON MARKET (WITH REAL FILE UPLOAD) -->
+    <!-- TAB 3: SELL ON MARKET (Requires $2/month MG Premium) -->
     <section id="tab-marketplace" class="tab-panel hidden anim-in">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Design Listing &amp; Upload File to Sell</div>
-            <div class="section-sub">Upload a real file (PDF, video, ZIP, image, spreadsheet) or attach a link, set your price, and publish to the MG Marketplace.</div>
+      <div id="marketplaceCreatorLock" class="creator-gate-banner hidden">
+        <div>
+          <span class="badge badge-solid">Creator Feature • $2/Month MG Premium</span>
+          <h3 style="margin-top:8px; font-size:1.1rem; font-weight:850;">Activate MG Premium ($2/month) to upload &amp; sell digital products</h3>
+          <p class="small muted" style="margin-top:4px; max-width:58ch;">
+            Free Buyer accounts can browse and buy products in the Storefront anytime. Activate the <strong>$2/month MG Premium</strong> Creator plan to publish listings and upload digital files.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="openGuideModal('premium')">Upgrade to Creator — $2/mo</button>
+          <button type="button" class="btn" onclick="switchTab('storefront')">Back to Storefront</button>
+        </div>
+      </div>
+
+      <div id="marketplaceCreatorContent">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Sell Digital Products on MG</div>
+              <div class="section-sub">Upload a file or link, choose a category and price, and publish to the Storefront.</div>
+            </div>
           </div>
+
+          <form id="listingForm" class="form-grid" onsubmit="handleCreateListing(event)">
+            <div class="field">
+              <label for="listTitle">Product Title</label>
+              <input id="listTitle" type="text" placeholder="e.g., Monochrome Brand Kit & Notion System" required />
+            </div>
+
+            <div class="field">
+              <label for="listCategory">Category / Format</label>
+              <select id="listCategory">
+                <option value="PDF Guide">PDF Guide</option>
+                <option value="Video Course">Video Course</option>
+                <option value="Preset / LUT">Preset / LUT</option>
+                <option value="Notion / Template">Notion / Template</option>
+                <option value="Audio / Beat">Audio / Beat</option>
+                <option value="E-book">E-book</option>
+                <option value="Digital Asset">Digital Asset</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="listPrice">Price ($ USD)</label>
+              <input id="listPrice" type="number" min="0" step="0.5" value="12" required />
+            </div>
+
+            <div class="field">
+              <label for="listCreator">Creator Name</label>
+              <input id="listCreator" type="text" placeholder="e.g., MG Studio" />
+            </div>
+
+            <div class="field full">
+              <label for="listExternalUrl">Delivery / Preview Link (Optional)</label>
+              <input id="listExternalUrl" type="url" placeholder="https://..." />
+            </div>
+
+            <div class="field full">
+              <label>Digital Product File (Drag &amp; drop or choose file)</label>
+              <div
+                id="fileDropzone"
+                class="file-dropzone"
+                onclick="document.getElementById('listFileInput').click()"
+                ondragover="handleFileDragOver(event)"
+                ondragleave="handleFileDragLeave(event)"
+                ondrop="handleFileDrop(event)"
+              >
+                <div style="font-weight:800; font-size:0.88rem;">Click to choose a file or drag &amp; drop here</div>
+                <div class="small muted" style="margin-top:3px;">
+                  Supports PDF, ZIP, MP4, PNG, JPG, audio, or document files
+                </div>
+                <input id="listFileInput" type="file" class="hidden" onchange="handleFilePicked(this.files[0])" />
+                <div id="selectedFileChip" class="file-chip hidden" onclick="event.stopPropagation()">
+                  <div>
+                    <strong id="selectedFileName">file.zip</strong>
+                    <span class="small muted" id="selectedFileSize"> (0 KB)</span>
+                  </div>
+                  <button type="button" class="btn btn-xs" onclick="clearSelectedFile()">Remove</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <label for="listDesc">Product Description</label>
+              <textarea id="listDesc" placeholder="Describe what buyers get and how to use the file..."></textarea>
+            </div>
+
+            <div class="field full" style="align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" id="publishListingBtn">Publish Digital Product</button>
+            </div>
+          </form>
         </div>
 
-        <form id="listingForm" class="form-grid" onsubmit="handleCreateListing(event)">
-          <div class="field">
-            <label for="listTitle">Product / Listing Title</label>
-            <input id="listTitle" type="text" placeholder="e.g., 30-Day Notion Calendar & Habit Pack" required />
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Published Listings</div>
+              <div class="section-sub">Manage your published items or record sales directly into your Owner Vault.</div>
+            </div>
           </div>
-          <div class="field">
-            <label for="listFormat">Category / Format</label>
-            <select id="listFormat">
-              <option value="Schedule Pack">Schedule Pack</option>
-              <option value="PDF Guide">PDF Guide</option>
-              <option value="Video Course">Video Course</option>
-              <option value="Template / ZIP">Template / ZIP</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="listPrice">Sale Price ($ USD)</label>
-            <input id="listPrice" type="number" min="0" step="0.5" value="10" required />
-          </div>
-          <div class="field">
-            <label for="listExternalUrl">Optional External Link (Notion / Drive / Video)</label>
-            <input id="listExternalUrl" type="url" placeholder="https://... (optional if uploading a file)" />
-          </div>
+          <div id="marketplaceGrid" class="two-grid"></div>
+        </div>
+      </div>
+    </section>
 
-          <div class="field full">
-            <label>Upload Product File (PDF, MP4, MOV, ZIP, PNG, JPG, XLSX, DOCX)</label>
-            <div id="fileDropzone" class="file-dropzone" onclick="document.getElementById('listFileInput').click()" ondragover="handleFileDragOver(event)" ondragleave="handleFileDragLeave(event)" ondrop="handleFileDrop(event)">
-              <div style="font-weight:700; font-size:0.9rem;">Click to upload file or drag &amp; drop here</div>
-              <div class="small muted" style="margin-top:3px;">Uploads to Supabase Storage (<span class="mono">mg-assets</span>) when connected, or attaches locally for instant download</div>
-              <input id="listFileInput" type="file" class="hidden" onchange="handleFilePicked(this.files[0])" />
-              <div id="selectedFileChip" class="file-chip hidden" onclick="event.stopPropagation()">
-                <div>
-                  <strong id="selectedFileName">file.pdf</strong>
-                  <span class="small muted" id="selectedFileSize"> (0 KB)</span>
+    <!-- TAB 4: LINK & WEB STUDIO (Requires $2/month MG Premium) -->
+    <section id="tab-studio" class="tab-panel hidden anim-in">
+      <div id="studioCreatorLock" class="creator-gate-banner hidden">
+        <div>
+          <span class="badge badge-solid">Creator Feature • $2/Month MG Premium</span>
+          <h3 style="margin-top:8px; font-size:1.1rem; font-weight:850;">Activate MG Premium ($2/month) to use Link &amp; Web Studio</h3>
+          <p class="small muted" style="margin-top:4px; max-width:58ch;">
+            Upgrade to <strong>MG Premium ($2/month)</strong> to customize color palettes, entrance &amp; hover animations, live preview layouts, and export standalone HTML pages.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="openGuideModal('premium')">Upgrade to Creator — $2/mo</button>
+          <button type="button" class="btn" onclick="switchTab('storefront')">Back to Storefront</button>
+        </div>
+      </div>
+
+      <div id="studioCreatorContent">
+        <div class="studio-grid">
+          <div class="section-card" style="margin-bottom:0;">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Link &amp; Web Studio</div>
+                <div class="section-sub">Color palettes, entrance &amp; hover motion, layout modes, and standalone HTML export.</div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="bioSlug">Page Handle / Slug</label>
+                <input id="bioSlug" type="text" value="mg-creator" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioDisplayName">Display Name</label>
+                <input id="bioDisplayName" type="text" value="MG Editorial" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioAvatar">Emblem / Mark</label>
+                <input id="bioAvatar" type="text" value="MG" maxlength="6" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioLayout">Layout Style</label>
+                <select id="bioLayout" onchange="syncBioFromInputs()">
+                  <option value="stack">Centered Stack</option>
+                  <option value="bento">Editorial Grid</option>
+                  <option value="minimal">Minimalist Line</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="bioText">Bio Statement</label>
+                <textarea id="bioText" oninput="syncBioFromInputs()">Digital products, curated editions, and direct studio links.</textarea>
+              </div>
+
+              <div class="field full">
+                <label>Color Palettes</label>
+                <div class="palette-row" id="studioPaletteRow">
+                  <button type="button" class="palette-chip active" data-pal="noir" onclick="applyStudioPalette('noir')">
+                    <span class="swatch-dot" style="background:#ffffff;"></span>
+                    <span>Pure Noir</span>
+                  </button>
+                  <button type="button" class="palette-chip" data-pal="ivory" onclick="applyStudioPalette('ivory')">
+                    <span class="swatch-dot" style="background:#f5f5f4;"></span>
+                    <span>Gallery Ivory</span>
+                  </button>
+                  <button type="button" class="palette-chip" data-pal="graphite" onclick="applyStudioPalette('graphite')">
+                    <span class="swatch-dot" style="background:#737373;"></span>
+                    <span>Graphite Mist</span>
+                  </button>
+                  <button type="button" class="palette-chip" data-pal="obsidian" onclick="applyStudioPalette('obsidian')">
+                    <span class="swatch-dot" style="background:#171717;"></span>
+                    <span>Obsidian Ink</span>
+                  </button>
                 </div>
-                <button type="button" class="btn btn-xs" onclick="clearSelectedFile()">Remove</button>
+              </div>
+
+              <div class="field">
+                <label for="bioBgColor">Page Background Color</label>
+                <input id="bioBgColor" type="color" value="#080808" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioCardColor">Link Card Color</label>
+                <input id="bioCardColor" type="color" value="#141414" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioTextColor">Text &amp; Accent Color</label>
+                <input id="bioTextColor" type="color" value="#ffffff" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioRadius">Corner Radius (px)</label>
+                <input id="bioRadius" type="range" min="0" max="28" value="12" oninput="syncBioFromInputs()" />
+              </div>
+
+              <div class="field">
+                <label for="bioEntranceAnim">Entrance Animation</label>
+                <select id="bioEntranceAnim" onchange="syncBioFromInputs()">
+                  <option value="fade">Smooth Fade Up</option>
+                  <option value="float">Gentle Float</option>
+                  <option value="pulse">Subtle Pulse</option>
+                  <option value="none">Static</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="bioHoverAnim">Hover Animation</label>
+                <select id="bioHoverAnim" onchange="syncBioFromInputs()">
+                  <option value="lift">Lift Up</option>
+                  <option value="scale">Soft Scale</option>
+                  <option value="glow">Edge Glow</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label for="bioBgMotion">Ambient Background Motion</label>
+                <select id="bioBgMotion" onchange="syncBioFromInputs()">
+                  <option value="pulse">Subtle Radial Breath</option>
+                  <option value="drift">Slow Drift</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label style="margin:0;">Links</label>
+                  <button type="button" class="btn btn-xs" onclick="addBioLinkRow()">+ Add Link</button>
+                </div>
+                <div id="bioLinksBuilder"></div>
+              </div>
+
+              <div class="field full" style="flex-direction:row; flex-wrap:wrap; gap:8px; margin-top:4px;">
+                <button type="button" class="btn btn-primary" onclick="saveBioPage()">Save Page</button>
+                <button type="button" class="btn btn-outline-strong" onclick="exportStandaloneBioHtml()">Export HTML</button>
+                <button type="button" class="btn" onclick="publishBioPageToMarket()">List as Product</button>
               </div>
             </div>
           </div>
 
-          <div class="field full">
-            <label for="listDesc">Description (What the buyer receives)</label>
-            <textarea id="listDesc" placeholder="Explain what is inside your uploaded file or calendar schedule..."></textarea>
-          </div>
-          <div class="field full" style="align-items:flex-end;">
-            <button type="submit" class="btn btn-primary" id="publishListingBtn">Upload &amp; Publish to Market</button>
-          </div>
-        </form>
-      </div>
+          <div class="section-card" style="margin-bottom:0;">
+            <div class="section-head">
+              <div>
+                <div class="section-title">Live Preview</div>
+                <div class="section-sub">Instant preview of your link &amp; web page.</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" id="previewMobileBtn" class="btn btn-xs btn-primary" onclick="setPreviewDevice('mobile')">Mobile</button>
+                <button type="button" id="previewDesktopBtn" class="btn btn-xs" onclick="setPreviewDevice('desktop')">Desktop</button>
+              </div>
+            </div>
 
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Marketplace Storefront Listings</div>
-            <div class="section-sub">Buyers can preview/download attached files, and every recorded sale goes straight to your MG Owner Vault.</div>
+            <div class="preview-shell">
+              <div id="bioPreviewFrame" class="preview-frame mobile-mode bio-enter-fade"></div>
+            </div>
           </div>
         </div>
-        <div id="marketplaceGrid" class="two-grid"></div>
+
+        <div class="section-card" style="margin-top:18px;">
+          <div class="section-head">
+            <div>
+              <div class="section-title">Saved Link Pages</div>
+              <div class="section-sub">Load any saved page back into the studio.</div>
+            </div>
+          </div>
+          <div id="savedBioPagesGrid" class="three-grid"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 4: OWNER VAULT (MG + HEALTH-TRACKER) -->
+    <!-- TAB 5: CLEAN OWNER VAULT (Requires $2/month MG Premium) -->
     <section id="tab-vault" class="tab-panel hidden anim-in">
-      <div class="section-card">
+      <div id="vaultCreatorLock" class="creator-gate-banner hidden">
+        <div>
+          <span class="badge badge-solid">Creator Feature • $2/Month MG Premium</span>
+          <h3 style="margin-top:8px; font-size:1.1rem; font-weight:850;">Activate MG Premium ($2/month) to access Owner Vault</h3>
+          <p class="small muted" style="margin-top:4px; max-width:58ch;">
+            Upgrade to <strong>MG Premium ($2/month)</strong> to view your available balance, gross marketplace sales, payout settings, and balance withdrawals.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="openGuideModal('premium')">Upgrade to Creator — $2/mo</button>
+          <button type="button" class="btn" onclick="switchTab('storefront')">Back to Storefront</button>
+        </div>
+      </div>
+
+      <div id="vaultCreatorContent" class="section-card">
         <div class="section-head">
           <div>
             <div class="section-title">MG Owner Vault</div>
-            <div class="section-sub">Connected to MG marketplace sales and health-tracker workspace data.</div>
+            <div class="section-sub">Earnings balance, payout withdrawals, and your $2/month MG Premium plan.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-sky" onclick="inspectHealthTrackerBridge()">Sync health-tracker Now</button>
-            <button class="btn btn-sm" onclick="openPayoutSetupModal()">Payout &amp; Bridge Settings</button>
+            <button type="button" class="btn btn-sm btn-outline-strong" onclick="openPayoutSetupModal()">Payout Settings</button>
+            <button type="button" class="btn btn-sm btn-primary" onclick="recordVaultWithdrawal()">Withdraw Available Balance</button>
           </div>
         </div>
 
         <div class="vault-grid">
-          <div class="vault-stat v-em">
+          <div class="vault-stat">
             <div class="kpi-label">Available in Vault</div>
             <div class="vault-val" id="vaultAvailable">$0.00</div>
-            <div class="small muted">Net marketplace earnings</div>
+            <div class="small muted">Ready to withdraw</div>
           </div>
-          <div class="vault-stat v-sky">
+
+          <div class="vault-stat">
             <div class="kpi-label">Gross Market Sales</div>
             <div class="vault-val" id="vaultGrossSales">$0.00</div>
-            <div class="small muted" id="vaultOrderCount">0 completed sales</div>
+            <div class="small muted" id="vaultOrderCount">0 sale(s)</div>
           </div>
-          <div class="vault-stat v-vio">
-            <div class="kpi-label">Withdrawn / Settled</div>
+
+          <div class="vault-stat">
+            <div class="kpi-label">Withdrawn</div>
             <div class="vault-val" id="vaultWithdrawn">$0.00</div>
             <div class="small muted" id="vaultPayoutMethod">Payout: Not set</div>
           </div>
-          <div class="vault-stat v-amb">
-            <div class="kpi-label">health-tracker Link</div>
-            <div class="vault-val" id="vaultHtStatus">Connected</div>
-            <div class="small muted" id="vaultHtDetail">0 habits / XP synced</div>
-          </div>
         </div>
 
-        <div class="two-grid" style="margin-bottom:18px;">
-          <div class="item-card">
+        <div class="item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
             <div>
-              <div class="small muted">Connected Ecosystem</div>
-              <h4 style="margin-top:4px; font-weight:800;">MG × health-tracker Bridge</h4>
-              <p class="small muted" style="margin-top:4px;">
-                Shares your Notion Calendar events with <span class="mono">health-tracker</span> in browser storage and syncs records when Supabase is connected.
-              </p>
-              <div class="small mono" style="margin-top:8px; color:var(--emerald-bright);" id="bridgeLogText">
-                Bridge ready: MG ↔ health-tracker
-              </div>
+              <div class="small muted">Membership &amp; Account</div>
+              <h4 style="margin-top:3px; font-weight:850;" id="vaultAccountLabel">MG Owner</h4>
+              <p class="small muted" style="margin-top:2px;" id="vaultPlanLabel">Plan: MG Premium ($2/mo)</p>
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm btn-primary" onclick="recordVaultWithdrawal()">Withdraw Available Balance</button>
-            </div>
+            <button type="button" class="btn btn-sm btn-outline-strong" onclick="openGuideModal('premium')">Manage Plan ($2/mo)</button>
           </div>
-
-          <div class="item-card">
-            <div>
-              <div class="small muted">Payout Destination</div>
-              <h4 style="margin-top:4px; font-weight:800;" id="vaultOwnerDisplay">MG Owner Account</h4>
-              <p class="small muted" style="margin-top:4px;" id="vaultDestinationDetail">
-                Set your payout handle, PayPal, or bank QR details in Payout &amp; Bridge Settings.
-              </p>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="openPayoutSetupModal()">Edit Payout Target</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Event / Item</th>
-                <th>Type</th>
-                <th>Source</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="vaultLedgerBody"></tbody>
-          </table>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Notion-Style Quick Event Modal (Click any date or event) -->
-  <div id="eventModal" class="modal-backdrop" onclick="backdropClose(event, 'eventModal')">
-    <div class="modal-box">
+  <!-- Background & Theme Settings Modal -->
+  <div id="bgSettingsModal" class="modal-backdrop" onclick="backdropClose(event, 'bgSettingsModal')">
+    <div class="modal-box wide">
       <div class="modal-head">
-        <h3 id="eventModalTitle">New Calendar Event</h3>
-        <button class="btn btn-sm" onclick="closeModal('eventModal')">✕</button>
+        <div>
+          <h3 style="font-size:1.04rem; font-weight:850;">Background &amp; Theme Settings</h3>
+          <div class="small muted">Customize MG monochrome &amp; editorial backgrounds with live preview.</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('bgSettingsModal')">✕</button>
       </div>
 
-      <form class="form-grid" onsubmit="handleSaveCalendarEvent(event)">
-        <input id="evId" type="hidden" />
-        <div class="field full">
-          <label for="evTitle">Event / Routine Title</label>
-          <input id="evTitle" type="text" placeholder="e.g., Morning Workout / Deep Work Block" required />
-        </div>
-        <div class="field">
-          <label for="evDate">Date</label>
-          <input id="evDate" type="date" required />
-        </div>
-        <div class="field">
-          <label for="evTime">Time</label>
-          <input id="evTime" type="time" value="08:00" required />
-        </div>
-        <div class="field">
-          <label for="evTag">Color Tag</label>
-          <select id="evTag">
-            <option value="Habit">Habit (Green)</option>
-            <option value="Workout">Workout (Blue)</option>
-            <option value="Focus">Focus (Purple)</option>
-            <option value="Meal">Meal (Amber)</option>
-            <option value="Rest">Rest (Rose)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="evDone">Status</label>
-          <select id="evDone">
-            <option value="false">Scheduled</option>
-            <option value="true">Completed ✓</option>
-          </select>
-        </div>
-        <div class="field full">
-          <label for="evNote">Quick Note (Optional)</label>
-          <input id="evNote" type="text" placeholder="Checklist or details..." />
-        </div>
-        <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
-          <button type="button" id="deleteEventBtn" class="btn btn-sm hidden" style="color:#fda4af;" onclick="deleteCurrentEvent()">Delete Event</button>
-          <div style="margin-left:auto; display:flex; gap:8px;">
-            <button type="button" class="btn btn-sm" onclick="closeModal('eventModal')">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Event</button>
+      <div class="bg-preset-grid" id="bgPresetGrid">
+        <button type="button" class="bg-preset-card active" data-bg-preset="obsidian-noir" onclick="applyBgPreset('obsidian-noir')">
+          <div class="bg-swatches">
+            <span class="bg-swatch" style="background:#050505;"></span>
+            <span class="bg-swatch" style="background:#111111;"></span>
+            <span class="bg-swatch" style="background:#ffffff;"></span>
           </div>
+          <div style="font-weight:800; font-size:0.86rem;">Obsidian Noir</div>
+          <div class="small muted">Deep black &amp; crisp white</div>
+        </button>
+
+        <button type="button" class="bg-preset-card" data-bg-preset="gallery-paper" onclick="applyBgPreset('gallery-paper')">
+          <div class="bg-swatches">
+            <span class="bg-swatch" style="background:#f5f5f4;"></span>
+            <span class="bg-swatch" style="background:#ffffff;"></span>
+            <span class="bg-swatch" style="background:#0a0a0a;"></span>
+          </div>
+          <div style="font-weight:800; font-size:0.86rem;">Gallery Paper</div>
+          <div class="small muted">Crisp white &amp; charcoal ink</div>
+        </button>
+
+        <button type="button" class="bg-preset-card" data-bg-preset="silver-mist" onclick="applyBgPreset('silver-mist')">
+          <div class="bg-swatches">
+            <span class="bg-swatch" style="background:#121212;"></span>
+            <span class="bg-swatch" style="background:#1e1e1e;"></span>
+            <span class="bg-swatch" style="background:#e5e5e5;"></span>
+          </div>
+          <div style="font-weight:800; font-size:0.86rem;">Silver Mist</div>
+          <div class="small muted">Matte charcoal &amp; silver</div>
+        </button>
+
+        <button type="button" class="bg-preset-card" data-bg-preset="stark-contrast" onclick="applyBgPreset('stark-contrast')">
+          <div class="bg-swatches">
+            <span class="bg-swatch" style="background:#000000;"></span>
+            <span class="bg-swatch" style="background:#0a0a0a;"></span>
+            <span class="bg-swatch" style="background:#ffffff;"></span>
+          </div>
+          <div style="font-weight:800; font-size:0.86rem;">Stark Ink</div>
+          <div class="small muted">Pure #000000 &amp; #ffffff</div>
+        </button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="siteBgColorInput">Background Color</label>
+          <input id="siteBgColorInput" type="color" value="#050505" oninput="syncSiteThemeFromInputs()" />
+        </div>
+
+        <div class="field">
+          <label for="siteSurfaceColorInput">Surface Card Color</label>
+          <input id="siteSurfaceColorInput" type="color" value="#111111" oninput="syncSiteThemeFromInputs()" />
+        </div>
+
+        <div class="field">
+          <label for="siteTextColorInput">Primary Text Color</label>
+          <input id="siteTextColorInput" type="color" value="#ffffff" oninput="syncSiteThemeFromInputs()" />
+        </div>
+
+        <div class="field">
+          <label for="siteTextureSelect">Background Texture</label>
+          <select id="siteTextureSelect" onchange="syncSiteThemeFromInputs()">
+            <option value="grid">Editorial Grid</option>
+            <option value="dots">Fine Dot Matrix</option>
+            <option value="lines">Diagonal Hairlines</option>
+            <option value="none">Solid Clean Surface</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="siteTextureOpacityInput">Texture Intensity (<span id="siteTextureOpacityVal">72%</span>)</label>
+          <input id="siteTextureOpacityInput" type="range" min="0" max="100" value="72" oninput="syncSiteThemeFromInputs()" />
+        </div>
+
+        <div class="field full" style="flex-direction:row; justify-content:space-between; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-sm" onclick="applyBgPreset('obsidian-noir')">Reset Default</button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="closeModal('bgSettingsModal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="productDetailModal" class="modal-backdrop" onclick="backdropClose(event, 'productDetailModal')">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:1.05rem; font-weight:850;">Product Details</h3>
+          <div class="small muted">Inspect specifications, file format, and delivery options.</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('productDetailModal')">✕</button>
+      </div>
+      <div id="productDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- Buyer Checkout Modal -->
+  <div id="checkoutModal" class="modal-backdrop" onclick="backdropClose(event, 'checkoutModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Digital Product Checkout</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('checkoutModal')">✕</button>
+      </div>
+
+      <div id="checkoutItemSummary" class="item-card" style="margin-bottom:14px;"></div>
+
+      <form class="form-grid" onsubmit="handleCompletePurchase(event)">
+        <input id="checkoutProductId" type="hidden" />
+        <div class="field full">
+          <label for="buyerEmailInput">Buyer Email (For Download Receipt)</label>
+          <input id="buyerEmailInput" type="email" placeholder="buyer@example.com" required />
+        </div>
+        <div class="field full">
+          <label for="buyerNoteInput">Order Note (Optional)</label>
+          <input id="buyerNoteInput" type="text" placeholder="Optional note for the creator..." />
+        </div>
+        <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-sm" onclick="closeModal('checkoutModal')">Cancel</button>
+          <button type="submit" id="confirmPurchaseBtn" class="btn btn-primary">Complete Purchase</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Auth / Role Modal -->
+  <!-- Free Buyer Registration / Sign In / Account Modal -->
   <div id="authModal" class="modal-backdrop" onclick="backdropClose(event, 'authModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="authModalTitle">MG Account &amp; Role</h3>
-        <button class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
+        <div>
+          <h3 id="authModalTitle">Free Buyer Registration</h3>
+          <div id="authModalSub" class="small muted">Free Buyer accounts ($0) can browse, buy, and download digital products.</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('authModal')">✕</button>
       </div>
 
       <form id="authForm" class="form-grid" onsubmit="handleAuthSubmit(event)">
         <div class="field full">
-          <label for="authEmail">Email or Handle</label>
-          <input id="authEmail" type="text" placeholder="owner@mg.app" required />
+          <label for="authName">Full Name or Display Handle</label>
+          <input id="authName" type="text" placeholder="e.g., Alex Buyer" />
         </div>
         <div class="field full">
-          <label for="authPassword">Password (optional for local role switch)</label>
-          <input id="authPassword" type="password" placeholder="At least 6 characters for Supabase Auth" />
+          <label for="authEmail">Email Address</label>
+          <input id="authEmail" type="email" placeholder="buyer@example.com" required />
         </div>
         <div class="field full">
-          <label for="authRole">Active MG Role</label>
+          <label for="authPassword">Password (optional)</label>
+          <input id="authPassword" type="password" placeholder="At least 6 characters" />
+        </div>
+        <div class="field full">
+          <label for="authRole">Account Type</label>
           <select id="authRole">
-            <option value="mg_owner">MG Owner &amp; Creator</option>
-            <option value="schedule_designer">Calendar Planner</option>
-            <option value="market_seller">Marketplace Seller</option>
+            <option value="buyer">Buyer Account — Free ($0) • Browse, Buy &amp; Download</option>
+            <option value="creator">Creator Account — Requires $2/mo MG Premium</option>
           </select>
         </div>
-        <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:6px;">
-          <button type="submit" class="btn btn-primary">Save</button>
+        <div class="field full" style="flex-direction:row; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline-strong" onclick="closeModal('authModal'); openGuideModal('premium');">Creator Plan ($2/mo)</button>
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary">Continue Free as Buyer</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Vault Payout & Bridge Modal -->
+  <!-- Vault Payout Modal -->
   <div id="payoutModal" class="modal-backdrop" onclick="backdropClose(event, 'payoutModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Owner Vault — Payout &amp; health-tracker Bridge</h3>
-        <button class="btn btn-sm" onclick="closeModal('payoutModal')">✕</button>
+        <h3>Owner Vault — Payout Settings</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('payoutModal')">✕</button>
       </div>
 
       <form class="form-grid" onsubmit="handleSaveVaultConfig(event)">
         <div class="field full">
-          <label for="vaultOwnerName">MG Owner / Brand Name</label>
+          <label for="vaultOwnerName">Owner / Brand Name</label>
           <input id="vaultOwnerName" type="text" placeholder="MG" required />
         </div>
         <div class="field full">
-          <label for="vaultPayoutTarget">Payout Account / QR / PayPal Note</label>
-          <input id="vaultPayoutTarget" type="text" placeholder="e.g., PayPal / Bank QR / Owner Handle" required />
-        </div>
-        <div class="field full">
-          <label for="htStorageKey">health-tracker LocalStorage Key</label>
-          <input id="htStorageKey" type="text" placeholder="HEALTH_TRACKER_STATE" />
+          <label for="vaultPayoutTarget">Payout Destination (PayPal / Bank / Handle)</label>
+          <input id="vaultPayoutTarget" type="text" placeholder="e.g., PayPal or bank payout account" required />
         </div>
         <div class="field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:6px;">
-          <button type="submit" class="btn btn-primary">Save Vault Settings</button>
+          <button type="submit" class="btn btn-primary">Save Payout Settings</button>
         </div>
       </form>
     </div>
@@ -1137,8 +1736,8 @@
   <div id="supabaseModal" class="modal-backdrop" onclick="backdropClose(event, 'supabaseModal')">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Supabase Connection (MG + health-tracker)</h3>
-        <button class="btn btn-sm" onclick="closeModal('supabaseModal')">✕</button>
+        <h3>Supabase Connection</h3>
+        <button type="button" class="btn btn-sm" onclick="closeModal('supabaseModal')">✕</button>
       </div>
 
       <form class="form-grid" onsubmit="handleSaveSupabaseConfig(event)">
@@ -1147,41 +1746,128 @@
           <input id="sbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" />
         </div>
         <div class="field full">
-          <label for="sbAnonKey">Supabase Anon / Publishable Key</label>
+          <label for="sbAnonKey">Supabase Anon Key</label>
           <input id="sbAnonKey" type="text" placeholder="eyJhbGciOi..." />
         </div>
         <div class="field full" style="flex-direction:row; gap:8px; flex-wrap:wrap; margin-top:4px;">
           <button type="submit" class="btn btn-primary">Connect &amp; Sync</button>
-          <button type="button" class="btn" onclick="copySchemaSql()">Copy SQL Schema</button>
+          <button type="button" class="btn" onclick="copySchemaSql()">Copy SQL</button>
           <button type="button" class="btn" onclick="testSupabaseTables()">Check Tables</button>
-          <button type="button" class="btn" onclick="clearAllMgData()">Clear MG Data</button>
+          <button type="button" class="btn" onclick="clearAllMgData()">Reset Data</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MG Guide & $2/month Creator Premium Activation Modal -->
+  <div id="guideModal" class="modal-backdrop" onclick="backdropClose(event, 'guideModal')">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-mark" style="width:32px; height:32px; font-size:0.82rem;">MG</div>
+          <div>
+            <h3 style="font-size:1.04rem; font-weight:850;">MG Guide, Payouts &amp; $2/Month Creator Plan</h3>
+            <div class="small muted">Free Buyer registration vs. $2/month MG Premium Creator membership</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('guideModal')">✕</button>
+      </div>
+
+      <div class="guide-tabs">
+        <button type="button" class="sub-tab-btn active" data-guide="features" onclick="switchGuideTab('features')">1. Guide &amp; Roles</button>
+        <button type="button" class="sub-tab-btn" data-guide="payouts" onclick="switchGuideTab('payouts')">2. Payout Steps</button>
+        <button type="button" class="sub-tab-btn" data-guide="premium" onclick="switchGuideTab('premium')">3. Creator Plan ($2/mo)</button>
+      </div>
+
+      <div id="guide-panel-features">
+        <div class="guide-step-card">
+          <div style="font-weight:800; margin-bottom:4px;"><span class="guide-step-num">1</span>Buyer Account — Free ($0 Registration)</div>
+          <p class="small muted">
+            Anyone can register as a <strong>Buyer</strong> for free. Buyers can browse the Storefront, search and filter products, inspect product details, complete checkout, and unlock/download purchased digital products immediately.
+          </p>
+        </div>
+
+        <div class="guide-step-card">
+          <div style="font-weight:800; margin-bottom:4px;"><span class="guide-step-num">2</span>Creator / Member Account — $2/Month MG Premium</div>
+          <p class="small muted">
+            Activating <strong>MG Premium ($2/month)</strong> unlocks creator tools: <strong>Sell on Market</strong> file uploads, <strong>Link &amp; Web Studio</strong> color palettes, animations, live preview &amp; HTML export, and <strong>Owner Vault</strong>.
+          </p>
+        </div>
+
+        <div class="guide-step-card">
+          <div style="font-weight:800; margin-bottom:4px;"><span class="guide-step-num">3</span>Background Settings &amp; Supabase</div>
+          <p class="small muted">
+            Use <strong>Background</strong> in the header to customize the monochrome editorial theme and textures, and connect <strong>Supabase</strong> anytime for cloud database persistence.
+          </p>
+        </div>
+      </div>
+
+      <div id="guide-panel-payouts" class="hidden">
+        <div class="guide-step-card">
+          <div style="font-weight:800; margin-bottom:4px;"><span class="guide-step-num">A</span>Configure Your Payout Destination</div>
+          <p class="small muted">
+            With MG Premium ($2/month) active, open <strong>Owner Vault → Payout Settings</strong> and enter your payout email, PayPal, bank details, or payout handle.
+          </p>
+        </div>
+
+        <div class="guide-step-card">
+          <div style="font-weight:800; margin-bottom:4px;"><span class="guide-step-num">B</span>Track Sales &amp; Withdraw Available Balance</div>
+          <p class="small muted">
+            Every completed Storefront purchase or recorded market sale adds to <strong>Gross Market Sales</strong> and <strong>Available in Vault</strong>. Click <strong>Withdraw Available Balance</strong> to settle your balance.
+          </p>
+        </div>
+      </div>
+
+      <div id="guide-panel-premium" class="hidden">
+        <div class="item-card" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-solid">MG Premium • Creator</span>
+              <div class="price-tag" style="font-size:1.6rem; margin-top:8px;">$2<span class="small muted" style="font-weight:600;">/month</span></div>
+              <div class="small muted" style="margin-top:2px;">
+                Current Status: <strong id="guideCurrentPlanLabel">Free Buyer ($0/mo)</strong>
+              </div>
+            </div>
+            <span class="badge">Buyers Stay Free ($0)</span>
+          </div>
+          <p class="small muted">
+            Free Buyer browsing, purchasing, and downloads remain completely free. Activate <strong>MG Premium ($2/month)</strong> below to unlock Sell on Market, Link &amp; Web Studio, and Owner Vault.
+          </p>
+        </div>
+
+        <form class="form-grid" onsubmit="handleActivatePremiumCheckout(event)">
+          <div class="field">
+            <label for="premMemberName">Creator / Brand Name</label>
+            <input id="premMemberName" type="text" placeholder="Your creator or studio name" required />
+          </div>
+          <div class="field">
+            <label for="premMemberEmail">Billing / Receipt Email</label>
+            <input id="premMemberEmail" type="email" placeholder="creator@domain.com" required />
+          </div>
+          <div class="field full">
+            <label for="premPayoutNote">Payout Account (Optional for Owner Vault)</label>
+            <input id="premPayoutNote" type="text" placeholder="PayPal or bank payout account" />
+          </div>
+          <div class="field full" style="margin-top:4px;">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Activate MG Premium Creator — $2/month</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
-    const MG_STORAGE_KEY = "MG_PLATFORM_STATE_V3";
+    const MG_STORAGE_KEY = "MG_PLATFORM_STATE_V10";
     const SB_CONFIG_KEY = "MG_SB_CONFIG_V1";
 
-    const SCHEMA_SQL = `create table if not exists public.mg_calendar_events (
+    const SCHEMA_SQL = `create table if not exists public.mg_digital_products (
   id uuid primary key default gen_random_uuid(),
   title text not null,
-  event_date date not null,
-  event_time text not null default '08:00',
-  tag text not null default 'Habit',
-  note text,
-  done boolean not null default false,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.mg_listings (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  format text not null default 'Schedule Pack',
+  category text not null default 'Digital Asset',
   price numeric(10,2) not null default 0,
+  seller_name text not null default 'MG Studio',
   file_name text,
   file_size text,
   file_url text,
@@ -1191,58 +1877,204 @@ create table if not exists public.mg_listings (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.mg_bio_pages (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  display_name text not null,
+  avatar text not null default 'MG',
+  bio text,
+  layout text not null default 'stack',
+  links jsonb not null default '[]'::jsonb,
+  theme jsonb not null default '{}'::jsonb,
+  motion jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.mg_vault_entries (
   id uuid primary key default gen_random_uuid(),
   label text not null,
   entry_type text not null default 'Sale',
-  source text not null default 'MG Market',
+  source text not null default 'MG Storefront',
   amount numeric(10,2) not null default 0,
   status text not null default 'In Vault',
   created_at timestamptz not null default now()
-);
+);`;
 
-insert into storage.buckets (id, name, public)
-values ('mg-assets', 'mg-assets', true)
-on conflict (id) do nothing;`;
+    const BG_PRESETS = {
+      "obsidian-noir": {
+        bg: "#050505",
+        bgSecondary: "#0c0c0c",
+        cardSolid: "#111111",
+        cardHover: "#191919",
+        text: "#ffffff",
+        textInverse: "#050505",
+        muted: "#a3a3a3",
+        border: "rgba(255, 255, 255, 0.14)",
+        borderStrong: "rgba(255, 255, 255, 0.34)",
+        accentSoft: "rgba(255, 255, 255, 0.1)",
+        gridColor: "rgba(255, 255, 255, 0.06)",
+        texture: "grid",
+        textureOpacity: 72
+      },
+      "gallery-paper": {
+        bg: "#f5f5f4",
+        bgSecondary: "#eaeae8",
+        cardSolid: "#ffffff",
+        cardHover: "#f0f0ee",
+        text: "#0a0a0a",
+        textInverse: "#ffffff",
+        muted: "#525252",
+        border: "rgba(10, 10, 10, 0.14)",
+        borderStrong: "rgba(10, 10, 10, 0.36)",
+        accentSoft: "rgba(10, 10, 10, 0.06)",
+        gridColor: "rgba(10, 10, 10, 0.07)",
+        texture: "dots",
+        textureOpacity: 65
+      },
+      "silver-mist": {
+        bg: "#121212",
+        bgSecondary: "#181818",
+        cardSolid: "#1e1e1e",
+        cardHover: "#262626",
+        text: "#f3f4f6",
+        textInverse: "#121212",
+        muted: "#b3b3b3",
+        border: "rgba(243, 244, 246, 0.14)",
+        borderStrong: "rgba(243, 244, 246, 0.34)",
+        accentSoft: "rgba(243, 244, 246, 0.09)",
+        gridColor: "rgba(243, 244, 246, 0.055)",
+        texture: "lines",
+        textureOpacity: 55
+      },
+      "stark-contrast": {
+        bg: "#000000",
+        bgSecondary: "#070707",
+        cardSolid: "#0c0c0c",
+        cardHover: "#161616",
+        text: "#ffffff",
+        textInverse: "#000000",
+        muted: "#b0b0b0",
+        border: "rgba(255, 255, 255, 0.2)",
+        borderStrong: "rgba(255, 255, 255, 0.5)",
+        accentSoft: "rgba(255, 255, 255, 0.12)",
+        gridColor: "rgba(255, 255, 255, 0.08)",
+        texture: "none",
+        textureOpacity: 0
+      }
+    };
+
+    const STUDIO_PALETTES = {
+      noir: { bg: "#080808", card: "#141414", text: "#ffffff" },
+      ivory: { bg: "#f4f4f2", card: "#ffffff", text: "#090909" },
+      graphite: { bg: "#141414", card: "#222222", text: "#f5f5f5" },
+      obsidian: { bg: "#000000", card: "#0f0f0f", text: "#fafafa" }
+    };
+
+    const DEFAULT_BIO_PAGE = {
+      slug: "mg-creator",
+      display_name: "MG Editorial",
+      avatar: "MG",
+      bio: "Digital products, curated editions, and direct studio links.",
+      layout: "stack",
+      links: [
+        { label: "MG Digital Storefront", url: "https://mg.app/storefront" },
+        { label: "Latest Release", url: "https://mg.app/release" },
+        { label: "Contact Studio", url: "https://mg.app/contact" }
+      ],
+      theme: {
+        palette: "noir",
+        bg: "#080808",
+        card: "#141414",
+        text: "#ffffff",
+        radius: 12
+      },
+      motion: {
+        entrance: "fade",
+        hover: "lift",
+        bgMotion: "pulse"
+      }
+    };
 
     const EMPTY_MG_STATE = {
-      owner: {
-        name: "MG",
+      account: {
+        name: "",
         email: "",
-        role: "mg_owner",
+        role: "buyer", // 'buyer' (Free $0) or 'creator' ($2/month MG Premium)
+        creatorPremiumActive: false,
         signedIn: false
       },
       vault: {
         grossSales: 0,
         withdrawn: 0,
-        payoutTarget: "",
-        htStorageKey: "HEALTH_TRACKER_STATE",
-        lastSyncedAt: ""
+        payoutTarget: ""
       },
-      events: [],
-      listings: [],
-      ledger: []
+      siteTheme: {
+        preset: "obsidian-noir",
+        bg: "#050505",
+        bgSecondary: "#0c0c0c",
+        cardSolid: "#111111",
+        cardHover: "#191919",
+        text: "#ffffff",
+        textInverse: "#050505",
+        muted: "#a3a3a3",
+        border: "rgba(255, 255, 255, 0.14)",
+        borderStrong: "rgba(255, 255, 255, 0.34)",
+        accentSoft: "rgba(255, 255, 255, 0.1)",
+        gridColor: "rgba(255, 255, 255, 0.06)",
+        texture: "grid",
+        textureOpacity: 72
+      },
+      products: [],
+      purchasedIds: [],
+      bioPages: [],
+      activeBio: structuredClone(DEFAULT_BIO_PAGE)
     };
 
     let state = loadState();
     let sbClient = null;
-    let calendarView = "month";
-    let cursorDate = new Date();
     let pendingUploadFile = null;
+    let previewDevice = "mobile";
+
+    function isCreatorUnlocked() {
+      return Boolean(state?.account?.creatorPremiumActive);
+    }
+
+    function requireCreatorPremium() {
+      if (isCreatorUnlocked()) return true;
+      openGuideModal("premium");
+      showToast("Creator tools require MG Premium ($2/month). Free Buyer access remains open.");
+      return false;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(MG_STORAGE_KEY);
         if (!raw) return structuredClone(EMPTY_MG_STATE);
         const parsed = JSON.parse(raw);
+        const acc = { ...EMPTY_MG_STATE.account, ...(parsed.account || {}) };
+        acc.creatorPremiumActive = Boolean(acc.creatorPremiumActive);
+        acc.role = acc.creatorPremiumActive ? "creator" : "buyer";
+
+        const mergedBio = {
+          ...structuredClone(DEFAULT_BIO_PAGE),
+          ...(parsed.activeBio || {}),
+          links: Array.isArray(parsed.activeBio?.links) && parsed.activeBio.links.length
+            ? parsed.activeBio.links
+            : structuredClone(DEFAULT_BIO_PAGE.links),
+          theme: { ...DEFAULT_BIO_PAGE.theme, ...(parsed.activeBio?.theme || {}) },
+          motion: { ...DEFAULT_BIO_PAGE.motion, ...(parsed.activeBio?.motion || {}) }
+        };
+
         return {
           ...structuredClone(EMPTY_MG_STATE),
           ...parsed,
-          owner: { ...EMPTY_MG_STATE.owner, ...(parsed.owner || {}) },
+          account: acc,
           vault: { ...EMPTY_MG_STATE.vault, ...(parsed.vault || {}) },
-          events: Array.isArray(parsed.events) ? parsed.events : [],
-          listings: Array.isArray(parsed.listings) ? parsed.listings : [],
-          ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
+          siteTheme: { ...EMPTY_MG_STATE.siteTheme, ...(parsed.siteTheme || {}) },
+          products: Array.isArray(parsed.products) ? parsed.products : [],
+          purchasedIds: Array.isArray(parsed.purchasedIds) ? parsed.purchasedIds : [],
+          bioPages: Array.isArray(parsed.bioPages) ? parsed.bioPages : [],
+          activeBio: mergedBio
         };
       } catch {
         return structuredClone(EMPTY_MG_STATE);
@@ -1253,7 +2085,7 @@ on conflict (id) do nothing;`;
       try {
         localStorage.setItem(MG_STORAGE_KEY, JSON.stringify(state));
       } catch {
-        showToast("Browser storage full—connect Supabase for larger files.");
+        showToast("Storage limit reached; connect Supabase for larger files.");
       }
     }
 
@@ -1263,7 +2095,7 @@ on conflict (id) do nothing;`;
       el.className = "toast";
       el.textContent = msg;
       stack.appendChild(el);
-      setTimeout(() => el.remove(), 3400);
+      setTimeout(() => el.remove(), 3200);
     }
 
     function fmtMoney(n) {
@@ -1279,221 +2111,321 @@ on conflict (id) do nothing;`;
       return (bytes / (1024 * 1024)).toFixed(2) + " MB";
     }
 
-    function toIsoDate(d) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+    /* Background & Theme Settings */
+    function isLightHex(hex) {
+      const clean = String(hex || "#050505").replace("#", "");
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return lum > 0.55;
     }
 
-    function todayIso() {
-      return toIsoDate(new Date());
+    function applySiteTheme() {
+      const t = state.siteTheme || EMPTY_MG_STATE.siteTheme;
+      const root = document.documentElement;
+      root.style.setProperty("--bg", t.bg);
+      root.style.setProperty("--bg-secondary", t.bgSecondary);
+      root.style.setProperty("--card-solid", t.cardSolid);
+      root.style.setProperty("--card-hover", t.cardHover);
+      root.style.setProperty("--text", t.text);
+      root.style.setProperty("--text-inverse", t.textInverse);
+      root.style.setProperty("--muted", t.muted);
+      root.style.setProperty("--border", t.border);
+      root.style.setProperty("--border-strong", t.borderStrong);
+      root.style.setProperty("--accent-soft", t.accentSoft);
+      root.style.setProperty("--grid-color", t.gridColor);
+      root.style.setProperty("--grid-opacity", String(Math.max(0, Math.min(1, Number(t.textureOpacity ?? 72) / 100))));
+
+      const texEl = document.getElementById("bgTextureLayer");
+      texEl.className = "bg-texture-layer tex-" + (t.texture || "grid");
+
+      document.querySelectorAll(".bg-preset-card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.bgPreset === t.preset);
+      });
+
+      const bgInp = document.getElementById("siteBgColorInput");
+      const surfInp = document.getElementById("siteSurfaceColorInput");
+      const txtInp = document.getElementById("siteTextColorInput");
+      const texSel = document.getElementById("siteTextureSelect");
+      const opInp = document.getElementById("siteTextureOpacityInput");
+      const opLbl = document.getElementById("siteTextureOpacityVal");
+
+      if (bgInp) bgInp.value = t.bg;
+      if (surfInp) surfInp.value = t.cardSolid;
+      if (txtInp) txtInp.value = t.text;
+      if (texSel) texSel.value = t.texture || "grid";
+      if (opInp) opInp.value = String(t.textureOpacity ?? 72);
+      if (opLbl) opLbl.textContent = `${t.textureOpacity ?? 72}%`;
     }
 
-    /* Notion-style Interactive Calendar */
-    function setCalendarView(view) {
-      calendarView = view;
-      document.getElementById("viewMonthBtn").classList.toggle("active", view === "month");
-      document.getElementById("viewWeekBtn").classList.toggle("active", view === "week");
-      document.getElementById("monthCalendarContainer").classList.toggle("hidden", view !== "month");
-      document.getElementById("weekCalendarContainer").classList.toggle("hidden", view !== "week");
-      renderCalendar();
+    function openBgSettingsModal() {
+      applySiteTheme();
+      document.getElementById("bgSettingsModal").classList.add("open");
     }
 
-    function shiftCalendar(delta) {
-      if (calendarView === "month") {
-        cursorDate = new Date(cursorDate.getFullYear(), cursorDate.getMonth() + delta, 1);
-      } else {
-        cursorDate = new Date(cursorDate.getFullYear(), cursorDate.getMonth(), cursorDate.getDate() + delta * 7);
-      }
-      renderCalendar();
-    }
-
-    function goTodayCalendar() {
-      cursorDate = new Date();
-      renderCalendar();
-    }
-
-    function renderCalendar() {
-      const todayStr = todayIso();
-      if (calendarView === "month") {
-        const year = cursorDate.getFullYear();
-        const month = cursorDate.getMonth();
-        document.getElementById("calHeadingTitle").textContent = cursorDate.toLocaleDateString("en-US", {
-          month: "long",
-          year: "numeric"
-        });
-
-        const firstDay = new Date(year, month, 1);
-        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
-        const gridStart = new Date(year, month, 1 - startOffset);
-
-        const cells = [];
-        for (let i = 0; i < 42; i++) {
-          const d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
-          const iso = toIsoDate(d);
-          const inMonth = d.getMonth() === month;
-          const isToday = iso === todayStr;
-          const dayEvents = state.events
-            .filter((ev) => ev.event_date === iso)
-            .sort((a, b) => String(a.event_time).localeCompare(String(b.event_time)));
-
-          cells.push(`
-            <div class="cal-day-cell ${inMonth ? "" : "other-month"} ${isToday ? "today" : ""}" onclick="openEventModal('${iso}')">
-              <div class="cal-day-top">
-                <span class="cal-day-num">${d.getDate()}</span>
-                <span class="cal-add-hint">+ Add</span>
-              </div>
-              ${dayEvents.map((ev) => `
-                <div class="cal-event-pill ev-${escapeAttr(ev.tag)} ${ev.done ? "done" : ""}" onclick="event.stopPropagation(); openEditEventModal('${escapeAttr(ev.id)}')" title="${escapeAttr(ev.event_time + " " + ev.title)}">
-                  <span><strong>${escapeHtml(ev.event_time)}</strong> ${escapeHtml(ev.title)}</span>
-                </div>
-              `).join("")}
-            </div>
-          `);
-        }
-        document.getElementById("calMonthGrid").innerHTML = cells.join("");
-      } else {
-        // Week View (Mon - Sun)
-        const dow = (cursorDate.getDay() + 6) % 7;
-        const monday = new Date(cursorDate.getFullYear(), cursorDate.getMonth(), cursorDate.getDate() - dow);
-        const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
-        document.getElementById("calHeadingTitle").textContent =
-          `${monday.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${sunday.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
-
-        const cols = [];
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
-          const iso = toIsoDate(d);
-          const isToday = iso === todayStr;
-          const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
-          const dayEvents = state.events
-            .filter((ev) => ev.event_date === iso)
-            .sort((a, b) => String(a.event_time).localeCompare(String(b.event_time)));
-
-          cols.push(`
-            <div class="cal-week-col ${isToday ? "today" : ""}">
-              <div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid rgba(148,163,184,0.12);">
-                  <span class="small muted" style="font-weight:700;">${dayName}</span>
-                  <span class="cal-day-num" style="font-size:0.8rem; font-weight:800; ${isToday ? "background:var(--sky); color:#03131d;" : ""}">${d.getDate()}</span>
-                </div>
-                <div style="display:grid; gap:6px;">
-                  ${dayEvents.length
-                    ? dayEvents.map((ev) => `
-                        <div class="cal-event-pill ev-${escapeAttr(ev.tag)} ${ev.done ? "done" : ""}" style="white-space:normal;" onclick="openEditEventModal('${escapeAttr(ev.id)}')">
-                          <div>
-                            <div class="mono" style="font-size:0.7rem; opacity:0.85;">${escapeHtml(ev.event_time)} • ${escapeHtml(ev.tag)}</div>
-                            <div>${escapeHtml(ev.title)}</div>
-                          </div>
-                        </div>
-                      `).join("")
-                    : `<div class="small muted" style="opacity:0.6;">No events</div>`}
-                </div>
-              </div>
-              <button class="btn btn-xs" style="width:100%;" onclick="openEventModal('${iso}')">+ Add</button>
-            </div>
-          `);
-        }
-        document.getElementById("calWeekGrid").innerHTML = cols.join("");
-      }
-    }
-
-    function openEventModal(dateStr) {
-      document.getElementById("eventModalTitle").textContent = "Add Calendar Event";
-      document.getElementById("evId").value = "";
-      document.getElementById("evTitle").value = "";
-      document.getElementById("evDate").value = dateStr || todayIso();
-      document.getElementById("evTime").value = "08:00";
-      document.getElementById("evTag").value = "Habit";
-      document.getElementById("evDone").value = "false";
-      document.getElementById("evNote").value = "";
-      document.getElementById("deleteEventBtn").classList.add("hidden");
-      document.getElementById("eventModal").classList.add("open");
-      setTimeout(() => document.getElementById("evTitle").focus(), 40);
-    }
-
-    function openEditEventModal(evId) {
-      const ev = state.events.find((x) => x.id === evId);
-      if (!ev) return;
-      document.getElementById("eventModalTitle").textContent = "Edit Calendar Event";
-      document.getElementById("evId").value = ev.id;
-      document.getElementById("evTitle").value = ev.title;
-      document.getElementById("evDate").value = ev.event_date;
-      document.getElementById("evTime").value = ev.event_time || "08:00";
-      document.getElementById("evTag").value = ev.tag || "Habit";
-      document.getElementById("evDone").value = ev.done ? "true" : "false";
-      document.getElementById("evNote").value = ev.note || "";
-      document.getElementById("deleteEventBtn").classList.remove("hidden");
-      document.getElementById("eventModal").classList.add("open");
-    }
-
-    async function handleSaveCalendarEvent(e) {
-      e.preventDefault();
-      const existingId = document.getElementById("evId").value;
-      const payload = {
-        id: existingId || ("ev-" + Date.now()),
-        title: document.getElementById("evTitle").value.trim(),
-        event_date: document.getElementById("evDate").value,
-        event_time: document.getElementById("evTime").value || "08:00",
-        tag: document.getElementById("evTag").value,
-        done: document.getElementById("evDone").value === "true",
-        note: document.getElementById("evNote").value.trim()
+    function applyBgPreset(presetKey) {
+      const p = BG_PRESETS[presetKey];
+      if (!p) return;
+      state.siteTheme = {
+        preset: presetKey,
+        bg: p.bg,
+        bgSecondary: p.bgSecondary,
+        cardSolid: p.cardSolid,
+        cardHover: p.cardHover,
+        text: p.text,
+        textInverse: p.textInverse,
+        muted: p.muted,
+        border: p.border,
+        borderStrong: p.borderStrong,
+        accentSoft: p.accentSoft,
+        gridColor: p.gridColor,
+        texture: p.texture,
+        textureOpacity: p.textureOpacity
       };
+      saveState();
+      applySiteTheme();
+      showToast(`Applied ${presetKey.replace("-", " ")} background.`);
+    }
 
-      if (existingId) {
-        const idx = state.events.findIndex((x) => x.id === existingId);
-        if (idx >= 0) state.events[idx] = payload;
-      } else {
-        state.events.push(payload);
+    function syncSiteThemeFromInputs() {
+      const bg = document.getElementById("siteBgColorInput").value;
+      const cardSolid = document.getElementById("siteSurfaceColorInput").value;
+      const text = document.getElementById("siteTextColorInput").value;
+      const texture = document.getElementById("siteTextureSelect").value;
+      const textureOpacity = Number(document.getElementById("siteTextureOpacityInput").value || 72);
+      const lightMode = isLightHex(bg);
+
+      state.siteTheme = {
+        preset: "custom",
+        bg,
+        bgSecondary: cardSolid,
+        cardSolid,
+        cardHover: lightMode ? "#e8e8e6" : "#1f1f1f",
+        text,
+        textInverse: lightMode ? "#ffffff" : "#050505",
+        muted: lightMode ? "#525252" : "#a3a3a3",
+        border: lightMode ? "rgba(10, 10, 10, 0.15)" : "rgba(255, 255, 255, 0.15)",
+        borderStrong: lightMode ? "rgba(10, 10, 10, 0.36)" : "rgba(255, 255, 255, 0.36)",
+        accentSoft: lightMode ? "rgba(10, 10, 10, 0.06)" : "rgba(255, 255, 255, 0.1)",
+        gridColor: lightMode ? "rgba(10, 10, 10, 0.08)" : "rgba(255, 255, 255, 0.07)",
+        texture,
+        textureOpacity
+      };
+      saveState();
+      applySiteTheme();
+    }
+
+    /* Storefront, Product Details & Buyer Checkout (Open to all Buyers for Free) */
+    function getFilteredProducts() {
+      const cat = document.getElementById("storeCategoryFilter")?.value || "ALL";
+      const priceBand = document.getElementById("storePriceFilter")?.value || "ALL";
+      const sortBy = document.getElementById("storeSortFilter")?.value || "NEWEST";
+      const q = (document.getElementById("storeSearchInput")?.value || "").trim().toLowerCase();
+
+      let list = state.products.filter((item) => {
+        if (cat !== "ALL" && item.category !== cat) return false;
+        const p = Number(item.price || 0);
+        if (priceBand === "FREE" && p > 0) return false;
+        if (priceBand === "UNDER_10" && p >= 10) return false;
+        if (priceBand === "10_TO_25" && (p < 10 || p > 25)) return false;
+        if (priceBand === "OVER_25" && p <= 25) return false;
+        if (q) {
+          const hay = `${item.title} ${item.category} ${item.seller_name} ${item.description || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sortBy === "PRICE_LOW") list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
+      if (sortBy === "PRICE_HIGH") list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
+      if (sortBy === "POPULAR") list = [...list].sort((a, b) => Number(b.sales_count || 0) - Number(a.sales_count || 0));
+      return list;
+    }
+
+    function renderStorefront() {
+      const statsEl = document.getElementById("storefrontStatsSub");
+      if (statsEl) {
+        statsEl.textContent = `${state.products.length} product(s) • ${state.purchasedIds.length} unlocked`;
       }
 
+      const unlockedEl = document.getElementById("storeUnlockedCount");
+      const catalogEl = document.getElementById("storeCatalogCount");
+      const creatorStatusEl = document.getElementById("storeCreatorStatus");
+      if (unlockedEl) unlockedEl.textContent = String(state.purchasedIds.length);
+      if (catalogEl) catalogEl.textContent = String(state.products.length);
+      if (creatorStatusEl) creatorStatusEl.textContent = isCreatorUnlocked() ? "Active ($2/mo)" : "$2/mo";
+
+      const grid = document.getElementById("storefrontGrid");
+      if (!grid) return;
+
+      const list = getFilteredProducts();
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">No digital products match your current filter. Creators with MG Premium ($2/month) can publish new items in <strong>Sell on Market</strong>.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map((item) => {
+        const unlocked = state.purchasedIds.includes(item.id);
+        return `
+          <div class="item-card">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="badge">${escapeHtml(item.category)}</span>
+                <span class="price-tag">${Number(item.price) === 0 ? "FREE" : fmtMoney(item.price)}</span>
+              </div>
+              <h3 style="margin-top:10px; font-size:1rem; font-weight:850;">${escapeHtml(item.title)}</h3>
+              <div class="small muted" style="margin-top:2px;">Creator: <strong>${escapeHtml(item.seller_name || "MG Studio")}</strong></div>
+              <p class="small muted" style="margin-top:6px;">${escapeHtml(item.description || "Digital product ready for instant delivery.")}</p>
+              ${item.file_name ? `
+                <div class="small mono" style="margin-top:8px;">File: ${escapeHtml(item.file_name)} (${escapeHtml(item.file_size || "")})</div>
+              ` : ""}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-xs" onclick="openProductDetailModal('${escapeAttr(item.id)}')">Details</button>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="small muted">${Number(item.sales_count || 0)} sold</span>
+                ${unlocked
+                  ? `<button type="button" class="btn btn-sm btn-outline-strong" onclick="downloadUnlockedItem('${escapeAttr(item.id)}')">Download File</button>`
+                  : `<button type="button" class="btn btn-sm btn-primary" onclick="openCheckoutModal('${escapeAttr(item.id)}')">${Number(item.price) === 0 ? "Claim Free" : "Buy Now"}</button>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openProductDetailModal(prodId) {
+      const item = state.products.find((x) => x.id === prodId);
+      if (!item) return;
+      const unlocked = state.purchasedIds.includes(item.id);
+
+      document.getElementById("productDetailBody").innerHTML = `
+        <div class="item-card" style="margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="badge badge-solid">${escapeHtml(item.category)}</span>
+            <span class="price-tag">${Number(item.price) === 0 ? "FREE" : fmtMoney(item.price)}</span>
+          </div>
+          <h2 style="font-size:1.25rem; font-weight:900; margin-top:8px;">${escapeHtml(item.title)}</h2>
+          <div class="small muted">Creator: <strong>${escapeHtml(item.seller_name || "MG Studio")}</strong> • ${Number(item.sales_count || 0)} sold</div>
+          <p class="small" style="margin-top:10px; line-height:1.6;">${escapeHtml(item.description || "Digital product delivered immediately after checkout.")}</p>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);" class="small mono">
+            <div>File: ${escapeHtml(item.file_name || "Digital delivery package")} ${item.file_size ? `(${escapeHtml(item.file_size)})` : ""}</div>
+            <div>Delivery Link: ${escapeHtml(item.external_url || "Direct file / receipt download")}</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" onclick="closeModal('productDetailModal')">Close</button>
+          ${unlocked
+            ? `<button type="button" class="btn btn-sm btn-primary" onclick="closeModal('productDetailModal'); downloadUnlockedItem('${escapeAttr(item.id)}')">Download File</button>`
+            : `<button type="button" class="btn btn-sm btn-primary" onclick="closeModal('productDetailModal'); openCheckoutModal('${escapeAttr(item.id)}')">${Number(item.price) === 0 ? "Claim Free" : "Buy Now"}</button>`}
+        </div>
+      `;
+
+      document.getElementById("productDetailModal").classList.add("open");
+    }
+
+    function openCheckoutModal(prodId) {
+      const item = state.products.find((x) => x.id === prodId);
+      if (!item) return;
+
+      document.getElementById("checkoutProductId").value = item.id;
+      document.getElementById("buyerEmailInput").value = state.account.email || "";
+      document.getElementById("buyerNoteInput").value = "";
+      document.getElementById("confirmPurchaseBtn").textContent =
+        Number(item.price) === 0 ? "Unlock Free Item" : `Pay ${fmtMoney(item.price)} & Unlock`;
+
+      document.getElementById("checkoutItemSummary").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="badge">${escapeHtml(item.category)}</span>
+          <span class="price-tag">${Number(item.price) === 0 ? "FREE" : fmtMoney(item.price)}</span>
+        </div>
+        <div style="font-weight:850; font-size:1rem; margin-top:6px;">${escapeHtml(item.title)}</div>
+        <div class="small muted">Creator: ${escapeHtml(item.seller_name || "MG Studio")} • Free Buyer Checkout</div>
+        ${item.file_name ? `<div class="small mono" style="margin-top:4px;">Included file: ${escapeHtml(item.file_name)} (${escapeHtml(item.file_size || "")})</div>` : ""}
+      `;
+
+      document.getElementById("checkoutModal").classList.add("open");
+    }
+
+    async function handleCompletePurchase(e) {
+      e.preventDefault();
+      const prodId = document.getElementById("checkoutProductId").value;
+      const buyerEmail = document.getElementById("buyerEmailInput").value.trim();
+      const item = state.products.find((x) => x.id === prodId);
+      if (!item) return;
+
+      if (!state.account.signedIn) {
+        state.account.signedIn = true;
+        state.account.role = isCreatorUnlocked() ? "creator" : "buyer";
+        state.account.email = buyerEmail;
+        if (!state.account.name) {
+          state.account.name = buyerEmail.split("@")[0] || "Buyer";
+        }
+      }
+
+      const amt = Number(item.price || 0);
+      item.sales_count = Number(item.sales_count || 0) + 1;
+      if (!state.purchasedIds.includes(item.id)) {
+        state.purchasedIds.push(item.id);
+      }
+      state.vault.grossSales = Number((Number(state.vault.grossSales || 0) + amt).toFixed(2));
       saveState();
 
       if (sbClient) {
         try {
-          await sbClient.from("mg_calendar_events").upsert([{
-            title: payload.title,
-            event_date: payload.event_date,
-            event_time: payload.event_time,
-            tag: payload.tag,
-            note: payload.note,
-            done: payload.done
+          await sbClient.from("mg_vault_entries").insert([{
+            label: `${item.title} (${buyerEmail})`,
+            entry_type: "Sale",
+            source: "MG Storefront",
+            amount: amt,
+            status: "In Vault"
           }]);
         } catch {}
       }
 
-      closeModal("eventModal");
+      closeModal("checkoutModal");
       renderAll();
-      showToast(existingId ? "Updated calendar event." : "Added event to Notion Calendar.");
+      showToast(`Unlocked "${item.title}". Click Download File to save it.`);
     }
 
-    function deleteCurrentEvent() {
-      const id = document.getElementById("evId").value;
-      if (!id) return;
-      state.events = state.events.filter((x) => x.id !== id);
-      saveState();
-      closeModal("eventModal");
-      renderAll();
-      showToast("Deleted calendar event.");
+    function downloadUnlockedItem(prodId) {
+      const item = state.products.find((x) => x.id === prodId);
+      if (!item) return;
+
+      if (item.file_url) {
+        const a = document.createElement("a");
+        a.href = item.file_url;
+        a.download = item.file_name || `${item.title.replace(/\s+/g, "-").toLowerCase()}.txt`;
+        a.target = "_blank";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Downloading ${item.file_name || item.title}.`);
+      } else if (item.external_url) {
+        window.open(item.external_url, "_blank", "noopener");
+        showToast(`Opened delivery link for ${item.title}.`);
+      } else {
+        const blob = new Blob(
+          [`MG Digital Product Receipt\nTitle: ${item.title}\nCategory: ${item.category}\nCreator: ${item.seller_name}\nNotes: ${item.description || ""}`],
+          { type: "text/plain;charset=utf-8" }
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${item.title.replace(/\s+/g, "-").toLowerCase()}-receipt.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded digital receipt for ${item.title}.`);
+      }
     }
 
-    function sellCalendarOnMarket() {
-      switchTab("marketplace");
-      const titleMonth = document.getElementById("calHeadingTitle").textContent;
-      document.getElementById("listTitle").value = `MG Notion Calendar Pack (${titleMonth})`;
-      document.getElementById("listFormat").value = "Schedule Pack";
-      const sample = state.events
-        .slice(0, 8)
-        .map((ev) => `${ev.event_date} ${ev.event_time} ${ev.title} [${ev.tag}]`)
-        .join(" | ");
-      document.getElementById("listDesc").value = state.events.length
-        ? `Includes ${state.events.length} scheduled blocks: ${sample}`
-        : "Structured Notion-style calendar schedule pack ready for health-tracker.";
-      showToast("Loaded calendar into Sell on Market.");
-    }
-
-    /* File Upload & Marketplace Actions */
+    /* Sell on Market & File Uploads (Creator $2/mo) */
     function handleFileDragOver(e) {
       e.preventDefault();
       document.getElementById("fileDropzone").classList.add("dragover");
@@ -1507,6 +2439,7 @@ on conflict (id) do nothing;`;
     function handleFileDrop(e) {
       e.preventDefault();
       document.getElementById("fileDropzone").classList.remove("dragover");
+      if (!requireCreatorPremium()) return;
       if (e.dataTransfer?.files?.length) {
         handleFilePicked(e.dataTransfer.files[0]);
       }
@@ -1514,11 +2447,12 @@ on conflict (id) do nothing;`;
 
     function handleFilePicked(file) {
       if (!file) return;
+      if (!requireCreatorPremium()) return;
       pendingUploadFile = file;
       document.getElementById("selectedFileName").textContent = file.name;
       document.getElementById("selectedFileSize").textContent = ` (${fmtBytes(file.size)})`;
       document.getElementById("selectedFileChip").classList.remove("hidden");
-      showToast(`Attached file: ${file.name}`);
+      showToast(`Selected file: ${file.name}`);
     }
 
     function clearSelectedFile() {
@@ -1538,9 +2472,11 @@ on conflict (id) do nothing;`;
 
     async function handleCreateListing(e) {
       e.preventDefault();
+      if (!requireCreatorPremium()) return;
+
       const btn = document.getElementById("publishListingBtn");
       btn.disabled = true;
-      btn.textContent = "Uploading & Publishing...";
+      btn.textContent = "Publishing...";
 
       let fileName = "";
       let fileSize = "";
@@ -1550,30 +2486,19 @@ on conflict (id) do nothing;`;
       if (pendingUploadFile) {
         fileName = pendingUploadFile.name;
         fileSize = fmtBytes(pendingUploadFile.size);
-
-        if (sbClient) {
-          try {
-            const path = `uploads/${Date.now()}-${pendingUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-            const { error: upErr } = await sbClient.storage.from("mg-assets").upload(path, pendingUploadFile, { upsert: true });
-            if (!upErr) {
-              const { data: pub } = sbClient.storage.from("mg-assets").getPublicUrl(path);
-              if (pub?.publicUrl) fileUrl = pub.publicUrl;
-            }
-          } catch {}
-        }
-
-        if (!fileUrl && pendingUploadFile.size <= 1.8 * 1024 * 1024) {
+        if (pendingUploadFile.size <= 1.8 * 1024 * 1024) {
           fileUrl = await readFileAsDataUrl(pendingUploadFile);
-        } else if (!fileUrl) {
+        } else {
           fileUrl = URL.createObjectURL(pendingUploadFile);
         }
       }
 
-      const listing = {
-        id: "list-" + Date.now(),
+      const product = {
+        id: "prod-" + Date.now(),
         title: document.getElementById("listTitle").value.trim(),
-        format: document.getElementById("listFormat").value,
+        category: document.getElementById("listCategory").value,
         price: Number(document.getElementById("listPrice").value || 0),
+        seller_name: document.getElementById("listCreator").value.trim() || state.account.name || "MG Studio",
         file_name: fileName,
         file_size: fileSize,
         file_url: fileUrl,
@@ -1582,20 +2507,21 @@ on conflict (id) do nothing;`;
         sales_count: 0
       };
 
-      state.listings.unshift(listing);
+      state.products.unshift(product);
       saveState();
 
       if (sbClient) {
         try {
-          await sbClient.from("mg_listings").insert([{
-            title: listing.title,
-            format: listing.format,
-            price: listing.price,
-            file_name: listing.file_name,
-            file_size: listing.file_size,
-            file_url: listing.file_url.startsWith("data:") ? "" : listing.file_url,
-            external_url: listing.external_url,
-            description: listing.description,
+          await sbClient.from("mg_digital_products").insert([{
+            title: product.title,
+            category: product.category,
+            price: product.price,
+            seller_name: product.seller_name,
+            file_name: product.file_name,
+            file_size: product.file_size,
+            file_url: product.file_url.startsWith("data:") ? "" : product.file_url,
+            external_url: product.external_url,
+            description: product.description,
             sales_count: 0
           }]);
         } catch {}
@@ -1604,104 +2530,370 @@ on conflict (id) do nothing;`;
       document.getElementById("listingForm").reset();
       clearSelectedFile();
       btn.disabled = false;
-      btn.textContent = "Upload & Publish to Market";
+      btn.textContent = "Publish Digital Product";
       renderAll();
-      showToast("Published listing to MG Market.");
+      showToast(`Published "${product.title}" to Storefront.`);
     }
 
-    async function sellListingToVault(listingId) {
-      const item = state.listings.find((x) => x.id === listingId);
+    async function sellProductToVault(prodId) {
+      if (!requireCreatorPremium()) return;
+      const item = state.products.find((x) => x.id === prodId);
       if (!item) return;
+
       const amt = Number(item.price || 0);
       item.sales_count = Number(item.sales_count || 0) + 1;
       state.vault.grossSales = Number((Number(state.vault.grossSales || 0) + amt).toFixed(2));
-
-      const entry = {
-        id: "tx-" + Date.now(),
-        label: item.title,
-        entry_type: "Sale",
-        source: "MG Market × health-tracker",
-        amount: amt,
-        status: "In Vault"
-      };
-      state.ledger.unshift(entry);
       saveState();
 
       if (sbClient) {
         try {
-          await sbClient.from("mg_vault_entries").insert([entry]);
+          await sbClient.from("mg_vault_entries").insert([{
+            label: `${item.title} (${item.category})`,
+            entry_type: "Sale",
+            source: `Seller: ${item.seller_name}`,
+            amount: amt,
+            status: "In Vault"
+          }]);
         } catch {}
       }
 
       renderAll();
-      showToast(`Sold "${item.title}" for ${fmtMoney(amt)} -> added to MG Vault.`);
+      showToast(`Recorded ${fmtMoney(amt)} sale in Owner Vault.`);
     }
 
-    function recordVaultWithdrawal() {
-      const available = Math.max(0, Number(state.vault.grossSales || 0) - Number(state.vault.withdrawn || 0));
-      if (available <= 0) {
-        return showToast("No available balance in MG Vault yet.");
+    function deleteProduct(prodId) {
+      if (!requireCreatorPremium()) return;
+      state.products = state.products.filter((x) => x.id !== prodId);
+      saveState();
+      renderAll();
+      showToast("Removed product listing.");
+    }
+
+    function renderMarketplace() {
+      const mGrid = document.getElementById("marketplaceGrid");
+      if (!mGrid) return;
+
+      if (!state.products.length) {
+        mGrid.innerHTML = `<div class="empty-state">No products published yet. Use the form above to upload a file and list a digital product.</div>`;
+        return;
       }
-      state.vault.withdrawn = Number((Number(state.vault.withdrawn || 0) + available).toFixed(2));
-      state.ledger.unshift({
-        id: "tx-" + Date.now(),
-        label: "Owner Payout Settlement",
-        entry_type: "Withdrawal",
-        source: state.vault.payoutTarget || "MG Vault",
-        amount: -available,
-        status: "Settled"
+
+      mGrid.innerHTML = state.products.map((item) => `
+        <div class="item-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="badge">${escapeHtml(item.category)}</span>
+              <span class="price-tag">${Number(item.price) === 0 ? "FREE" : fmtMoney(item.price)}</span>
+            </div>
+            <h3 style="margin-top:10px; font-size:1rem; font-weight:850;">${escapeHtml(item.title)}</h3>
+            <div class="small muted" style="margin-top:2px;">Creator: ${escapeHtml(item.seller_name || "MG Studio")}</div>
+            <p class="small muted" style="margin-top:6px;">${escapeHtml(item.description || "")}</p>
+            ${item.file_name ? `
+              <div class="file-chip">
+                <div>
+                  <strong>${escapeHtml(item.file_name)}</strong>
+                  <span class="small muted"> (${escapeHtml(item.file_size || "")})</span>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="small muted">Sold: <strong>${Number(item.sales_count || 0)}</strong></span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-xs" onclick="deleteProduct('${escapeAttr(item.id)}')">Delete</button>
+              <button type="button" class="btn btn-xs btn-primary" onclick="sellProductToVault('${escapeAttr(item.id)}')">Record Sale</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    /* Link & Web Studio (Creator $2/mo) */
+    function setPreviewDevice(mode) {
+      previewDevice = mode;
+      document.getElementById("previewMobileBtn").classList.toggle("btn-primary", mode === "mobile");
+      document.getElementById("previewDesktopBtn").classList.toggle("btn-primary", mode === "desktop");
+      renderBioPreview();
+    }
+
+    function applyStudioPalette(key) {
+      const pal = STUDIO_PALETTES[key];
+      if (!pal) return;
+      state.activeBio.theme.palette = key;
+      state.activeBio.theme.bg = pal.bg;
+      state.activeBio.theme.card = pal.card;
+      state.activeBio.theme.text = pal.text;
+      document.getElementById("bioBgColor").value = pal.bg;
+      document.getElementById("bioCardColor").value = pal.card;
+      document.getElementById("bioTextColor").value = pal.text;
+      document.querySelectorAll("#studioPaletteRow .palette-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.pal === key);
       });
       saveState();
-      renderAll();
-      showToast(`Recorded withdrawal of ${fmtMoney(available)}.`);
+      renderBioPreview();
     }
 
-    /* health-tracker Bridge */
-    function readHealthTrackerData() {
-      const key = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
-      const candidates = [key, "health_tracker_state", "health-tracker-state", "ht_state"];
-      for (const k of candidates) {
+    function renderBioLinksBuilder() {
+      const container = document.getElementById("bioLinksBuilder");
+      if (!container) return;
+      const links = state.activeBio.links || [];
+      container.innerHTML = links.map((lk, idx) => `
+        <div class="link-builder-row">
+          <input type="text" value="${escapeAttr(lk.label)}" placeholder="Link label" oninput="updateBioLink(${idx}, 'label', this.value)" />
+          <input type="url" value="${escapeAttr(lk.url)}" placeholder="https://..." oninput="updateBioLink(${idx}, 'url', this.value)" />
+          <button type="button" class="btn btn-xs" onclick="removeBioLink(${idx})">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function addBioLinkRow() {
+      if (!requireCreatorPremium()) return;
+      state.activeBio.links.push({ label: "New Link", url: "https://mg.app" });
+      saveState();
+      renderBioLinksBuilder();
+      renderBioPreview();
+    }
+
+    function updateBioLink(idx, field, val) {
+      if (!state.activeBio.links[idx]) return;
+      state.activeBio.links[idx][field] = val;
+      saveState();
+      renderBioPreview();
+    }
+
+    function removeBioLink(idx) {
+      if (!requireCreatorPremium()) return;
+      state.activeBio.links.splice(idx, 1);
+      if (!state.activeBio.links.length) {
+        state.activeBio.links.push({ label: "MG Link", url: "https://mg.app" });
+      }
+      saveState();
+      renderBioLinksBuilder();
+      renderBioPreview();
+    }
+
+    function syncBioFromInputs() {
+      const b = state.activeBio;
+      b.slug = (document.getElementById("bioSlug").value || "mg-creator").trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || "mg-creator";
+      b.display_name = document.getElementById("bioDisplayName").value.trim() || "MG Editorial";
+      b.avatar = document.getElementById("bioAvatar").value.trim() || "MG";
+      b.bio = document.getElementById("bioText").value.trim();
+      b.layout = document.getElementById("bioLayout").value || "stack";
+      b.theme.bg = document.getElementById("bioBgColor").value || "#080808";
+      b.theme.card = document.getElementById("bioCardColor").value || "#141414";
+      b.theme.text = document.getElementById("bioTextColor").value || "#ffffff";
+      b.theme.radius = Number(document.getElementById("bioRadius").value || 12);
+      b.motion.entrance = document.getElementById("bioEntranceAnim").value || "fade";
+      b.motion.hover = document.getElementById("bioHoverAnim").value || "lift";
+      b.motion.bgMotion = document.getElementById("bioBgMotion").value || "pulse";
+      saveState();
+      renderBioPreview();
+    }
+
+    function populateBioFormFromState() {
+      const b = state.activeBio;
+      document.getElementById("bioSlug").value = b.slug || "mg-creator";
+      document.getElementById("bioDisplayName").value = b.display_name || "MG Editorial";
+      document.getElementById("bioAvatar").value = b.avatar || "MG";
+      document.getElementById("bioText").value = b.bio || "";
+      document.getElementById("bioLayout").value = b.layout || "stack";
+      document.getElementById("bioBgColor").value = b.theme?.bg || "#080808";
+      document.getElementById("bioCardColor").value = b.theme?.card || "#141414";
+      document.getElementById("bioTextColor").value = b.theme?.text || "#ffffff";
+      document.getElementById("bioRadius").value = String(b.theme?.radius ?? 12);
+      document.getElementById("bioEntranceAnim").value = b.motion?.entrance || "fade";
+      document.getElementById("bioHoverAnim").value = b.motion?.hover || "lift";
+      document.getElementById("bioBgMotion").value = b.motion?.bgMotion || "pulse";
+
+      document.querySelectorAll("#studioPaletteRow .palette-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.pal === (b.theme?.palette || ""));
+      });
+
+      renderBioLinksBuilder();
+    }
+
+    function renderBioPreview() {
+      const frame = document.getElementById("bioPreviewFrame");
+      if (!frame) return;
+      const b = state.activeBio;
+      const t = b.theme || DEFAULT_BIO_PAGE.theme;
+      const m = b.motion || DEFAULT_BIO_PAGE.motion;
+      const isLight = isLightHex(t.bg);
+
+      frame.className = "preview-frame " + (previewDevice === "mobile" ? "mobile-mode " : "");
+      if (m.entrance && m.entrance !== "none") {
+        frame.classList.add("bio-enter-" + m.entrance);
+      }
+      frame.style.background = isLight
+        ? `radial-gradient(circle at 50% 0%, rgba(0,0,0,0.06), transparent 65%), ${t.bg}`
+        : `radial-gradient(circle at 50% 0%, rgba(255,255,255,0.12), transparent 65%), ${t.bg}`;
+      frame.style.color = t.text;
+      frame.style.setProperty("--bio-radius", `${t.radius ?? 12}px`);
+
+      const hoverClass = "bio-hover-" + (m.hover || "lift");
+      const listStyle = b.layout === "bento"
+        ? "display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:16px;"
+        : "display:grid; gap:10px; margin-top:16px;";
+
+      const linksHtml = (b.links || []).map((lk) => `
+        <a
+          class="bio-link-btn ${hoverClass}"
+          href="${escapeAttr(lk.url || "#")}"
+          target="_blank"
+          rel="noopener"
+          style="background:${t.card}; color:${t.text}; border-radius:${t.radius ?? 12}px;"
+        >
+          <span>${escapeHtml(lk.label || "Link")}</span>
+          <span>↗</span>
+        </a>
+      `).join("");
+
+      frame.innerHTML = `
+        <div style="text-align:center;">
+          <div style="width:54px; height:54px; border-radius:${Math.min(20, (t.radius ?? 12) + 4)}px; background:${t.text}; color:${t.bg}; display:grid; place-items:center; margin:0 auto 10px; font-weight:900; font-size:1rem;">
+            ${escapeHtml(b.avatar || "MG")}
+          </div>
+          <div style="font-weight:900; font-size:1.15rem; letter-spacing:-0.02em;">${escapeHtml(b.display_name || b.slug)}</div>
+          <div class="small" style="opacity:0.76; margin-top:4px;">@${escapeHtml(b.slug)}</div>
+          ${b.bio ? `<p class="small" style="opacity:0.86; margin-top:8px; max-width:34ch; margin-left:auto; margin-right:auto;">${escapeHtml(b.bio)}</p>` : ""}
+        </div>
+        <div style="${listStyle}">${linksHtml}</div>
+      `;
+    }
+
+    async function saveBioPage() {
+      if (!requireCreatorPremium()) return;
+      syncBioFromInputs();
+      const snapshot = structuredClone(state.activeBio);
+      snapshot.id = "bio-" + Date.now();
+      state.bioPages.unshift(snapshot);
+      saveState();
+
+      if (sbClient) {
         try {
-          const raw = localStorage.getItem(k);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            const habitsCount = Array.isArray(parsed.habits) ? parsed.habits.length : (parsed.habitsCount || 0);
-            const xp = Number(parsed.xp || parsed.points || 0);
-            return { found: true, key: k, habitsCount, xp };
-          }
+          await sbClient.from("mg_bio_pages").upsert([{
+            slug: snapshot.slug,
+            display_name: snapshot.display_name,
+            avatar: snapshot.avatar,
+            bio: snapshot.bio,
+            layout: snapshot.layout,
+            links: snapshot.links,
+            theme: snapshot.theme,
+            motion: snapshot.motion
+          }], { onConflict: "slug" });
         } catch {}
       }
-      return { found: false, key, habitsCount: 0, xp: 0 };
+
+      renderAll();
+      showToast(`Saved @${snapshot.slug}.`);
     }
 
-    function syncSchedulesToHealthTracker() {
-      const bridgeKey = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
-      let existing = {};
-      try {
-        existing = JSON.parse(localStorage.getItem(bridgeKey) || "{}");
-      } catch {
-        existing = {};
+    function loadSavedBioPage(bioId) {
+      if (!requireCreatorPremium()) return;
+      const found = state.bioPages.find((x) => x.id === bioId);
+      if (!found) return;
+      state.activeBio = structuredClone(found);
+      saveState();
+      populateBioFormFromState();
+      renderBioPreview();
+      showToast(`Loaded @${found.slug}.`);
+    }
+
+    function publishBioPageToMarket() {
+      if (!requireCreatorPremium()) return;
+      syncBioFromInputs();
+      const b = state.activeBio;
+      switchTab("marketplace");
+      document.getElementById("listTitle").value = `${b.display_name || b.slug} — Link Page Template`;
+      document.getElementById("listCategory").value = "Notion / Template";
+      document.getElementById("listDesc").value = `Link & Web Studio page (@${b.slug}) with ${b.layout} layout and ${b.motion.entrance} motion.`;
+      showToast("Loaded template into Sell on Market.");
+    }
+
+    function exportStandaloneBioHtml() {
+      if (!requireCreatorPremium()) return;
+      syncBioFromInputs();
+      const b = state.activeBio;
+      const t = b.theme;
+      const m = b.motion;
+      const linkItems = (b.links || []).map((lk) => `
+        <a class="link-item ${escapeAttr(m.hover || "lift")}" href="${escapeAttr(lk.url || "#")}" target="_blank" rel="noopener">
+          <span>${escapeHtml(lk.label || "Link")}</span>
+          <span>↗</span>
+        </a>
+      `).join("\n");
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(b.display_name || b.slug)} — MG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: ${t.bg};
+      color: ${t.text};
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wrap { width: min(520px, 100%); text-align: center; }
+    .mark {
+      width: 58px; height: 58px; border-radius: ${Math.min(20, (t.radius ?? 12) + 4)}px;
+      background: ${t.text}; color: ${t.bg}; display: grid; place-items: center;
+      margin: 0 auto 12px; font-weight: 900;
+    }
+    p { opacity: 0.84; margin: 8px 0 18px; font-size: 0.92rem; }
+    .links { display: grid; gap: 10px; ${b.layout === "bento" ? "grid-template-columns: repeat(2, minmax(0, 1fr));" : ""} }
+    .link-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 16px; border-radius: ${t.radius ?? 12}px;
+      background: ${t.card}; color: ${t.text}; text-decoration: none;
+      font-weight: 700; border: 1px solid rgba(128,128,128,0.25);
+      transition: transform 0.2s ease;
+    }
+    .lift:hover { transform: translateY(-3px); }
+    .scale:hover { transform: scale(1.02); }
+    .glow:hover { box-shadow: 0 0 20px rgba(128,128,128,0.25); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="mark">${escapeHtml(b.avatar || "MG")}</div>
+    <h1>${escapeHtml(b.display_name || b.slug)}</h1>
+    <p>${escapeHtml(b.bio || "")}</p>
+    <div class="links">${linkItems}</div>
+  </main>
+</body>
+</html>`;
+
+      const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${b.slug || "mg-page"}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${b.slug || "mg-page"}.html.`);
+    }
+
+    /* Owner Vault Withdrawal (Creator $2/mo) */
+    function recordVaultWithdrawal() {
+      if (!requireCreatorPremium()) return;
+      const available = Math.max(0, Number(state.vault.grossSales || 0) - Number(state.vault.withdrawn || 0));
+      if (available <= 0) {
+        return showToast("No available balance in MG Vault.");
       }
-      existing.mgCalendarEvents = state.events;
-      existing.mgSyncedAt = new Date().toISOString();
-      localStorage.setItem(bridgeKey, JSON.stringify(existing));
-
-      state.vault.lastSyncedAt = new Date().toLocaleTimeString();
+      state.vault.withdrawn = Number((Number(state.vault.withdrawn || 0) + available).toFixed(2));
       saveState();
       renderAll();
-      showToast(`Synced ${state.events.length} calendar event(s) to health-tracker.`);
-    }
-
-    function inspectHealthTrackerBridge() {
-      const info = readHealthTrackerData();
-      state.vault.lastSyncedAt = new Date().toLocaleTimeString();
-      saveState();
-      renderAll();
-      showToast(
-        info.found
-          ? `Linked with health-tracker (${info.key}): ${info.habitsCount} habits, ${info.xp} XP.`
-          : `MG Vault ready for health-tracker (${info.key}).`
-      );
+      showToast(`Withdrew ${fmtMoney(available)}.`);
     }
 
     /* Supabase */
@@ -1734,15 +2926,17 @@ on conflict (id) do nothing;`;
 
     async function syncFromSupabase() {
       if (!sbClient) return;
-      const [{ data: evs }, { data: lists }, { data: entries }] = await Promise.all([
-        sbClient.from("mg_calendar_events").select("*").order("event_date", { ascending: true }),
-        sbClient.from("mg_listings").select("*").order("created_at", { ascending: false }),
-        sbClient.from("mg_vault_entries").select("*").order("created_at", { ascending: false })
+      const [{ data: prods }, { data: bios }] = await Promise.all([
+        sbClient.from("mg_digital_products").select("*").order("created_at", { ascending: false }),
+        sbClient.from("mg_bio_pages").select("*").order("updated_at", { ascending: false })
       ]);
-      if (evs) state.events = evs;
-      if (lists) state.listings = lists;
-      if (entries) state.ledger = entries;
+      if (prods) state.products = prods;
+      if (bios && bios.length) {
+        state.bioPages = bios;
+        state.activeBio = structuredClone(bios[0]);
+      }
       saveState();
+      populateBioFormFromState();
       renderAll();
     }
 
@@ -1775,7 +2969,7 @@ on conflict (id) do nothing;`;
         localStorage.setItem(SB_CONFIG_KEY, JSON.stringify({ url, anonKey }));
         await syncFromSupabase();
         updateDbBadge(true);
-        showToast("Connected MG to Supabase.");
+        showToast("Connected to Supabase.");
         closeModal("supabaseModal");
       } catch (err) {
         updateDbBadge(false);
@@ -1785,23 +2979,27 @@ on conflict (id) do nothing;`;
 
     function copySchemaSql() {
       navigator.clipboard?.writeText(SCHEMA_SQL);
-      showToast("Copied MG Calendar + Storage SQL schema.");
+      showToast("Copied Supabase SQL schema.");
     }
 
     async function testSupabaseTables() {
       if (!sbClient) return showToast("Connect Supabase first.");
-      const { error } = await sbClient.from("mg_calendar_events").select("id").limit(1);
-      showToast(error ? "Table error: " + error.message : "MG Supabase tables connected.");
+      const { error } = await sbClient.from("mg_digital_products").select("id").limit(1);
+      showToast(error ? "Table error: " + error.message : "Supabase tables ready.");
     }
 
     function clearAllMgData() {
+      const savedTheme = structuredClone(state.siteTheme || EMPTY_MG_STATE.siteTheme);
       state = structuredClone(EMPTY_MG_STATE);
+      state.siteTheme = savedTheme;
       saveState();
+      applySiteTheme();
+      populateBioFormFromState();
       renderAll();
-      showToast("Cleared MG workspace data.");
+      showToast("Reset MG data.");
     }
 
-    /* Navigation & Modals */
+    /* Navigation, Free Buyer Auth, Vault & Guide Modals */
     function switchTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tabName);
@@ -1809,70 +3007,171 @@ on conflict (id) do nothing;`;
       document.querySelectorAll(".tab-panel").forEach((panel) => {
         panel.classList.toggle("hidden", panel.id !== "tab-" + tabName);
       });
+      renderCreatorLocks();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function renderCreatorLocks() {
+      const unlocked = isCreatorUnlocked();
+      const lockPairs = [
+        ["marketplaceCreatorLock", "marketplaceCreatorContent"],
+        ["studioCreatorLock", "studioCreatorContent"],
+        ["vaultCreatorLock", "vaultCreatorContent"]
+      ];
+      lockPairs.forEach(([lockId, contentId]) => {
+        const lockEl = document.getElementById(lockId);
+        const contentEl = document.getElementById(contentId);
+        if (lockEl) lockEl.classList.toggle("hidden", unlocked);
+        if (contentEl) contentEl.classList.toggle("hidden", !unlocked);
+      });
+    }
+
     function openAuthModal(mode) {
-      document.getElementById("authModalTitle").textContent =
-        mode === "signup" ? "Create MG Account" : mode === "upgrade" ? "Switch MG Role" : "Sign In to MG";
-      document.getElementById("authEmail").value = state.owner.email || "";
-      document.getElementById("authRole").value = state.owner.role || "mg_owner";
+      const titleEl = document.getElementById("authModalTitle");
+      const subEl = document.getElementById("authModalSub");
+      const roleSelect = document.getElementById("authRole");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (mode === "signup-buyer") {
+        titleEl.textContent = "Free Buyer Registration ($0)";
+        subEl.textContent = "Create a free Buyer account to browse, buy, and download digital products immediately.";
+        roleSelect.value = "buyer";
+        submitBtn.textContent = "Create Free Buyer Account";
+      } else if (mode === "account") {
+        titleEl.textContent = "Account & Role";
+        subEl.textContent = "Free Buyer access is active; upgrade to Creator ($2/mo) anytime.";
+        roleSelect.value = isCreatorUnlocked() ? "creator" : "buyer";
+        submitBtn.textContent = "Save Account";
+      } else {
+        titleEl.textContent = "Sign In to MG";
+        subEl.textContent = "Sign in as a free Buyer ($0) or use a Creator ($2/mo) account.";
+        roleSelect.value = isCreatorUnlocked() ? "creator" : "buyer";
+        submitBtn.textContent = "Sign In";
+      }
+
+      document.getElementById("authName").value = state.account.name || "";
+      document.getElementById("authEmail").value = state.account.email || "";
       document.getElementById("authModal").classList.add("open");
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
+      const nameInput = document.getElementById("authName").value.trim();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      const role = document.getElementById("authRole").value;
+      const chosenRole = document.getElementById("authRole").value;
 
       if (sbClient && password && password.length >= 6 && email.includes("@")) {
         try { await sbClient.auth.signInWithPassword({ email, password }); } catch {}
       }
 
-      state.owner = {
-        email,
-        name: email.split("@")[0] || "MG",
-        role,
-        signedIn: true
-      };
+      state.account.email = email;
+      state.account.name = nameInput || email.split("@")[0] || "Buyer";
+      state.account.signedIn = true;
+
+      if (chosenRole === "creator" && !isCreatorUnlocked()) {
+        state.account.role = "buyer";
+        saveState();
+        renderAll();
+        closeModal("authModal");
+        openGuideModal("premium");
+        showToast("Buyer account ready. Activate MG Premium ($2/month) for Creator tools.");
+        return;
+      }
+
+      state.account.role = isCreatorUnlocked() ? "creator" : "buyer";
       saveState();
       renderAll();
       closeModal("authModal");
-      showToast(`Signed in as ${state.owner.name}`);
+      switchTab("storefront");
+      showToast(`Signed in as ${state.account.name} (${isCreatorUnlocked() ? "Creator • $2/mo" : "Buyer • Free"}).`);
     }
 
     async function signOutUser() {
       if (sbClient) {
         try { await sbClient.auth.signOut(); } catch {}
       }
-      state.owner.signedIn = false;
-      state.owner.name = "MG";
+      state.account.signedIn = false;
+      state.account.name = "";
+      state.account.email = "";
+      if (!isCreatorUnlocked()) {
+        state.account.role = "buyer";
+      }
       saveState();
       renderAll();
       showToast("Signed out.");
     }
 
     function openPayoutSetupModal() {
-      document.getElementById("vaultOwnerName").value = state.owner.name || "MG";
+      if (!requireCreatorPremium()) return;
+      document.getElementById("vaultOwnerName").value = state.account.name || "MG";
       document.getElementById("vaultPayoutTarget").value = state.vault.payoutTarget || "";
-      document.getElementById("htStorageKey").value = state.vault.htStorageKey || "HEALTH_TRACKER_STATE";
       document.getElementById("payoutModal").classList.add("open");
     }
 
     function handleSaveVaultConfig(e) {
       e.preventDefault();
-      state.owner.name = document.getElementById("vaultOwnerName").value.trim() || "MG";
+      if (!requireCreatorPremium()) return;
+      state.account.name = document.getElementById("vaultOwnerName").value.trim() || "MG";
       state.vault.payoutTarget = document.getElementById("vaultPayoutTarget").value.trim();
-      state.vault.htStorageKey = document.getElementById("htStorageKey").value.trim() || "HEALTH_TRACKER_STATE";
       saveState();
       renderAll();
       closeModal("payoutModal");
-      showToast("Saved Owner Vault & health-tracker settings.");
+      showToast("Saved payout settings.");
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
+    }
+
+    function openGuideModal(initialTab = "features") {
+      switchGuideTab(initialTab);
+      renderGuideState();
+      document.getElementById("premMemberName").value = state.account.name || "";
+      document.getElementById("premMemberEmail").value = state.account.email || "";
+      document.getElementById("premPayoutNote").value = state.vault.payoutTarget || "";
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function switchGuideTab(tabName) {
+      document.querySelectorAll("#guideModal .guide-tabs .sub-tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.guide === tabName);
+      });
+      ["features", "payouts", "premium"].forEach((key) => {
+        const panel = document.getElementById("guide-panel-" + key);
+        if (panel) panel.classList.toggle("hidden", key !== tabName);
+      });
+    }
+
+    function renderGuideState() {
+      const label = document.getElementById("guideCurrentPlanLabel");
+      if (label) {
+        label.textContent = isCreatorUnlocked()
+          ? "Active — MG Premium Creator ($2/month)"
+          : "Free Buyer ($0/mo) • Creator Upgrade Available ($2/mo)";
+      }
+    }
+
+    function handleActivatePremiumCheckout(e) {
+      e.preventDefault();
+      const memberName = document.getElementById("premMemberName").value.trim() || "MG Creator";
+      const memberEmail = document.getElementById("premMemberEmail").value.trim();
+      const payoutNote = document.getElementById("premPayoutNote").value.trim();
+
+      state.account.name = memberName;
+      state.account.email = memberEmail;
+      state.account.creatorPremiumActive = true;
+      state.account.role = "creator";
+      state.account.signedIn = true;
+      if (payoutNote) {
+        state.vault.payoutTarget = payoutNote;
+      }
+
+      saveState();
+      renderGuideState();
+      renderAll();
+      closeModal("guideModal");
+      showToast("MG Premium ($2/month) activated. Creator workspaces unlocked.");
     }
 
     function backdropClose(e, id) {
@@ -1881,95 +3180,74 @@ on conflict (id) do nothing;`;
 
     /* Render All */
     function renderAll() {
-      const ht = readHealthTrackerData();
+      const creatorUnlocked = isCreatorUnlocked();
       const gross = Number(state.vault.grossSales || 0);
       const withdrawn = Number(state.vault.withdrawn || 0);
       const available = Math.max(0, gross - withdrawn);
+      const totalSalesCount = state.products.reduce((a, b) => a + Number(b.sales_count || 0), 0);
 
-      document.getElementById("chipUserName").textContent = state.owner.name || "MG";
-      document.getElementById("chipLinkBadge").textContent = ht.found
-        ? `health-tracker: ${ht.habitsCount} habits`
-        : "health-tracker: Linked";
+      const headerBadge = document.getElementById("headerAccountBadge");
+      if (headerBadge) {
+        if (creatorUnlocked) {
+          headerBadge.textContent = `${state.account.name || "Creator"} • $2/mo`;
+          headerBadge.classList.add("badge-solid");
+        } else if (state.account.signedIn) {
+          headerBadge.textContent = `${state.account.name || "Buyer"} • Free`;
+          headerBadge.classList.remove("badge-solid");
+        } else {
+          headerBadge.textContent = "Buyer • Free ($0)";
+          headerBadge.classList.remove("badge-solid");
+        }
+      }
+
+      document.getElementById("authGuestButtons").classList.toggle("hidden", Boolean(state.account.signedIn));
+      document.getElementById("authUserButtons").classList.toggle("hidden", !state.account.signedIn);
+      document.getElementById("headerUserUpgradeBtn").classList.toggle("hidden", creatorUnlocked);
 
       document.getElementById("snapVaultBalance").textContent = fmtMoney(available);
-      document.getElementById("snapListingCount").textContent = String(state.listings.length);
-      document.getElementById("snapScheduleCount").textContent = String(state.events.length);
-      document.getElementById("snapHtHabits").textContent = String(ht.habitsCount);
+      document.getElementById("snapListingCount").textContent = String(state.products.length);
+      document.getElementById("snapBioCount").textContent = String(state.bioPages.length);
+      document.getElementById("snapTotalSales").textContent = String(totalSalesCount);
 
-      renderCalendar();
+      renderCreatorLocks();
+      renderStorefront();
+      renderMarketplace();
+      renderBioPreview();
 
-      // Marketplace Listings
-      const mGrid = document.getElementById("marketplaceGrid");
-      if (!state.listings.length) {
-        mGrid.innerHTML = `<div class="empty-state">No listings published yet. Upload a file or link above to start selling on MG.</div>`;
-      } else {
-        mGrid.innerHTML = state.listings.map((item) => `
-          <div class="item-card">
-            <div>
-              <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
-                <span class="badge b-emerald">${escapeHtml(item.format)}</span>
-                <span class="price-tag">${fmtMoney(item.price)}</span>
+      const bioGrid = document.getElementById("savedBioPagesGrid");
+      if (bioGrid) {
+        if (!state.bioPages.length) {
+          bioGrid.innerHTML = `<div class="empty-state">No saved link pages yet. Click <strong>Save Page</strong> above.</div>`;
+        } else {
+          bioGrid.innerHTML = state.bioPages.map((p) => `
+            <div class="item-card">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span class="badge">@${escapeHtml(p.slug)}</span>
+                  <span class="small muted">${escapeHtml(p.layout)}</span>
+                </div>
+                <h3 style="margin-top:8px; font-size:1rem; font-weight:850;">${escapeHtml(p.avatar || "MG")} • ${escapeHtml(p.display_name || p.slug)}</h3>
+                <p class="small muted" style="margin-top:4px;">${escapeHtml(p.bio || "")}</p>
               </div>
-              <h3 style="margin-top:8px; font-size:1rem; font-weight:800;">${escapeHtml(item.title)}</h3>
-              <p class="small muted" style="margin-top:4px;">${escapeHtml(item.description || "")}</p>
-
-              ${item.file_name ? `
-                <div class="file-chip" style="margin-top:10px;">
-                  <div>
-                    <strong>📎 ${escapeHtml(item.file_name)}</strong>
-                    <span class="small muted"> (${escapeHtml(item.file_size || "")})</span>
-                  </div>
-                  ${item.file_url ? `<a class="btn btn-xs btn-sky" href="${escapeAttr(item.file_url)}" download="${escapeAttr(item.file_name)}" target="_blank" rel="noopener">Download ↗</a>` : ""}
-                </div>
-              ` : ""}
-
-              ${item.external_url ? `
-                <div class="small" style="margin-top:8px;">
-                  <a href="${escapeAttr(item.external_url)}" target="_blank" rel="noopener" style="color:var(--sky); text-decoration:none;">External Resource Link ↗</a>
-                </div>
-              ` : ""}
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" class="btn btn-xs btn-outline-strong" onclick="loadSavedBioPage('${escapeAttr(p.id)}')">Load</button>
+              </div>
             </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px;">
-              <span class="small muted">Sold: <strong>${Number(item.sales_count || 0)}</strong></span>
-              <button class="btn btn-sm btn-primary" onclick="sellListingToVault('${escapeAttr(item.id)}')">Record Sale to Vault</button>
-            </div>
-          </div>
-        `).join("");
+          `).join("");
+        }
       }
 
-      // Owner Vault
-      const totalSalesCount = state.listings.reduce((a, b) => a + Number(b.sales_count || 0), 0);
       document.getElementById("vaultAvailable").textContent = fmtMoney(available);
       document.getElementById("vaultGrossSales").textContent = fmtMoney(gross);
-      document.getElementById("vaultOrderCount").textContent = `${totalSalesCount} sale(s) recorded`;
+      document.getElementById("vaultOrderCount").textContent = `${totalSalesCount} sale(s)`;
       document.getElementById("vaultWithdrawn").textContent = fmtMoney(withdrawn);
       document.getElementById("vaultPayoutMethod").textContent = state.vault.payoutTarget
-        ? `Target: ${state.vault.payoutTarget}`
-        : "Payout target: Not set";
-      document.getElementById("vaultHtStatus").textContent = ht.found ? "Linked" : "Ready";
-      document.getElementById("vaultHtDetail").textContent = `${ht.habitsCount} habits • ${ht.xp} XP`;
-      document.getElementById("vaultOwnerDisplay").textContent = `${state.owner.name || "MG"} Vault`;
-      document.getElementById("vaultDestinationDetail").textContent = state.vault.payoutTarget
-        ? `Payout destination: ${state.vault.payoutTarget}`
-        : "Set your payout destination or health-tracker key.";
-      document.getElementById("bridgeLogText").textContent =
-        `Bridge key: ${state.vault.htStorageKey} ${state.vault.lastSyncedAt ? "• Last check: " + state.vault.lastSyncedAt : ""}`;
-
-      const tbody = document.getElementById("vaultLedgerBody");
-      if (!state.ledger.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="muted">No MG Vault transactions yet.</td></tr>`;
-      } else {
-        tbody.innerHTML = state.ledger.map((tx) => `
-          <tr>
-            <td><strong>${escapeHtml(tx.label)}</strong></td>
-            <td>${escapeHtml(tx.entry_type)}</td>
-            <td class="small muted">${escapeHtml(tx.source)}</td>
-            <td><strong>${tx.amount < 0 ? "-" + fmtMoney(Math.abs(tx.amount)) : fmtMoney(tx.amount)}</strong></td>
-            <td><span class="badge b-emerald">${escapeHtml(tx.status)}</span></td>
-          </tr>
-        `).join("");
-      }
+        ? `Payout: ${state.vault.payoutTarget}`
+        : "Payout: Not set";
+      document.getElementById("vaultAccountLabel").textContent = state.account.name || "MG";
+      document.getElementById("vaultPlanLabel").textContent = creatorUnlocked
+        ? "Plan: MG Premium Creator ($2/mo)"
+        : "Plan: Free Buyer ($0/mo)";
     }
 
     function escapeHtml(str) {
@@ -1984,6 +3262,8 @@ on conflict (id) do nothing;`;
       return escapeHtml(str).replace(/'/g, "&#39;");
     }
 
+    applySiteTheme();
+    populateBioFormFromState();
     renderAll();
     initSupabaseFromStorage();
   </script>
